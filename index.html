@@ -600,10 +600,16 @@
       <div class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm sm:text-base font-extrabold text-white">بطاقات اللاعبين (الأرقام الفردية)</h3>
-          <button id="btn-add-player-inline" type="button" class="admin-only text-xs text-emerald-400 hover:text-emerald-300 font-bold inline-flex items-center gap-1">
-            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-            <span>إضافة لاعب</span>
-          </button>
+          <div class="admin-only flex items-center gap-2">
+            <button id="btn-manage-players" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 font-bold inline-flex items-center gap-1 transition">
+              <i data-lucide="users" class="w-3.5 h-3.5 text-sky-400"></i>
+              <span>إدارة اللاعبين</span>
+            </button>
+            <button id="btn-add-player-inline" type="button" class="text-xs text-emerald-400 hover:text-emerald-300 font-bold inline-flex items-center gap-1">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+              <span>إضافة لاعب</span>
+            </button>
+          </div>
         </div>
         <div id="player-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
@@ -663,24 +669,38 @@
               </div>
 
               <div>
-                <div class="flex items-center justify-between mb-1.5">
+                <div class="flex items-center justify-between mb-1.5 gap-2">
                   <label class="text-xs text-slate-300 font-semibold">المشاركين فالبطولة</label>
-                  <span id="selected-participants-count" class="text-[11px] font-bold text-emerald-400">4 لاعبين</span>
+                  <div class="flex items-center gap-2">
+                    <button id="btn-add-player-tourney" type="button" class="admin-only text-[11px] text-emerald-400 hover:text-emerald-300 font-bold inline-flex items-center gap-0.5">
+                      <i data-lucide="user-plus" class="w-3 h-3"></i>
+                      <span>+ لاعب</span>
+                    </button>
+                    <span id="selected-participants-count" class="text-[11px] font-bold text-emerald-400">4 لاعبين</span>
+                  </div>
                 </div>
                 <div id="tournament-participants-picker" class="grid grid-cols-2 gap-1.5"></div>
               </div>
 
               <div id="knockout-options-box" class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5 space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] text-amber-300 font-bold">قرعة الإقصائيات (4 أو 5 لاعبين)</span>
+                  <span class="text-[11px] text-amber-300 font-bold">قرعة الإقصائيات (4 إلى 8 لاعبين)</span>
                   <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
                     <input id="chk-shuffle-draw" type="checkbox" checked class="accent-amber-500" />
                     <span>قرعة عشوائية ذكية 🎲</span>
                   </label>
                 </div>
-                <p id="smart-draw-hint" class="text-[10px] text-slate-400">• 4 لاعبين: نصف النهائي 1 و 2 ← النهائي<br>• 5 لاعبين: ماتش تمهيدي ← نصف النهائي 1 و 2 ← النهائي<br>• القرعة الذكية كتتفادى إعادة آخر ماتش اليوم وتعطي الأولوية للي ما كانوش لاعبين.</p>
+                <p id="smart-draw-hint" class="text-[10px] text-slate-400">• 4 لاعبين: نصف نهائي ← نهائي • 5 لاعبين: تمهيدي ← نصف نهائي ← نهائي<br>• 6 إلى 8 لاعبين: ربع نهائي ← نصف نهائي ← نهائي<br>• القرعة الذكية كتتفادى إعادة آخر ماتش اليوم وتعطي الأولوية للي ما كانوش لاعبين.</p>
                 <div id="manual-draw-box" class="hidden pt-2 border-t border-slate-800 space-y-2"></div>
               </div>
+
+              <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-violet-500/40 transition">
+                <input id="chk-tourney-unofficial" type="checkbox" class="mt-0.5 accent-violet-500 w-4 h-4 rounded" />
+                <div class="text-[11px]">
+                  <div class="font-bold text-violet-300">بطولة ضيوف / غير رسمية (خارج الحسابات)</div>
+                  <div class="text-[10px] text-slate-400">كتتسجل وتتلعب عادي ولكن ما كتدخلش فسباق 25 بطولة ولا الترتيب الرسمي.</div>
+                </div>
+              </label>
 
               <p id="tournament-form-error" class="hidden text-xs text-rose-400 font-bold"></p>
 
@@ -928,8 +948,8 @@
         <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
           <input id="input-player-guest" type="checkbox" checked class="mt-0.5 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500" />
           <div class="text-xs">
-            <div class="font-bold text-slate-200">تصنيف كـ «ضيف» (لاعب عابر)</div>
-            <div class="text-[11px] text-slate-400 leading-relaxed">كيتسجلو ماتشاتو عادي، ولكن ما كيبانش فسباق 25 بطولة وما كيخربقش نسبة الفوز. حيد العلامة إلا كان لاعب أساسي.</div>
+            <div class="font-bold text-slate-200">تصنيف كـ «ضيف» (أقل من 7 ماتشات)</div>
+            <div class="text-[11px] text-slate-400 leading-relaxed">كيتسجلو ماتشاتو عند الضيوف بلا ما يدخل فالحسابات الرسمية، وملي كيوصل لـ 7 ماتشات (ودية أو بطولات) كيدخل أوتوماتيكياً فالسيسطيم الرسمي.</div>
           </div>
         </label>
         <div class="flex items-center gap-2 pt-2">
@@ -937,6 +957,29 @@
           <button type="button" data-close-modal="modal-player" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm">إلغاء</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MANAGE PLAYERS -->
+  <div id="modal-manage-players" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="glass-card rounded-2xl w-full max-w-md p-5 border border-slate-700 space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
+            <span>إدارة لاعبي التطبيق</span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">الضيف كيدخل أوتوماتيكياً للحسابات الرسمية من بعد 7 ماتشات (ودية أو بطولات)</p>
+        </div>
+        <button type="button" data-close-modal="modal-manage-players" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <button id="btn-manage-add-player" type="button" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="user-plus" class="w-4 h-4"></i>
+        <span>إضافة لاعب جديد لقاعدة البيانات</span>
+      </button>
+      <div id="manage-players-list" class="space-y-2 overflow-y-auto scrollbar-thin pr-0.5 flex-1"></div>
     </div>
   </div>
 
@@ -1196,6 +1239,10 @@
           <label class="block text-xs font-bold text-slate-400 mb-1.5">اللاعبون المشاركون (كيحسب فعمود المشاركات)</label>
           <div id="edit-tourney-participants" class="grid grid-cols-2 gap-2"></div>
         </div>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer text-xs font-bold text-violet-300">
+          <input id="edit-tourney-unofficial" type="checkbox" class="accent-violet-500 w-4 h-4 rounded" />
+          <span>بطولة ضيوف / غير رسمية (لا تُحسب فسباق 25 والترتيب العام)</span>
+        </label>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
           حفظ تعديل البطولة
         </button>
@@ -1424,6 +1471,7 @@
     (function () {
       const STORAGE_KEY = 'daftar_matchat_v6';
       const TARGET_TROPHIES = 25;
+      const GUEST_MIN_MATCHES = 7;
 
       const EMPTY_PLAYERS = [
         { id: 'p_mouhssine', name: 'محسن', color: '#dc2626', legacyTrophies: 0, manualTrophies: [] },
@@ -2072,7 +2120,8 @@
           color: p.color || '#10b981',
           legacyTrophies: Math.max(0, parseInt(p.legacyTrophies, 10) || 0),
           manualTrophies: Array.isArray(p.manualTrophies) ? p.manualTrophies : [],
-          isGuest: Boolean(p.isGuest)
+          isGuest: Boolean(p.isGuest),
+          forceGuest: Boolean(p.forceGuest)
         }));
       }
 
@@ -2194,16 +2243,28 @@
           .replace(/"/g, '&quot;');
       }
 
+      function getPlayerTotalMatches(playerId) {
+        return (state.matches || []).filter(m => m && (m.p1 === playerId || m.p2 === playerId)).length;
+      }
+
+      function isEffectivelyGuest(playerOrId) {
+        const p = typeof playerOrId === 'string' ? getPlayer(playerOrId) : playerOrId;
+        if (!p || !p.isGuest) return false;
+        if (p.forceGuest) return true;
+        return getPlayerTotalMatches(p.id) < GUEST_MIN_MATCHES;
+      }
+
       function getPlayerTrophiesCount(playerId) {
         const p = getPlayer(playerId);
         const legacy = Math.max(0, parseInt(p.legacyTrophies, 10) || 0);
         const manualCount = Array.isArray(p.manualTrophies) ? p.manualTrophies.length : 0;
-        const tourneyWins = state.tournaments.filter(t => t.status === 'completed' && t.winnerId === playerId).length;
+        const tourneyWins = state.tournaments.filter(t => t.status === 'completed' && !t.isUnofficial && t.winnerId === playerId).length;
         return legacy + manualCount + tourneyWins;
       }
 
       function getPlayerTournamentsPlayedCount(playerId) {
         return state.tournaments.filter(t => {
+          if (t.isUnofficial) return false;
           if (Array.isArray(t.participantIds) && t.participantIds.length > 0) {
             return t.participantIds.includes(playerId);
           }
@@ -2296,20 +2357,54 @@
         const list = Array.isArray(manualOrder) && manualOrder.length === participantIds.length
           ? [...manualOrder]
           : (doShuffle ? getSmartShuffledOrder(participantIds) : [...participantIds]);
+        const mkSlot = (p1, p2) => ({ p1, p2, matchId: null, winnerId: null, goldenGoal: false });
         if (list.length === 5) {
           return {
-            prelim: { p1: list[3], p2: list[4], matchId: null, winnerId: null, goldenGoal: false },
-            sf1: { p1: list[0], p2: list[1], matchId: null, winnerId: null, goldenGoal: false },
-            sf2: { p1: list[2], p2: null, matchId: null, winnerId: null, goldenGoal: false },
-            final: { p1: null, p2: null, matchId: null, winnerId: null, goldenGoal: false }
+            prelim: mkSlot(list[3], list[4]),
+            sf1: mkSlot(list[0], list[1]),
+            sf2: mkSlot(list[2], null),
+            final: mkSlot(null, null)
+          };
+        }
+        if (list.length === 6) {
+          return {
+            prelim: null,
+            qf1: mkSlot(list[2], list[3]),
+            qf2: mkSlot(list[4], list[5]),
+            sf1: mkSlot(list[0], null),
+            sf2: mkSlot(list[1], null),
+            final: mkSlot(null, null)
+          };
+        }
+        if (list.length === 7) {
+          return {
+            prelim: null,
+            qf1: mkSlot(list[1], list[2]),
+            qf2: mkSlot(list[3], list[4]),
+            qf3: mkSlot(list[5], list[6]),
+            sf1: mkSlot(null, null),
+            sf2: mkSlot(list[0], null),
+            final: mkSlot(null, null)
+          };
+        }
+        if (list.length === 8) {
+          return {
+            prelim: null,
+            qf1: mkSlot(list[0], list[1]),
+            qf2: mkSlot(list[2], list[3]),
+            qf3: mkSlot(list[4], list[5]),
+            qf4: mkSlot(list[6], list[7]),
+            sf1: mkSlot(null, null),
+            sf2: mkSlot(null, null),
+            final: mkSlot(null, null)
           };
         }
         // 4 players (default notebook style)
         return {
           prelim: null,
-          sf1: { p1: list[0], p2: list[1], matchId: null, winnerId: null, goldenGoal: false },
-          sf2: { p1: list[2], p2: list[3], matchId: null, winnerId: null, goldenGoal: false },
-          final: { p1: null, p2: null, matchId: null, winnerId: null, goldenGoal: false }
+          sf1: mkSlot(list[0], list[1]),
+          sf2: mkSlot(list[2], list[3]),
+          final: mkSlot(null, null)
         };
       }
 
@@ -2325,7 +2420,8 @@
             id: p.id,
             name: p.name,
             color: p.color,
-            isGuest: Boolean(p.isGuest),
+            isGuest: isEffectivelyGuest(p),
+            totalAllMatches: getPlayerTotalMatches(p.id),
             trophies: getPlayerTrophiesCount(p.id),
             tournamentsPlayed: getPlayerTournamentsPlayedCount(p.id),
             played: 0,
@@ -2354,6 +2450,10 @@
 
         sortedMatches.forEach(m => {
           if (tournamentId && m.tournamentId !== tournamentId) return;
+          if (!tournamentId && m.tournamentId) {
+            const mt = getTournament(m.tournamentId);
+            if (mt && mt.isUnofficial) return;
+          }
           if (!tournamentId && filterType !== 'all' && m.type !== filterType) return;
           if (!map[m.p1] || !map[m.p2]) return;
 
@@ -2585,7 +2685,7 @@
         const seasons = Array.isArray(state.archivedSeasons) ? state.archivedSeasons : [];
         const playersRanked = [...state.players]
           .map(p => ({ ...p, crowns: getSeasonStarsCount(p.id) }))
-          .filter(p => !p.isGuest || p.crowns > 0)
+          .filter(p => !isEffectivelyGuest(p) || p.crowns > 0)
           .sort((a, b) => b.crowns - a.crowns);
 
         hofGrid.innerHTML = playersRanked.map(p => `
@@ -2699,7 +2799,7 @@
                 <div class="flex items-center gap-2">
                   <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black text-white shrink-0" style="background:${r.color}">${escapeHtml(r.name.charAt(0))}</span>
                   <span class="font-extrabold text-white group-hover:text-emerald-300 transition">${escapeHtml(r.name)}</span>
-                  ${r.isGuest ? '<span class="px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-400 text-[10px] font-bold">ضيف</span>' : ''}
+                  ${r.isGuest ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-400 text-[10px] font-bold" title="كيدخل رسمي فـ ${GUEST_MIN_MATCHES} ماتشات">ضيف ${r.totalAllMatches}/${GUEST_MIN_MATCHES}</span>` : ''}
                 </div>
               </td>
               <td class="py-3 px-2 text-center">
@@ -2746,7 +2846,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-white text-sm truncate">${escapeHtml(r.name)}</span>
-                    ${r.isGuest ? '<span class="px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-400 text-[10px] font-bold shrink-0">ضيف</span>' : ''}
+                    ${r.isGuest ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-400 text-[10px] font-bold shrink-0" title="كيدخل رسمي فـ ${GUEST_MIN_MATCHES} ماتشات">ضيف ${r.totalAllMatches}/${GUEST_MIN_MATCHES}</span>` : ''}
                   </div>
                   <div class="text-[11px] text-amber-400 font-bold">🏆 ${r.trophies}/${TARGET_TROPHIES} بطولة • <span class="text-violet-300">${r.tournamentsPlayed} مشاركة</span></div>
                 </div>
@@ -2819,7 +2919,9 @@
             : '';
 
           const badge = m.type === 'tournament'
-            ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-bold">🏆 ${escapeHtml(tourney ? tourney.name : 'بطولة')}</span>`
+            ? (tourney && tourney.isUnofficial
+                ? `<span class="px-2 py-0.5 rounded-md bg-violet-500/15 border border-violet-500/40 text-violet-300 text-[11px] font-bold">🎭 ${escapeHtml(tourney.name)} (غير رسمية)</span>`
+                : `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-bold">🏆 ${escapeHtml(tourney ? tourney.name : 'بطولة')}</span>`)
             : `<span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-semibold">ودي</span>`;
           const mercyBadge = m.earlyStopMinute
             ? `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/45 text-rose-300 text-[10px] font-black" title="توقيف الشوط الأول بقانون 4-0 (ماتش 10 دقايق)">⚡ ش1 • د ${m.earlyStopMinute} (${formatRealHalfTime(m.earlyStopMinute)})</span>`
@@ -2967,9 +3069,15 @@
         updateSelectedParticipantsLabel();
       }
 
+      let tourneyUnofficialManualTouch = false;
+
       function updateSelectedParticipantsLabel() {
         const selectedIds = Array.from(document.querySelectorAll('#tournament-participants-picker input[type="checkbox"]:checked')).map(cb => cb.value);
         document.getElementById('selected-participants-count').textContent = `${selectedIds.length} لاعبين`;
+        const unoffChk = document.getElementById('chk-tourney-unofficial');
+        if (unoffChk && !tourneyUnofficialManualTouch) {
+          unoffChk.checked = selectedIds.some(id => isEffectivelyGuest(id));
+        }
         renderManualDrawBox(selectedIds);
       }
 
@@ -2985,15 +3093,15 @@
         if (hint && isKo) {
           const lastM = getLatestSessionMatch();
           if (chk.checked && lastM) {
-            hint.innerHTML = `• 4 لاعبين: نصف النهائي 1 و 2 ← النهائي<br>• 5 لاعبين: ماتش تمهيدي ← نصف النهائي 1 و 2 ← النهائي<br>• <span class="text-emerald-300 font-bold">قرعة ذكية مفعلة:</span> غتتفادى إعادة آخر ماتش اليوم (${escapeHtml(getPlayer(lastM.p1).name)} × ${escapeHtml(getPlayer(lastM.p2).name)}) وتعطي الأولوية للي ما كانوش لاعبين.`;
+            hint.innerHTML = `• 4 لاعبين: نصف نهائي ← نهائي • 5 لاعبين: تمهيدي ← نصف نهائي ← نهائي<br>• 6 إلى 8 لاعبين: ربع نهائي ← نصف نهائي ← نهائي<br>• <span class="text-emerald-300 font-bold">قرعة ذكية مفعلة:</span> غتتفادى إعادة آخر ماتش اليوم (${escapeHtml(getPlayer(lastM.p1).name)} × ${escapeHtml(getPlayer(lastM.p2).name)}) وتعطي الأولوية للي ما كانوش لاعبين.`;
           } else if (chk.checked) {
-            hint.innerHTML = '• 4 لاعبين: نصف النهائي 1 و 2 ← النهائي<br>• 5 لاعبين: ماتش تمهيدي ← نصف النهائي 1 و 2 ← النهائي<br>• القرعة الذكية كتتفادى إعادة آخر ماتش اليوم وتعطي الأولوية للي ما كانوش لاعبين.';
+            hint.innerHTML = '• 4 لاعبين: نصف نهائي ← نهائي • 5 لاعبين: تمهيدي ← نصف نهائي ← نهائي<br>• 6 إلى 8 لاعبين: ربع نهائي ← نصف نهائي ← نهائي<br>• القرعة الذكية كتتفادى إعادة آخر ماتش اليوم وتعطي الأولوية للي ما كانوش لاعبين.';
           } else {
             hint.innerHTML = '• <span class="text-amber-300 font-bold">وضع التحديد اليدوي:</span> اختار شكون يلعب ضد شكون (إلا بدّلتي لاعب كيتبادل أوتوماتيكياً بلا تكرار).';
           }
         }
 
-        if (!isManual || (selectedIds.length !== 4 && selectedIds.length !== 5)) {
+        if (!isManual || selectedIds.length < 4 || selectedIds.length > 8) {
           box.classList.add('hidden');
           box.innerHTML = '';
           return;
@@ -3002,52 +3110,49 @@
         const optsHtml = (chosenId) => selectedIds.map(id =>
           `<option value="${id}" ${id === chosenId ? 'selected' : ''}>${escapeHtml(getPlayer(id).name)}</option>`
         ).join('');
+        const pairRow = (label, colorCls, idxA, idxB) => `
+          <div class="space-y-1">
+            <div class="text-[10px] font-bold ${colorCls}">${label}:</div>
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
+              <select data-manual-slot="${idxA}" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[idxA])}</select>
+              <span class="text-[10px] font-black text-slate-400">×</span>
+              <select data-manual-slot="${idxB}" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[idxB])}</select>
+            </div>
+          </div>`;
+        const singleRow = (label, colorCls, idx) => `
+          <div class="space-y-1">
+            <div class="text-[10px] font-bold ${colorCls}">${label}:</div>
+            <select data-manual-slot="${idx}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[idx])}</select>
+          </div>`;
 
         box.classList.remove('hidden');
         if (selectedIds.length === 5) {
-          // Order indices: [0]=sf1.p1, [1]=sf1.p2, [2]=sf2.p1 (bye), [3]=prelim.p1, [4]=prelim.p2
-          box.innerHTML = `
-            <div class="space-y-1">
-              <div class="text-[10px] font-bold text-amber-300">الدور التمهيدي (الماتش 1):</div>
-              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
-                <select data-manual-slot="3" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[3])}</select>
-                <span class="text-[10px] font-black text-slate-400">×</span>
-                <select data-manual-slot="4" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[4])}</select>
-              </div>
-            </div>
-            <div class="space-y-1">
-              <div class="text-[10px] font-bold text-emerald-300">نصف النهائي 1 (الفائز كيدوز نيشان للفينال):</div>
-              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
-                <select data-manual-slot="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[0])}</select>
-                <span class="text-[10px] font-black text-slate-400">×</span>
-                <select data-manual-slot="1" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[1])}</select>
-              </div>
-            </div>
-            <div class="space-y-1">
-              <div class="text-[10px] font-bold text-sky-300">اللاعب الخامس (كيتسنى الفائز من التمهيدي):</div>
-              <select data-manual-slot="2" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[2])}</select>
-            </div>
-          `;
+          box.innerHTML =
+            pairRow('الدور التمهيدي (الماتش 1)', 'text-amber-300', 3, 4) +
+            pairRow('نصف النهائي 1 (الفائز كيدوز نيشان للفينال)', 'text-emerald-300', 0, 1) +
+            singleRow('اللاعب الخامس (كيتسنى الفائز من التمهيدي)', 'text-sky-300', 2);
+        } else if (selectedIds.length === 6) {
+          box.innerHTML =
+            pairRow('ربع النهائي 1', 'text-amber-300', 2, 3) +
+            pairRow('ربع النهائي 2', 'text-amber-300', 4, 5) +
+            singleRow('متأهل مباشرة لنصف النهائي 1 (ينتظر فائز ربع 1)', 'text-emerald-300', 0) +
+            singleRow('متأهل مباشرة لنصف النهائي 2 (ينتظر فائز ربع 2)', 'text-sky-300', 1);
+        } else if (selectedIds.length === 7) {
+          box.innerHTML =
+            pairRow('ربع النهائي 1', 'text-amber-300', 1, 2) +
+            pairRow('ربع النهائي 2', 'text-amber-300', 3, 4) +
+            pairRow('ربع النهائي 3', 'text-amber-300', 5, 6) +
+            singleRow('متأهل مباشرة لنصف النهائي 2 (ينتظر فائز ربع 3)', 'text-sky-300', 0);
+        } else if (selectedIds.length === 8) {
+          box.innerHTML =
+            pairRow('ربع النهائي 1', 'text-amber-300', 0, 1) +
+            pairRow('ربع النهائي 2', 'text-amber-300', 2, 3) +
+            pairRow('ربع النهائي 3', 'text-sky-300', 4, 5) +
+            pairRow('ربع النهائي 4', 'text-sky-300', 6, 7);
         } else {
-          // 4 players: [0]=sf1.p1, [1]=sf1.p2, [2]=sf2.p1, [3]=sf2.p2
-          box.innerHTML = `
-            <div class="space-y-1">
-              <div class="text-[10px] font-bold text-emerald-300">نصف النهائي 1:</div>
-              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
-                <select data-manual-slot="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[0])}</select>
-                <span class="text-[10px] font-black text-slate-400">×</span>
-                <select data-manual-slot="1" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[1])}</select>
-              </div>
-            </div>
-            <div class="space-y-1">
-              <div class="text-[10px] font-bold text-sky-300">نصف النهائي 2:</div>
-              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
-                <select data-manual-slot="2" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[2])}</select>
-                <span class="text-[10px] font-black text-slate-400">×</span>
-                <select data-manual-slot="3" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[3])}</select>
-              </div>
-            </div>
-          `;
+          box.innerHTML =
+            pairRow('نصف النهائي 1', 'text-emerald-300', 0, 1) +
+            pairRow('نصف النهائي 2', 'text-sky-300', 2, 3);
         }
         box.querySelectorAll('select[data-manual-slot]').forEach(sel => {
           sel.dataset.prevVal = sel.value;
@@ -3097,9 +3202,11 @@
           const draftMatches = Array.isArray(lt.draftMatches) ? lt.draftMatches : [];
           let ltBody = '';
           if (lt.format === 'knockout' && lt.bracket) {
+            const ltQfs = ['qf1', 'qf2', 'qf3', 'qf4'].filter(k => lt.bracket[k]);
             ltBody = `
               <div class="mt-3 space-y-3">
                 ${lt.bracket.prelim ? `<div class="max-w-sm mx-auto">${renderBracketSlot(lt, 'prelim', 'الدور التمهيدي (5 لاعبين)')}</div>` : ''}
+                ${ltQfs.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${ltQfs.map((k, idx) => renderBracketSlot(lt, k, `ربع النهائي ${idx + 1}`)).join('')}</div>` : ''}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   ${renderBracketSlot(lt, 'sf1', 'نصف النهائي 1')}
                   ${renderBracketSlot(lt, 'sf2', 'نصف النهائي 2')}
@@ -3154,6 +3261,7 @@
                       <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
                       <span>بطولة جارية لايف (مسودة)</span>
                     </span>
+                    ${lt.isUnofficial ? '<span class="px-2 py-0.5 rounded-md bg-violet-500/20 border border-violet-500/40 text-violet-300 text-[10px] font-bold">🎭 بطولة ضيوف • غير رسمية</span>' : ''}
                     <span class="text-[11px] font-bold text-slate-400">من طرف: <strong class="text-sky-300">${escapeHtml(lt.createdBy || 'منظم')}</strong></span>
                   </div>
                   <div class="text-base font-black text-white">${escapeHtml(lt.name)}</div>
@@ -3195,11 +3303,17 @@
           let bodyHtml = '';
 
           if (t.format === 'knockout' && t.bracket) {
+            const qfKeys = ['qf1', 'qf2', 'qf3', 'qf4'].filter(k => t.bracket[k]);
             bodyHtml = `
               <div class="mt-4 space-y-4">
                 ${t.bracket.prelim ? `
                   <div class="max-w-sm mx-auto">
                     ${renderBracketSlot(t, 'prelim', 'الدور التمهيدي (5 لاعبين)')}
+                  </div>
+                ` : ''}
+                ${qfKeys.length ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${qfKeys.map((k, idx) => renderBracketSlot(t, k, `ربع النهائي ${idx + 1}`)).join('')}
                   </div>
                 ` : ''}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3309,6 +3423,7 @@
                   <div class="flex flex-wrap items-center gap-2">
                     <h3 class="font-extrabold text-white text-sm sm:text-base">${escapeHtml(t.name)}</h3>
                     <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] font-bold">${t.format === 'knockout' ? 'إقصائيات' : 'دوري'} • ${participants ? participants.length : state.players.length} لاعبين</span>
+                    ${t.isUnofficial ? '<span class="px-2 py-0.5 rounded-md bg-violet-500/20 border border-violet-500/40 text-violet-300 text-[10px] font-bold">🎭 ضيوف • غير رسمية</span>' : ''}
                     ${t.status === 'completed'
                       ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[11px] font-bold">منتهية</span>`
                       : `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">جارية الآن</span>`
@@ -3570,7 +3685,7 @@
 
       // ---------- Populate Selects ----------
       function populateSelects() {
-        const playerOptions = state.players.map(p => `<option value="${p.id}">${escapeHtml(p.name)}${p.isGuest ? ' (ضيف)' : ''}</option>`).join('');
+        const playerOptions = state.players.map(p => `<option value="${p.id}">${escapeHtml(p.name)}${isEffectivelyGuest(p) ? ' (ضيف)' : ''}</option>`).join('');
 
         const mp1 = document.getElementById('match-p1');
         const mp2 = document.getElementById('match-p2');
@@ -4430,7 +4545,7 @@
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="text-lg sm:text-xl font-black text-white truncate">${escapeHtml(stat.name)}</h3>
-                  ${stat.isGuest ? '<span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-bold">ضيف</span>' : '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">أساسي</span>'}
+                  ${stat.isGuest ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-bold">ضيف (${stat.totalAllMatches}/${GUEST_MIN_MATCHES})</span>` : '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">أساسي</span>'}
                   ${stars > 0 ? `<span class="text-xs text-amber-300 font-black">${'⭐'.repeat(Math.min(stars, 5))}</span>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300 font-bold mt-1">
@@ -4656,7 +4771,7 @@
         if (!t || !t.bracket || !t.bracket[slotKey]) return;
         const slot = t.bracket[slotKey];
 
-        const labelMap = { prelim: 'دور تمهيدي', sf1: 'نصف نهائي', sf2: 'نصف نهائي', final: 'النهائي' };
+        const labelMap = { prelim: 'دور تمهيدي', qf1: 'ربع نهائي', qf2: 'ربع نهائي', qf3: 'ربع نهائي', qf4: 'ربع نهائي', sf1: 'نصف نهائي', sf2: 'نصف نهائي', final: 'النهائي' };
         let finalS1 = s1;
         let finalS2 = s2;
         let noteText = labelMap[slotKey];
@@ -4704,6 +4819,17 @@
         // Auto-advance winner
         if (slotKey === 'prelim') {
           t.bracket.sf2.p2 = winnerId;
+        } else if (slotKey === 'qf1') {
+          if (t.bracket.qf3) t.bracket.sf1.p1 = winnerId;
+          else t.bracket.sf1.p2 = winnerId;
+        } else if (slotKey === 'qf2') {
+          if (t.bracket.qf3) t.bracket.sf1.p2 = winnerId;
+          else t.bracket.sf2.p2 = winnerId;
+        } else if (slotKey === 'qf3') {
+          if (t.bracket.qf4) t.bracket.sf2.p1 = winnerId;
+          else t.bracket.sf2.p2 = winnerId;
+        } else if (slotKey === 'qf4') {
+          t.bracket.sf2.p2 = winnerId;
         } else if (slotKey === 'sf1') {
           t.bracket.final.p1 = winnerId;
         } else if (slotKey === 'sf2') {
@@ -4721,7 +4847,9 @@
           const totalNow = getPlayerTrophiesCount(winnerId);
           saveState();
           renderAll();
-          showToast(`مبروك لـ ${getPlayer(winnerId).name} الفوز بـ ${t.name} 🏆 (${totalNow}/${TARGET_TROPHIES})`);
+          showToast(t.isUnofficial
+            ? `مبروك لـ ${getPlayer(winnerId).name} الفوز بـ ${t.name} 🎭 (بطولة ضيوف خارج سباق 25)`
+            : `مبروك لـ ${getPlayer(winnerId).name} الفوز بـ ${t.name} 🏆 (${totalNow}/${TARGET_TROPHIES})`);
           return;
         }
 
@@ -4862,11 +4990,133 @@
           const pid = btn.dataset.toggleGuest;
           const player = state.players.find(p => p.id === pid);
           if (!player) return;
-          player.isGuest = !player.isGuest;
+          const currentlyGuest = isEffectivelyGuest(player);
+          if (currentlyGuest) {
+            player.isGuest = false;
+            player.forceGuest = false;
+          } else {
+            player.isGuest = true;
+            player.forceGuest = getPlayerTotalMatches(player.id) >= GUEST_MIN_MATCHES;
+          }
           saveState();
           renderAll();
-          showToast(player.isGuest ? `تم تصنيف ${player.name} كـ ضيف` : `تمت ترقية ${player.name} للاعب أساسي`);
+          showToast(isEffectivelyGuest(player) ? `تم تصنيف ${player.name} كـ ضيف` : `تمت ترقية ${player.name} للاعب أساسي`);
         });
+
+        let pendingDeletePlayerId = null;
+        function renderManagePlayersModal() {
+          const listEl = document.getElementById('manage-players-list');
+          if (!listEl) return;
+          listEl.innerHTML = state.players.map(p => {
+            const totalM = getPlayerTotalMatches(p.id);
+            const effGuest = isEffectivelyGuest(p);
+            const isConfirming = pendingDeletePlayerId === p.id;
+            const statusPill = effGuest
+              ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-bold">ضيف ${totalM}/${GUEST_MIN_MATCHES}</span>`
+              : `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">أساسي</span>`;
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black text-white shrink-0" style="background:${p.color}">${escapeHtml(p.name.charAt(0))}</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-extrabold text-white truncate">${escapeHtml(p.name)}</span>
+                      ${statusPill}
+                    </div>
+                    <div class="text-[10px] text-slate-400">${totalM} ماتش مسجل</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-mp-toggle="${p.id}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold ${effGuest ? 'text-emerald-400' : 'text-slate-300'} transition">
+                    ${effGuest ? 'ترقية لأساسي' : 'تحويل لضيف'}
+                  </button>
+                  <button type="button" data-mp-delete="${p.id}" class="px-2 py-1 rounded-lg ${isConfirming ? 'bg-rose-600 text-white border-rose-500' : 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border-rose-500/35'} border text-[10px] font-bold transition" title="حذف اللاعب من قاعدة البيانات">
+                    ${isConfirming ? 'تأكيد الحذف؟' : 'حذف'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const btnManagePlayers = document.getElementById('btn-manage-players');
+        if (btnManagePlayers) {
+          btnManagePlayers.addEventListener('click', () => {
+            pendingDeletePlayerId = null;
+            renderManagePlayersModal();
+            openModal('modal-manage-players');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+          });
+        }
+        const btnAddPlayerTourney = document.getElementById('btn-add-player-tourney');
+        if (btnAddPlayerTourney) {
+          btnAddPlayerTourney.addEventListener('click', () => {
+            openModal('modal-player');
+            setTimeout(() => document.getElementById('input-player-name').focus(), 50);
+          });
+        }
+        const btnManageAddPlayer = document.getElementById('btn-manage-add-player');
+        if (btnManageAddPlayer) {
+          btnManageAddPlayer.addEventListener('click', () => {
+            closeModal('modal-manage-players');
+            openModal('modal-player');
+            setTimeout(() => document.getElementById('input-player-name').focus(), 50);
+          });
+        }
+        const managePlayersListEl = document.getElementById('manage-players-list');
+        if (managePlayersListEl) {
+          managePlayersListEl.addEventListener('click', (e) => {
+            const toggleBtn = e.target.closest('[data-mp-toggle]');
+            if (toggleBtn) {
+              const p = state.players.find(x => x.id === toggleBtn.dataset.mpToggle);
+              if (!p) return;
+              const effGuest = isEffectivelyGuest(p);
+              if (effGuest) {
+                p.isGuest = false;
+                p.forceGuest = false;
+              } else {
+                p.isGuest = true;
+                p.forceGuest = getPlayerTotalMatches(p.id) >= GUEST_MIN_MATCHES;
+              }
+              pendingDeletePlayerId = null;
+              saveState();
+              renderAll();
+              renderManagePlayersModal();
+              showToast(isEffectivelyGuest(p) ? `تم تصنيف ${p.name} كـ ضيف` : `تمت ترقية ${p.name} للاعب أساسي`);
+              return;
+            }
+            const delBtn = e.target.closest('[data-mp-delete]');
+            if (delBtn) {
+              const pid = delBtn.dataset.mpDelete;
+              if (state.players.length <= 2) {
+                showToast('خاص يبقاو على الأقل جوج لاعبين فالتطبيق.');
+                return;
+              }
+              if (pendingDeletePlayerId !== pid) {
+                pendingDeletePlayerId = pid;
+                renderManagePlayersModal();
+                return;
+              }
+              const target = state.players.find(x => x.id === pid);
+              if (!target) return;
+              state.players = state.players.filter(x => x.id !== pid);
+              pendingDeletePlayerId = null;
+              if (ui.h2hP1 === pid && state.players[0]) ui.h2hP1 = state.players[0].id;
+              if (ui.h2hP2 === pid && state.players[1]) ui.h2hP2 = state.players[1].id;
+              saveState();
+              renderAll();
+              renderManagePlayersModal();
+              showToast(`تم حذف اللاعب ${target.name} من قاعدة البيانات.`);
+            }
+          });
+        }
+
+        const chkTourneyUnofficial = document.getElementById('chk-tourney-unofficial');
+        if (chkTourneyUnofficial) {
+          chkTourneyUnofficial.addEventListener('change', () => {
+            tourneyUnofficialManualTouch = true;
+          });
+        }
 
         document.getElementById('matches-filter-player').addEventListener('change', (e) => {
           ui.matchesFilterPlayer = e.target.value;
@@ -5531,8 +5781,8 @@
           const format = document.getElementById('select-tournament-format').value;
           const errEl = document.getElementById('tournament-form-error');
 
-          if (format === 'knockout' && (selectedIds.length < 4 || selectedIds.length > 5)) {
-            errEl.textContent = 'نظام الإقصائيات خاصو 4 أو 5 لاعبين بالضبط.';
+          if (format === 'knockout' && (selectedIds.length < 4 || selectedIds.length > 8)) {
+            errEl.textContent = 'نظام الإقصائيات خاصو بين 4 و 8 لاعبين.';
             errEl.classList.remove('hidden');
             return;
           }
@@ -5559,18 +5809,21 @@
               }
             }
             const bracket = createKnockoutBracket(selectedIds, doShuffle, manualOrder);
+            const isUnofficial = Boolean(document.getElementById('chk-tourney-unofficial')?.checked);
             newTourney = {
               id: 't_' + Date.now(),
               name,
               participantIds: selectedIds,
               format: 'knockout',
               bracket,
+              isUnofficial,
               status: 'active',
               winnerId: null,
               createdDate: todayISO(),
               createdAt: Date.now()
             };
           } else {
+            const isUnofficial = Boolean(document.getElementById('chk-tourney-unofficial')?.checked);
             const fixtures = generateRoundRobinFixtures(selectedIds, format);
             newTourney = {
               id: 't_' + Date.now(),
@@ -5578,12 +5831,14 @@
               participantIds: selectedIds,
               format,
               fixtures,
+              isUnofficial,
               status: 'active',
               winnerId: null,
               createdDate: todayISO(),
               createdAt: Date.now()
             };
           }
+          tourneyUnofficialManualTouch = false;
           if (isMember()) {
             playTournamentCommentary();
             document.getElementById('input-tournament-name').value = '';
@@ -5626,8 +5881,10 @@
           closeModal('modal-crown');
           renderAll();
           const newTotal = getPlayerTrophiesCount(wid);
-          const extraMsg = newTotal >= TARGET_TROPHIES ? ' 👑 وصل لـ 25 بطولة وحسم التحدي!' : ` (${newTotal}/${TARGET_TROPHIES})`;
-          showToast(`مبروك لـ ${getPlayer(wid).name} الفوز بـ ${t.name} 🏆${extraMsg}`);
+          const extraMsg = t.isUnofficial
+            ? ' (بطولة ضيوف — خارج سباق 25)'
+            : (newTotal >= TARGET_TROPHIES ? ' 👑 وصل لـ 25 بطولة وحسم التحدي!' : ` (${newTotal}/${TARGET_TROPHIES})`);
+          showToast(`مبروك لـ ${getPlayer(wid).name} الفوز بـ ${t.name} ${t.isUnofficial ? '🎭' : '🏆'}${extraMsg}`);
           sendPushNotification('🏆 بطل جديد فـ غضنفر الأبطال!', `مبروك لـ ${getPlayer(wid).name} التتويج بـ ${t.name}${extraMsg}`);
         });
 
@@ -6221,6 +6478,8 @@ Return ONLY valid JSON with this exact schema:
             `;
           }).join('');
 
+          const unoffEl = document.getElementById('edit-tourney-unofficial');
+          if (unoffEl) unoffEl.checked = Boolean(t.isUnofficial);
           openModal('modal-edit-tournament');
         }
 
@@ -6284,7 +6543,7 @@ Return ONLY valid JSON with this exact schema:
           if (m.tournamentId) {
             const t = state.tournaments.find(x => x.id === m.tournamentId);
             if (t && t.bracket) {
-              ['prelim', 'sf1', 'sf2', 'final'].forEach(slotKey => {
+              ['prelim', 'qf1', 'qf2', 'qf3', 'qf4', 'sf1', 'sf2', 'final'].forEach(slotKey => {
                 const slot = t.bracket[slotKey];
                 if (slot && slot.matchId === m.id) {
                   slot.p1 = m.p1;
@@ -6333,6 +6592,8 @@ Return ONLY valid JSON with this exact schema:
           t.status = document.getElementById('edit-tourney-status').value === 'active' ? 'active' : 'completed';
           const winnerVal = document.getElementById('edit-tourney-winner').value;
           t.winnerId = (t.status === 'completed' && winnerVal) ? winnerVal : null;
+          const editUnoffEl = document.getElementById('edit-tourney-unofficial');
+          if (editUnoffEl) t.isUnofficial = Boolean(editUnoffEl.checked);
           t.participantIds = checkedParts;
 
           saveState();
