@@ -148,6 +148,10 @@
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
           <span>إحصائيات ورسوم</span>
         </button>
+        <button type="button" data-tab="seasons" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm transition inline-flex items-center gap-1.5">
+          <i data-lucide="crown" class="w-4 h-4"></i>
+          <span>المواسم والأرشيف</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -168,13 +172,22 @@
               <i data-lucide="flag" class="w-4 h-4"></i>
             </span>
             <div>
-              <h2 class="text-sm sm:text-base font-extrabold text-amber-300">السباق نحو 25 بطولة 🏆</h2>
-              <p class="text-[11px] text-slate-400">معمر ببيانات الدفتر ديالكم — أول واحد كيوصل لـ 25 كيربح التحدي</p>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm sm:text-base font-extrabold text-amber-300">السباق نحو 25 بطولة 🏆</h2>
+                <span id="season-number-badge" class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-black">الموسم 1</span>
+              </div>
+              <p class="text-[11px] text-slate-400">معمر ببيانات الدفتر ديالكم — أول واحد كيوصل لـ 25 كيربح التحدي وكيبدا موسم جديد</p>
             </div>
           </div>
           <button id="btn-go-tournaments" type="button" class="text-xs font-bold text-amber-400 hover:text-amber-300 inline-flex items-center gap-1">
             <span>إدارة البطولات</span>
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div id="season-champion-banner" class="hidden mb-3.5 rounded-xl bg-amber-500/15 border border-amber-400/50 p-3 flex flex-wrap items-center justify-between gap-2">
+          <div id="season-champion-text" class="text-xs sm:text-sm font-extrabold text-amber-200"></div>
+          <button id="btn-banner-end-season" type="button" class="admin-only px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
+            إنهاء الموسم وبدء الموسم التالي (0/25)
           </button>
         </div>
         <div id="race-25-bars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
@@ -405,6 +418,31 @@
       <div class="glass-card rounded-2xl p-4 sm:p-5">
         <h3 class="text-sm sm:text-base font-extrabold text-white mb-3">أرقام قياسية ومميزة</h3>
         <div id="records-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SEASONS & HALL OF FAME -->
+    <section id="tab-seasons" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-500/25 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">
+              <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
+              <span>قاعة الأبطال (مواسم الـ 25 بطولة)</span>
+            </h2>
+            <p class="text-xs text-slate-400">كل مرة كيوصل لاعب لـ 25 بطولة، كيتحفظ الموسم كامل هنا وتزاد نجمة (⭐) لبطل الموسم، وكيبدا موسم جديد من 0/25.</p>
+          </div>
+          <button id="btn-open-end-season" type="button" class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+            <i data-lucide="archive" class="w-4 h-4"></i>
+            <span>إنهاء الموسم الحالي وبدء موسم جديد</span>
+          </button>
+        </div>
+        <div id="hall-of-fame-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-sm sm:text-base font-extrabold text-white px-1">أرشيف المواسم المنتهية</h3>
+        <div id="seasons-archive-list" class="space-y-3"></div>
       </div>
     </section>
 
@@ -783,6 +821,38 @@
     </div>
   </div>
 
+  <!-- MODAL: END SEASON & ARCHIVE -->
+  <div id="modal-end-season" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="glass-card rounded-2xl w-full max-w-md p-5 border border-amber-500/40 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-amber-300 flex items-center gap-2">
+          <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
+          <span id="end-season-modal-title">إنهاء الموسم 1 وبدء الموسم 2</span>
+        </h3>
+        <button type="button" data-close-modal="modal-end-season" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        هاد العملية غادي تحفظ الترتيب النهائي والألقاب ديال الموسم الحالي فـ <strong class="text-amber-300">أرشيف المواسم</strong>، وتزيد نجمة (⭐) لبطل الموسم، وتصفر عداد البطولات والماتشات باش يبدا الموسم الجديد من <strong class="text-emerald-400">0/25</strong>.
+      </p>
+      <form id="form-end-season" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">اسم الموسم (اختياري)</label>
+          <input id="input-season-title" type="text" placeholder="مثلاً: الموسم 1 — دجنبر 2026" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">بطل الموسم 🏆</label>
+          <select id="select-season-champion" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-extrabold text-amber-300"></select>
+        </div>
+        <div id="end-season-summary" class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-xs text-slate-300 space-y-1"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+          تأكيد: أرشفة الموسم وبدء موسم جديد (0/25)
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: ADMIN LOGIN & CLOUD SYNC -->
   <div id="modal-admin-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
     <div class="glass-card rounded-2xl w-full max-w-md p-5 border border-slate-700 space-y-4">
@@ -1020,6 +1090,8 @@
             players: state.players,
             tournaments: state.tournaments,
             matches: state.matches,
+            currentSeason: state.currentSeason || 1,
+            archivedSeasons: Array.isArray(state.archivedSeasons) ? state.archivedSeasons : [],
             updatedAt: Date.now()
           };
           const resp = await fetch(`${FIREBASE_DB_URL}/league_state.json?auth=${encodeURIComponent(token)}`, {
@@ -1060,6 +1132,8 @@
             state.players = normalizePlayers(remote.players);
             state.matches = Array.isArray(remote.matches) ? remote.matches : [];
             state.tournaments = Array.isArray(remote.tournaments) ? remote.tournaments : [];
+            state.currentSeason = Math.max(1, parseInt(remote.currentSeason, 10) || 1);
+            state.archivedSeasons = Array.isArray(remote.archivedSeasons) ? remote.archivedSeasons : [];
             saveState(true);
             renderAll();
             lastSyncTime = new Date().toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
@@ -1109,6 +1183,8 @@
               state.players = normalizePlayers(parsed.players);
               state.matches = Array.isArray(parsed.matches) ? parsed.matches : [];
               state.tournaments = Array.isArray(parsed.tournaments) ? parsed.tournaments : [];
+              state.currentSeason = Math.max(1, parseInt(parsed.currentSeason, 10) || 1);
+              state.archivedSeasons = Array.isArray(parsed.archivedSeasons) ? parsed.archivedSeasons : [];
             }
           }
         } catch (e) {}
@@ -1423,19 +1499,42 @@
         `).join('');
       }
 
+      function getSeasonStarsCount(playerId) {
+        const seasons = Array.isArray(state.archivedSeasons) ? state.archivedSeasons : [];
+        return seasons.filter(s => s.championId === playerId).length;
+      }
+
       // ---------- Render Race to 25 ----------
       function renderRaceTo25(allStats) {
+        const currentSeasonNum = state.currentSeason || 1;
+        const badgeEl = document.getElementById('season-number-badge');
+        if (badgeEl) badgeEl.textContent = `الموسم ${currentSeasonNum}`;
+
         const sorted = sortStandings(allStats, 'trophies');
+        const seasonWinner = sorted.find(r => r.trophies >= TARGET_TROPHIES);
+        const bannerEl = document.getElementById('season-champion-banner');
+        const bannerText = document.getElementById('season-champion-text');
+        if (bannerEl && bannerText) {
+          if (seasonWinner) {
+            bannerText.textContent = `🏆 بطل الموسم ${currentSeasonNum}: ${seasonWinner.name} وصل لـ ${seasonWinner.trophies}/${TARGET_TROPHIES} بطولة!`;
+            bannerEl.classList.remove('hidden');
+          } else {
+            bannerEl.classList.add('hidden');
+          }
+        }
+
         document.getElementById('race-25-bars').innerHTML = sorted.map(r => {
           const pct = Math.min(100, Math.round((r.trophies / TARGET_TROPHIES) * 100));
           const rem = Math.max(0, TARGET_TROPHIES - r.trophies);
           const isWinner = r.trophies >= TARGET_TROPHIES;
+          const stars = getSeasonStarsCount(r.id);
+          const starsHtml = stars > 0 ? `<span class="text-amber-300 text-[11px]" title="عدد المواسم لي ربح"> ${'⭐'.repeat(Math.min(stars, 5))}${stars > 5 ? '×' + stars : ''}</span>` : '';
           return `
             <div class="rounded-xl p-3 border ${isWinner ? 'bg-amber-500/15 border-amber-400/60' : 'bg-slate-900/80 border-slate-800'} flex flex-col gap-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-black text-white shrink-0" style="background:${r.color}">${escapeHtml(r.name.charAt(0))}</span>
-                  <span class="font-extrabold text-xs sm:text-sm text-white truncate">${escapeHtml(r.name)}</span>
+                  <span class="font-extrabold text-xs sm:text-sm text-white truncate">${escapeHtml(r.name)}${starsHtml}</span>
                 </div>
                 <span class="text-xs font-black ${isWinner ? 'text-amber-300' : 'text-amber-400'}" dir="ltr">${r.trophies}/${TARGET_TROPHIES}</span>
               </div>
@@ -1445,6 +1544,86 @@
               <div class="text-[11px] ${isWinner ? 'text-amber-300 font-extrabold' : 'text-slate-400'}">
                 ${isWinner ? '👑 بطل تحدي 25 بطولة!' : `باقي ليه ${rem} بطولة`}
               </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ---------- Render Seasons & Hall of Fame ----------
+      function renderSeasons() {
+        const hofGrid = document.getElementById('hall-of-fame-grid');
+        const archiveList = document.getElementById('seasons-archive-list');
+        if (!hofGrid || !archiveList) return;
+
+        const seasons = Array.isArray(state.archivedSeasons) ? state.archivedSeasons : [];
+        const playersRanked = [...state.players].map(p => ({
+          ...p,
+          crowns: getSeasonStarsCount(p.id)
+        })).sort((a, b) => b.crowns - a.crowns);
+
+        hofGrid.innerHTML = playersRanked.map(p => `
+          <div class="rounded-xl p-3 border ${p.crowns > 0 ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-900/70 border-slate-800'} text-center space-y-1.5">
+            <div class="w-8 h-8 mx-auto rounded-lg flex items-center justify-center text-xs font-black text-white" style="background:${p.color}">${escapeHtml(p.name.charAt(0))}</div>
+            <div class="text-xs font-extrabold text-white truncate">${escapeHtml(p.name)}</div>
+            <div class="text-sm font-black ${p.crowns > 0 ? 'text-amber-300' : 'text-slate-500'}">
+              ${p.crowns > 0 ? `⭐ × ${p.crowns}` : '0 مواسم'}
+            </div>
+          </div>
+        `).join('');
+
+        if (seasons.length === 0) {
+          archiveList.innerHTML = `
+            <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-700 bg-slate-900/40">
+              <p class="text-sm font-bold text-slate-300 mb-1">الموسم ${state.currentSeason || 1} جاري الآن</p>
+              <p class="text-xs text-slate-500">ملي يوصل أول لاعب لـ 25 بطولة وتدير "إنهاء الموسم"، غادي يتحفظ التاريخ الكامل ديال الموسم هنا.</p>
+            </div>
+          `;
+          return;
+        }
+
+        archiveList.innerHTML = [...seasons].reverse().map(s => {
+          const rows = Array.isArray(s.standings) ? s.standings : [];
+          return `
+            <div class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-500/30 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(s.title || ('الموسم ' + s.seasonNumber))}</h4>
+                  <p class="text-[11px] text-slate-400">تاريخ الإغلاق: ${escapeHtml(s.endedDate || '')} • ${s.totalMatches || 0} ماتش • ${s.totalTournaments || 0} بطولة</p>
+                </div>
+                <span class="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">
+                  👑 البطل: ${escapeHtml(s.championName || '—')} (${s.championTrophies || 25}/25)
+                </span>
+              </div>
+              ${rows.length > 0 ? `
+                <div class="overflow-x-auto">
+                  <table class="w-full text-right text-xs border-collapse">
+                    <thead>
+                      <tr class="border-b border-slate-800 text-slate-400 text-[11px]">
+                        <th class="py-1.5 px-2">#</th>
+                        <th class="py-1.5 px-2">اللاعب</th>
+                        <th class="py-1.5 px-2 text-center">البطولات</th>
+                        <th class="py-1.5 px-2 text-center">لعب</th>
+                        <th class="py-1.5 px-2 text-center">ف-ت-خ</th>
+                        <th class="py-1.5 px-2 text-center">الأهداف</th>
+                        <th class="py-1.5 px-2 text-center">النقط</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60">
+                      ${rows.map((r, idx) => `
+                        <tr>
+                          <td class="py-1.5 px-2 text-slate-400 font-bold">${idx + 1}</td>
+                          <td class="py-1.5 px-2 font-bold text-white">${escapeHtml(r.name)}</td>
+                          <td class="py-1.5 px-2 text-center font-black text-amber-300" dir="ltr">${r.trophies}/${TARGET_TROPHIES}</td>
+                          <td class="py-1.5 px-2 text-center text-slate-300">${r.played}</td>
+                          <td class="py-1.5 px-2 text-center text-slate-300" dir="ltr">${r.wins}-${r.draws}-${r.losses}</td>
+                          <td class="py-1.5 px-2 text-center text-slate-300" dir="ltr">${r.gf}:${r.ga}</td>
+                          <td class="py-1.5 px-2 text-center font-black text-emerald-400">${r.points}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : ''}
             </div>
           `;
         }).join('');
@@ -2199,6 +2378,7 @@
         renderMatches();
         renderTournaments();
         renderH2H();
+        renderSeasons();
         if (ui.activeTab === 'stats') {
           renderStatsTab(allStats);
         }
@@ -3384,13 +3564,86 @@ Return ONLY valid JSON with this exact schema:
         });
       }
 
+      function bindSeasonEvents() {
+        function openEndSeasonModal() {
+          if (!isAdmin()) {
+            showToast('سجل الدخول كأدمن أولاً لإنهاء الموسم.');
+            return;
+          }
+          const currentNum = state.currentSeason || 1;
+          const allStats = sortStandings(computeStats('all'), 'trophies');
+          const leader = allStats[0];
+
+          document.getElementById('end-season-modal-title').textContent = `إنهاء الموسم ${currentNum} وبدء الموسم ${currentNum + 1}`;
+          document.getElementById('input-season-title').value = `الموسم ${currentNum} (${todayISO()})`;
+          const champSel = document.getElementById('select-season-champion');
+          champSel.innerHTML = allStats.map(r => `<option value="${r.id}">${escapeHtml(r.name)} (${r.trophies}/${TARGET_TROPHIES} بطولة)</option>`).join('');
+          if (leader) champSel.value = leader.id;
+
+          document.getElementById('end-season-summary').innerHTML = `
+            <div>• عدد الماتشات اللي غاتتحفظ فالأرشيف: <strong class="text-white">${state.matches.length}</strong></div>
+            <div>• عدد البطولات المسجلة: <strong class="text-white">${state.tournaments.length}</strong></div>
+            <div>• بعد التأكيد كيبدا <strong class="text-emerald-400">الموسم ${currentNum + 1}</strong> من 0/25.</div>
+          `;
+          openModal('modal-end-season');
+        }
+
+        document.getElementById('btn-open-end-season').addEventListener('click', openEndSeasonModal);
+        document.getElementById('btn-banner-end-season').addEventListener('click', openEndSeasonModal);
+
+        document.getElementById('form-end-season').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!isAdmin()) return;
+
+          const currentNum = state.currentSeason || 1;
+          const champId = document.getElementById('select-season-champion').value;
+          const title = document.getElementById('input-season-title').value.trim() || `الموسم ${currentNum}`;
+          const allStats = sortStandings(computeStats('all'), 'trophies');
+          const champStat = allStats.find(r => r.id === champId) || allStats[0];
+
+          if (!Array.isArray(state.archivedSeasons)) state.archivedSeasons = [];
+          state.archivedSeasons.push({
+            seasonNumber: currentNum,
+            title,
+            endedDate: todayISO(),
+            championId: champStat ? champStat.id : null,
+            championName: champStat ? champStat.name : '—',
+            championTrophies: champStat ? champStat.trophies : 0,
+            totalMatches: state.matches.length,
+            totalTournaments: state.tournaments.length,
+            standings: allStats.map(r => ({
+              id: r.id, name: r.name, trophies: r.trophies,
+              played: r.played, wins: r.wins, draws: r.draws, losses: r.losses,
+              gf: r.gf, ga: r.ga, points: r.points
+            }))
+          });
+
+          state.currentSeason = currentNum + 1;
+          state.matches = [];
+          state.tournaments = [];
+          state.players = state.players.map(p => ({
+            ...p,
+            legacyTrophies: 0,
+            manualTrophies: []
+          }));
+
+          saveState();
+          closeModal('modal-end-season');
+          renderAll();
+          showToast(`تم حفظ الموسم ${currentNum} فالأرشيف وبدء الموسم ${state.currentSeason} (0/25)!`);
+        });
+      }
+
       // ---------- Init ----------
       loadState();
+      if (!state.currentSeason) state.currentSeason = 1;
+      if (!Array.isArray(state.archivedSeasons)) state.archivedSeasons = [];
       loadAdminSession();
       bindEvents();
       bindScannerEvents();
       bindEditEvents();
       bindAdminEvents();
+      bindSeasonEvents();
       applyAdminUI();
       renderAll();
       pullFromCloud(true);
