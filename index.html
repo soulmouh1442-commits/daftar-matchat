@@ -426,6 +426,9 @@
           <i data-lucide="book-open" class="w-3.5 h-3.5 text-amber-400"></i>
           <span class="hidden sm:inline">بيانات الدفتر</span>
         </button>
+        <button id="btn-open-visitors" type="button" title="سجل زوار الموقع (الأدمن فقط)" class="admin-only p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
+          <i data-lucide="eye" class="w-4 h-4"></i>
+        </button>
         <button id="btn-open-settings" type="button" title="الإعدادات والنسخ الاحتياطي" class="admin-only p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
@@ -1322,6 +1325,50 @@
   </div>
 
   <!-- MODAL: SETTINGS / BACKUP / PASTE IMPORT / RESET -->
+  <div id="modal-visitors" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+    <div class="glass-card rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col border border-emerald-500/30 overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <i data-lucide="eye" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="text-sm sm:text-base font-black text-white">سجل زوار الموقع (الأدمن)</h3>
+        </div>
+        <button type="button" data-close-modal="modal-visitors" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3.5">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5 text-center">
+            <div class="text-[11px] text-slate-400 font-bold">إجمالي الدخول</div>
+            <div id="vis-kpi-total" class="text-lg font-black text-emerald-300 mt-0.5">0</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5 text-center">
+            <div class="text-[11px] text-slate-400 font-bold">الأجهزة</div>
+            <div id="vis-kpi-devices" class="text-lg font-black text-sky-300 mt-0.5">0</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5 text-center">
+            <div class="text-[11px] text-slate-400 font-bold">الدراري</div>
+            <div id="vis-kpi-members" class="text-lg font-black text-amber-300 mt-0.5">0</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="vis-filter-group" class="flex items-center gap-1.5">
+            <button type="button" data-vis-filter="all" class="vis-filter-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 transition">الكل</button>
+            <button type="button" data-vis-filter="named" class="vis-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">الدراري</button>
+            <button type="button" data-vis-filter="anon" class="vis-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">زوار عاديين</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-refresh-visitors" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-bold border border-slate-700 transition">تحديث</button>
+            <button id="btn-clear-visitors" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-bold border border-rose-500/30 transition">مسح السجل</button>
+          </div>
+        </div>
+        <div id="visitors-list-body" class="space-y-2 text-xs text-slate-300">
+          <div class="text-center py-6 text-slate-500">جاري تحميل سجل الزوار...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
     <div class="glass-card rounded-2xl w-full max-w-md p-5 border border-slate-700 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -1450,6 +1497,189 @@
         } catch (err) {
           console.warn('Push send skipped:', err);
         }
+      }
+
+      const VISITOR_ID_KEY = 'ghadanfar_visitor_id_v1';
+      const VISITOR_IDENTITY_KEY = 'ghadanfar_known_identity_v1';
+      const VISITOR_SESSION_KEY = 'ghadanfar_visit_logged_v1';
+      let cachedVisitorsMap = {};
+      let currentVisitorFilter = 'all';
+      let clearVisitorsConfirmTimer = null;
+
+      function getOrCreateVisitorId() {
+        try {
+          let vid = localStorage.getItem(VISITOR_ID_KEY);
+          if (!vid) {
+            vid = 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+            localStorage.setItem(VISITOR_ID_KEY, vid);
+          }
+          return vid;
+        } catch (e) {
+          return 'dev_temp_' + Math.random().toString(36).slice(2, 8);
+        }
+      }
+
+      function detectDeviceOS() {
+        const ua = navigator.userAgent || '';
+        if (/Android/i.test(ua)) return 'أندرويد';
+        if (/iPhone|iPad|iPod/i.test(ua)) return 'آيفون';
+        if (/Windows/i.test(ua)) return 'ويندوز';
+        if (/Macintosh|Mac OS/i.test(ua)) return 'ماك';
+        return 'جهاز';
+      }
+
+      function rememberVisitorIdentity(name, role) {
+        if (!name) return;
+        try {
+          localStorage.setItem(VISITOR_IDENTITY_KEY, JSON.stringify({ name: String(name).trim(), role: role || 'member' }));
+        } catch (e) {}
+      }
+
+      function getStoredVisitorIdentity() {
+        try {
+          const urlParams = new URLSearchParams(location.search);
+          const refUser = urlParams.get('u');
+          if (refUser && refUser.trim()) {
+            const cleanRef = refUser.trim().slice(0, 28);
+            rememberVisitorIdentity(cleanRef, 'guest_link');
+          }
+        } catch (e) {}
+        if (isAdmin()) return { name: 'محسن (الأدمن)', role: 'admin' };
+        if (isMember() && adminAuth && adminAuth.name) return { name: adminAuth.name, role: 'member' };
+        try {
+          const raw = localStorage.getItem(VISITOR_IDENTITY_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.name) return parsed;
+          }
+        } catch (e) {}
+        return { name: '', role: 'anon' };
+      }
+
+      async function trackSiteVisit(forceIdentityUpdate = false) {
+        try {
+          const vid = getOrCreateVisitorId();
+          const alreadyLoggedSession = sessionStorage.getItem(VISITOR_SESSION_KEY) === '1';
+          if (alreadyLoggedSession && !forceIdentityUpdate) return;
+          const identity = getStoredVisitorIdentity();
+          const device = detectDeviceOS();
+          const now = Date.now();
+          let existing = null;
+          try {
+            const getResp = await fetch(`${FIREBASE_DB_URL}/live_session/visitors/${encodeURIComponent(vid)}.json`, { cache: 'no-store' });
+            if (getResp.ok) existing = await getResp.json();
+          } catch (e) {}
+          const prevVisits = (existing && typeof existing.visits === 'number') ? existing.visits : 0;
+          const nextVisits = alreadyLoggedSession ? Math.max(1, prevVisits) : (prevVisits + 1);
+          const record = {
+            id: vid,
+            name: identity.name || (existing && existing.name) || '',
+            role: identity.name ? identity.role : ((existing && existing.role) || 'anon'),
+            device,
+            visits: nextVisits,
+            firstSeen: (existing && existing.firstSeen) ? existing.firstSeen : now,
+            lastSeen: now
+          };
+          const putResp = await fetch(`${FIREBASE_DB_URL}/live_session/visitors/${encodeURIComponent(vid)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(record)
+          });
+          if (putResp.ok) {
+            try { sessionStorage.setItem(VISITOR_SESSION_KEY, '1'); } catch (e) {}
+          }
+        } catch (e) {}
+      }
+
+      function formatVisitTime(ts) {
+        if (!ts) return '—';
+        const d = new Date(ts);
+        const now = new Date();
+        const timeStr = d.toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
+        const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+        if (sameDay) return `اليوم ${timeStr}`;
+        const yest = new Date(now);
+        yest.setDate(now.getDate() - 1);
+        const isYest = d.getFullYear() === yest.getFullYear() && d.getMonth() === yest.getMonth() && d.getDate() === yest.getDate();
+        if (isYest) return `أمس ${timeStr}`;
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        return `${dd}/${mm} • ${timeStr}`;
+      }
+
+      function renderVisitorsList() {
+        const body = document.getElementById('visitors-list-body');
+        if (!body) return;
+        const allItems = Object.values(cachedVisitorsMap || {}).filter(v => v && typeof v === 'object');
+        const anonByFirst = allItems.filter(v => !v.name).sort((a, b) => (a.firstSeen || 0) - (b.firstSeen || 0));
+        const anonNumMap = {};
+        anonByFirst.forEach((v, idx) => { anonNumMap[v.id] = idx + 1; });
+
+        const totalVisits = allItems.reduce((sum, v) => sum + (Number(v.visits) || 1), 0);
+        const namedCount = allItems.filter(v => Boolean(v.name)).length;
+        const kpiTotal = document.getElementById('vis-kpi-total');
+        const kpiDevices = document.getElementById('vis-kpi-devices');
+        const kpiMembers = document.getElementById('vis-kpi-members');
+        if (kpiTotal) kpiTotal.textContent = totalVisits;
+        if (kpiDevices) kpiDevices.textContent = allItems.length;
+        if (kpiMembers) kpiMembers.textContent = namedCount;
+
+        let filtered = allItems.slice();
+        if (currentVisitorFilter === 'named') filtered = filtered.filter(v => Boolean(v.name));
+        else if (currentVisitorFilter === 'anon') filtered = filtered.filter(v => !v.name);
+        filtered.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+
+        if (!filtered.length) {
+          body.innerHTML = '<div class="text-center py-6 text-slate-500">ما كاين حتى زيارة مسجلة فهاد الفئة دابا.</div>';
+          return;
+        }
+
+        body.innerHTML = filtered.map(v => {
+          const isNamed = Boolean(v.name);
+          const roleLabel = v.role === 'admin' ? 'أدمن' : (v.role === 'member' ? 'منظم' : (v.role === 'guest_link' ? 'رابط خاص' : 'متفرج'));
+          const displayName = isNamed ? escapeHtml(v.name) : `زائر #${anonNumMap[v.id] || 1}`;
+          const badgeClass = v.role === 'admin'
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+            : (v.role === 'member' ? 'bg-sky-500/20 text-sky-300 border-sky-500/40' : 'bg-slate-800 text-slate-300 border-slate-700');
+          const iconEmoji = isNamed ? '👤' : '👁️';
+          const visitsCount = Number(v.visits) || 1;
+          const visitsLabel = visitsCount === 1 ? 'مرة وحدة' : (visitsCount === 2 ? 'مرتين' : `${visitsCount} مرات`);
+          return `
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-extrabold text-white text-xs sm:text-sm">${iconEmoji} ${displayName}</span>
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${badgeClass}">${roleLabel}</span>
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/80 text-slate-400">${escapeHtml(v.device || 'جهاز')}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <span>آخر دخول: <strong class="text-slate-200">${formatVisitTime(v.lastSeen)}</strong></span>
+                  <span>أول دخول: ${formatVisitTime(v.firstSeen)}</span>
+                </div>
+              </div>
+              <div class="shrink-0 text-center px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                <div class="text-xs font-black text-emerald-300">${visitsLabel}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function loadAndRenderVisitors() {
+        const body = document.getElementById('visitors-list-body');
+        if (body) body.innerHTML = '<div class="text-center py-6 text-slate-400">جاري تحميل سجل الزوار...</div>';
+        try {
+          const resp = await fetch(`${FIREBASE_DB_URL}/live_session/visitors.json`, { cache: 'no-store' });
+          if (resp.ok) {
+            const data = await resp.json();
+            cachedVisitorsMap = (data && typeof data === 'object') ? data : {};
+          } else {
+            cachedVisitorsMap = {};
+          }
+        } catch (e) {
+          cachedVisitorsMap = {};
+        }
+        renderVisitorsList();
       }
 
       window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -1612,7 +1842,7 @@
             return false;
           }
           await fetch(`${FIREBASE_DB_URL}/live_session.json?auth=${encodeURIComponent(token)}`, {
-            method: 'PUT',
+            method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ isLiveMode: Boolean(state.isLiveMode), liveMatch: state.liveMatch || null, liveTournament: state.liveTournament || null, updatedBy: SUPER_ADMIN_EMAIL, updatedAt: Date.now() })
           }).catch(() => {});
@@ -1650,7 +1880,7 @@
             updatedAt: Date.now()
           };
           const resp = await fetch(`${FIREBASE_DB_URL}/live_session.json${authQuery}`, {
-            method: 'PUT',
+            method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(livePayload)
           });
@@ -4924,7 +5154,58 @@
         }
         document.getElementById('btn-add-match-from-log').addEventListener('click', () => openMatchModal());
         document.getElementById('btn-add-player-inline').addEventListener('click', () => openModal('modal-player'));
-        document.getElementById('btn-open-settings').addEventListener('click', () => {
+        document.getElementById('btn-open-visitors').addEventListener('click', () => {
+            if (!isAdmin()) return;
+            openModal('modal-visitors');
+            loadAndRenderVisitors();
+          });
+
+          document.getElementById('btn-refresh-visitors').addEventListener('click', () => {
+            if (!isAdmin()) return;
+            loadAndRenderVisitors();
+          });
+
+          document.getElementById('vis-filter-group').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-vis-filter]');
+            if (!btn) return;
+            currentVisitorFilter = btn.dataset.visFilter;
+            document.querySelectorAll('.vis-filter-btn').forEach(b => {
+              const active = b.dataset.visFilter === currentVisitorFilter;
+              b.className = active
+                ? 'vis-filter-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 transition'
+                : 'vis-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+            });
+            renderVisitorsList();
+          });
+
+          document.getElementById('btn-clear-visitors').addEventListener('click', async () => {
+            if (!isAdmin()) return;
+            const btn = document.getElementById('btn-clear-visitors');
+            if (btn.dataset.confirming !== '1') {
+              btn.dataset.confirming = '1';
+              btn.textContent = 'تأكيد المسح؟';
+              clearTimeout(clearVisitorsConfirmTimer);
+              clearVisitorsConfirmTimer = setTimeout(() => {
+                btn.dataset.confirming = '0';
+                btn.textContent = 'مسح السجل';
+              }, 4000);
+              return;
+            }
+            btn.dataset.confirming = '0';
+            btn.textContent = 'مسح السجل';
+            try {
+              const token = await ensureFreshIdToken();
+              const q = token ? `?auth=${encodeURIComponent(token)}` : '';
+              await fetch(`${FIREBASE_DB_URL}/live_session/visitors.json${q}`, { method: 'DELETE' });
+              cachedVisitorsMap = {};
+              renderVisitorsList();
+              showToast('تم مسح سجل الزوار بنجاح.');
+            } catch (err) {
+              showToast('تعذر مسح السجل.', 'error');
+            }
+          });
+
+          document.getElementById('btn-open-settings').addEventListener('click', () => {
           document.getElementById('reset-confirm-box').classList.add('hidden');
           document.getElementById('textarea-paste-json').value = '';
           openModal('modal-settings');
@@ -5961,6 +6242,8 @@ Return ONLY valid JSON with this exact schema:
             errEl.classList.add('hidden');
             adminAuth = { mode: 'member', name: chosenName, email: chosenName };
             saveAdminSession();
+            rememberVisitorIdentity(chosenName, 'member');
+            trackSiteVisit(true);
             applyAdminUI();
             closeModal('modal-admin-auth');
             document.getElementById('input-member-pin').value = '';
@@ -6054,6 +6337,8 @@ Return ONLY valid JSON with this exact schema:
             };
             saveAdminSession();
             applyAdminUI();
+            rememberVisitorIdentity('محسن (الأدمن)', 'admin');
+            trackSiteVisit(true);
             const passResetEl = document.getElementById('input-admin-password');
       passResetEl.value = '';
       passResetEl.type = 'password';
@@ -6171,6 +6456,7 @@ Return ONLY valid JSON with this exact schema:
       applyAdminUI();
       renderAll();
       pullFromCloud(true);
+      trackSiteVisit(false);
       document.addEventListener('input', (e) => {
         if (e.target && e.target.id === 'live-mercy-minute' && state.liveMatch) {
           const v = parseInt(e.target.value, 10);
