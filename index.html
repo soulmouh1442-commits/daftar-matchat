@@ -110,8 +110,124 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
-      opacity: 0.7;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: barShimmer 2.6s ease-in-out infinite;
+    }
+    @keyframes barShimmer {
+      0% { transform: translateX(-100%); }
+      60%, 100% { transform: translateX(140%); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-3deg); }
+    }
+    @keyframes crownBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-3px) scale(1.08); }
+    }
+    @keyframes flameFlicker {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.55)); }
+      35% { transform: scale(1.1) rotate(-4deg); filter: drop-shadow(0 0 11px rgba(251, 146, 60, 0.85)); }
+      70% { transform: scale(0.96) rotate(3deg); filter: drop-shadow(0 0 7px rgba(244, 63, 94, 0.65)); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      70% { transform: scale(1.16); opacity: 0; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+    @keyframes tickerScrollRTL {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+    @keyframes orbDrift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-24px, 18px) scale(1.08); }
+    }
+    @keyframes orbDriftAlt {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(22px, -16px) scale(1.1); }
+    }
+    @keyframes leaderAura {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45), 0 10px 28px -10px rgba(251, 191, 36, 0.25); }
+      50% { box-shadow: 0 0 0 1.5px rgba(253, 224, 71, 0.75), 0 12px 34px -8px rgba(251, 191, 36, 0.42); }
+    }
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .anim-crown { animation: crownBob 2.4s ease-in-out infinite; }
+    .anim-flame { animation: flameFlicker 2.1s ease-in-out infinite; }
+    .anim-spin-slow { animation: spinSlow 24s linear infinite; }
+    .leader-aura { animation: leaderAura 3s ease-in-out infinite; }
+    .tab-panel:not(.hidden) { animation: cardPop 0.28s ease-out; }
+    button:active { transform: scale(0.97); }
+    .ticker-wrap {
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(to left, transparent, black 4%, black 96%, transparent);
+      -webkit-mask-image: linear-gradient(to left, transparent, black 4%, black 96%, transparent);
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      gap: 2rem;
+      animation: tickerScrollRTL 34s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-track {
+      animation-play-state: paused;
+    }
+    .hero-arena {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 85% 50%, rgba(0, 229, 160, 0.16), transparent 45%),
+        radial-gradient(circle at 15% 50%, rgba(251, 191, 36, 0.16), transparent 45%),
+        linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 14, 28, 0.98) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .vs-spark {
+      position: relative;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 45%, #ef4444 100%);
+      box-shadow: 0 0 26px -2px rgba(251, 191, 36, 0.55);
+    }
+    .vs-spark::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      border: 2px solid rgba(251, 191, 36, 0.6);
+      animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .ambient-orb-1 {
+      position: fixed;
+      top: -120px;
+      right: -80px;
+      width: 340px;
+      height: 340px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(0, 229, 160, 0.14), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbDrift 14s ease-in-out infinite;
+    }
+    .ambient-orb-2 {
+      position: fixed;
+      bottom: -140px;
+      left: -80px;
+      width: 360px;
+      height: 360px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.12), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbDriftAlt 16s ease-in-out infinite;
     }
     .player-card-pro {
       position: relative;
@@ -155,11 +271,123 @@
       border-bottom-left-radius: 8px;
       border-bottom-right-radius: 8px;
     }
+    /* Cinematic Intro Splash Screen */
+    #intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse 75% 55% at 50% 32%, rgba(251, 191, 36, 0.22), transparent 60%),
+        radial-gradient(ellipse 80% 50% at 50% 100%, rgba(0, 229, 160, 0.20), transparent 58%),
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.12), transparent 45%),
+        linear-gradient(180deg, #040711 0%, #070d1f 55%, #040814 100%);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    #intro-splash.splash-exit {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+    #intro-splash.splash-hidden {
+      display: none;
+    }
+    .splash-beam {
+      position: absolute;
+      top: -20%;
+      width: 42%;
+      height: 140%;
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.14) 0%, rgba(251, 191, 36, 0.02) 55%, transparent 100%);
+      filter: blur(26px);
+      pointer-events: none;
+      transform-origin: top center;
+    }
+    .splash-beam-left { left: 8%; transform: rotate(-16deg); animation: beamSweepL 6s ease-in-out infinite; }
+    .splash-beam-right { right: 8%; transform: rotate(16deg); animation: beamSweepR 6s ease-in-out infinite; }
+    @keyframes beamSweepL {
+      0%, 100% { transform: rotate(-18deg); opacity: 0.75; }
+      50% { transform: rotate(-8deg); }
+    }
+    @keyframes beamSweepR {
+      0%, 100% { transform: rotate(18deg); }
+      50% { transform: rotate(8deg); }
+    }
+    @keyframes splashTitleIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes crestGlowPulse {
+      0%, 100% { box-shadow: 0 0 32px rgba(251, 191, 36, 0.35), 0 0 70px -10px rgba(0, 229, 160, 0.25), inset 0 1px 0 rgba(255,255,255,0.35); }
+      50% { box-shadow: 0 0 48px rgba(251, 191, 36, 0.58), 0 0 90px -6px rgba(0, 229, 160, 0.4), inset 0 1px 0 rgba(255,255,255,0.45); }
+    }
+    .splash-content {
+      animation: splashTitleIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-emblem {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.24) 0%, rgba(15, 23, 42, 0.92) 52%, rgba(0, 229, 160, 0.22) 100%);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      animation: crestGlowPulse 3s ease-in-out infinite;
+    }
     body:not(.is-admin) .admin-only { display: none !important; }
     body:not(.is-admin) .tournaments-grid { grid-template-columns: minmax(0, 1fr) !important; }
   </style>
 </head>
-<body class="min-h-screen pitch-glow antialiased">
+<body class="min-h-screen pitch-glow antialiased relative">
+  <div class="ambient-orb-1" aria-hidden="true"></div>
+  <div class="ambient-orb-2" aria-hidden="true"></div>
+
+  <!-- CINEMATIC INTRO SPLASH SCREEN -->
+  <div id="intro-splash" role="dialog" aria-label="بطولة البطولات">
+    <div class="splash-beam splash-beam-left" aria-hidden="true"></div>
+    <div class="splash-beam splash-beam-right" aria-hidden="true"></div>
+
+    <!-- Subtle Stadium Pitch SVG Background -->
+    <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.07]" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" fill="none">
+      <circle cx="400" cy="250" r="145" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="10 8" class="anim-spin-slow" style="transform-origin:400px 250px"/>
+      <circle cx="400" cy="250" r="88" stroke="#00e5a0" stroke-width="1.2"/>
+      <line x1="400" y1="0" x2="400" y2="500" stroke="#94a3b8" stroke-width="1"/>
+      <rect x="40" y="40" width="720" height="420" rx="18" stroke="#94a3b8" stroke-width="1.2"/>
+    </svg>
+
+    <div class="splash-content relative z-10 max-w-md w-full mx-4 text-center flex flex-col items-center gap-5">
+      <!-- Emblem Shield -->
+      <div class="relative flex items-center justify-center">
+        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-[28px] splash-emblem flex flex-col items-center justify-center relative">
+          <span class="text-xs font-black tracking-widest text-amber-300/90 mb-0.5">★ ★ ★</span>
+          <i data-lucide="trophy" class="w-12 h-12 sm:w-14 sm:h-14 text-amber-300 anim-float"></i>
+          <span class="mt-1 text-[10px] font-black tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-400/35 px-2 py-0.5 rounded-full">25 لقب</span>
+        </div>
+      </div>
+
+      <!-- Main Championship Title -->
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-extrabold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>الليلة الكبيرة • بث مباشر للدوري</span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-black tracking-tight bg-gradient-to-b from-amber-200 via-amber-400 to-yellow-600 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(251,191,36,0.35)] py-1">
+          بطولة البطولات
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 font-bold">
+          دفتر الماتشات الرسمي • تحدي الـ 25 بطولة • إقصائيات ووديات
+        </p>
+      </div>
+
+      <!-- Enter Button with Stadium Sound -->
+      <div class="flex flex-col items-center gap-2.5 w-full pt-2">
+        <button id="btn-enter-stadium" type="button" class="w-full max-w-xs py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 hover:from-amber-300 hover:to-emerald-300 text-slate-950 font-black text-base shadow-[0_12px_36px_-6px_rgba(251,191,36,0.55)] transition inline-flex items-center justify-center gap-2.5 cursor-pointer">
+          <i data-lucide="volume-2" class="w-5 h-5"></i>
+          <span>دخول للملعب ⚽</span>
+        </button>
+        <button id="btn-skip-splash" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-200 transition py-1 px-3 cursor-pointer">
+          دخول بدون صوت
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -168,9 +396,9 @@
   <header class="sticky top-0 z-30 broadcast-header backdrop-blur-xl">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl brand-crest flex items-center justify-center text-amber-300 shrink-0">
-          <i data-lucide="trophy" class="w-5 h-5"></i>
-        </div>
+        <button id="btn-crest-celebrate" type="button" title="اضغط للاحتفال!" class="w-11 h-11 rounded-2xl brand-crest flex items-center justify-center text-amber-300 shrink-0 cursor-pointer hover:scale-105 transition">
+          <i data-lucide="trophy" class="w-5 h-5 anim-float"></i>
+        </button>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-l from-white via-amber-100 to-emerald-300 bg-clip-text text-transparent leading-tight">دفتر الماتشات • تحدي 25 بطولة</h1>
@@ -194,6 +422,9 @@
         </button>
         <button id="btn-open-settings" type="button" title="الإعدادات والنسخ الاحتياطي" class="admin-only p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">
           <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-replay-intro" type="button" title="إعادة لقطة البداية وصوت الجمهور" class="p-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
         </button>
         <button id="btn-sync-now" type="button" title="تحديث النتائج المباشرة" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-bold text-xs border border-emerald-500/30 transition">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -238,8 +469,24 @@
     </div>
   </header>
 
+  <!-- Live Broadcast Ticker -->
+  <div class="relative z-20 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-3">
+      <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] sm:text-[11px] font-black tracking-wide">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
+        <span>بث الدوري</span>
+      </span>
+      <div class="ticker-wrap flex-1 min-w-0">
+        <div id="live-ticker-track" class="ticker-track text-[11px] sm:text-xs font-bold text-slate-300 whitespace-nowrap"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+  <main class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- Matchday Hero Spotlight (Leader vs Challenger) -->
+    <section id="hero-spotlight" class="hero-arena rounded-2xl p-4 sm:p-5"></section>
 
     <!-- Top KPI Strip -->
     <section id="kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
@@ -1555,6 +1802,7 @@
             value: leader ? leader.name : '—',
             sub: leader ? `${leader.points} نقطة • ${leader.wins} فوز` : 'سجل أول ماتش',
             icon: 'crown',
+            iconAnim: 'anim-crown',
             color: 'text-emerald-300',
             bg: 'bg-emerald-500/15 border-emerald-400/35 shadow-lg shadow-emerald-500/15',
             bar: 'from-emerald-400 via-teal-400 to-transparent'
@@ -1564,6 +1812,7 @@
             value: topScorer ? topScorer.name : '—',
             sub: topScorer ? `${topScorer.gf} هدف (${topScorer.avgGf}/ماتش)` : '0 أهداف',
             icon: 'flame',
+            iconAnim: 'anim-flame',
             color: 'text-orange-300',
             bg: 'bg-orange-500/15 border-orange-400/35 shadow-lg shadow-orange-500/15',
             bar: 'from-orange-400 via-rose-400 to-transparent'
@@ -1575,6 +1824,7 @@
               ? (trophyKing.trophies >= TARGET_TROPHIES ? '👑 حسم تحدي الـ 25!' : `باقي ليه ${TARGET_TROPHIES - trophyKing.trophies} بطولة`)
               : 'مازال ما كاين بطل',
             icon: 'trophy',
+            iconAnim: 'anim-float',
             color: 'text-amber-300',
             bg: 'bg-amber-500/15 border-amber-400/40 shadow-lg shadow-amber-500/20',
             bar: 'from-amber-300 via-amber-500 to-transparent'
@@ -1584,6 +1834,7 @@
             value: bestWinRate ? `${bestWinRate.winRate}%` : '0%',
             sub: bestWinRate ? `${bestWinRate.name} (${bestWinRate.wins}/${bestWinRate.played})` : `مجموع الماتشات: ${state.matches.length}`,
             icon: 'percent',
+            iconAnim: '',
             color: 'text-cyan-300',
             bg: 'bg-cyan-500/15 border-cyan-400/35 shadow-lg shadow-cyan-500/15',
             bar: 'from-cyan-400 via-sky-400 to-transparent'
@@ -1594,7 +1845,7 @@
           <div class="glass-card kpi-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
             <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-l ${k.bar}"></div>
             <div class="w-11 h-11 rounded-2xl border ${k.bg} flex items-center justify-center shrink-0 ${k.color}">
-              <i data-lucide="${k.icon}" class="w-5 h-5"></i>
+              <i data-lucide="${k.icon}" class="w-5 h-5 ${k.iconAnim || ''}"></i>
             </div>
             <div class="min-w-0">
               <div class="text-[11px] text-slate-400 font-bold">${k.label}</div>
@@ -1640,7 +1891,7 @@
           const cardClass = isWinner
             ? 'bg-gradient-to-b from-amber-500/20 to-amber-950/30 border-amber-400/70 shadow-lg shadow-amber-500/20'
             : isLeader
-              ? 'bg-gradient-to-b from-slate-900/95 to-slate-950/95 border-amber-400/45 shadow-md shadow-amber-500/10'
+              ? 'leader-aura bg-gradient-to-b from-slate-900/95 to-slate-950/95 border-amber-400/55'
               : 'bg-slate-950/75 border-slate-800/90 hover:border-slate-700';
           return `
             <div class="race-card rounded-2xl p-3.5 border ${cardClass} flex flex-col gap-2.5">
@@ -2513,9 +2764,175 @@
       }
 
       // ---------- Master Render ----------
+      // ---------- Web Audio Referee Kickoff Whistle ----------
+      function playStadiumIntroSound() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+
+          // Authentic Referee Kickoff Whistle (with pea-trill modulation)
+          const whistleOsc = ctx.createOscillator();
+          const harmonicOsc = ctx.createOscillator();
+          const trillOsc = ctx.createOscillator();
+          const trillGain = ctx.createGain();
+          const whistleGain = ctx.createGain();
+          const harmonicGain = ctx.createGain();
+
+          whistleOsc.type = 'sine';
+          whistleOsc.frequency.setValueAtTime(2820, now + 0.03);
+          whistleOsc.frequency.linearRampToValueAtTime(2960, now + 0.18);
+          whistleOsc.frequency.linearRampToValueAtTime(2880, now + 0.65);
+
+          harmonicOsc.type = 'triangle';
+          harmonicOsc.frequency.setValueAtTime(5640, now + 0.03);
+
+          trillOsc.type = 'sine';
+          trillOsc.frequency.setValueAtTime(36, now + 0.03);
+          trillGain.gain.setValueAtTime(105, now + 0.03);
+          trillOsc.connect(trillGain);
+          trillGain.connect(whistleOsc.frequency);
+
+          whistleGain.gain.setValueAtTime(0.0001, now + 0.03);
+          whistleGain.gain.linearRampToValueAtTime(0.22, now + 0.08);
+          whistleGain.gain.setValueAtTime(0.20, now + 0.56);
+          whistleGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+
+          harmonicGain.gain.setValueAtTime(0.0001, now + 0.03);
+          harmonicGain.gain.linearRampToValueAtTime(0.04, now + 0.08);
+          harmonicGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.70);
+
+          whistleOsc.connect(whistleGain);
+          harmonicOsc.connect(harmonicGain);
+          whistleGain.connect(ctx.destination);
+          harmonicGain.connect(ctx.destination);
+
+          whistleOsc.start(now + 0.03);
+          harmonicOsc.start(now + 0.03);
+          trillOsc.start(now + 0.03);
+          whistleOsc.stop(now + 0.75);
+          harmonicOsc.stop(now + 0.75);
+          trillOsc.stop(now + 0.75);
+
+          setTimeout(() => { try { ctx.close(); } catch (e) {} }, 1000);
+        } catch (e) {}
+      }
+
+      function closeIntroSplash(withSound) {
+        const splash = document.getElementById('intro-splash');
+        if (!splash) return;
+        if (withSound) {
+          playStadiumIntroSound();
+        }
+        splash.classList.add('splash-exit');
+        setTimeout(() => {
+          splash.classList.add('splash-hidden');
+        }, 550);
+      }
+
+      function openIntroSplash() {
+        const splash = document.getElementById('intro-splash');
+        if (!splash) return;
+        splash.classList.remove('splash-hidden', 'splash-exit');
+      }
+
+      function renderLiveTicker(allStats) {
+        const track = document.getElementById('live-ticker-track');
+        if (!track) return;
+        const regulars = allStats.filter(r => !r.isGuest);
+        const pool = regulars.length > 0 ? regulars : allStats;
+        const byPts = sortStandings(pool, 'points');
+        const byTrophies = sortStandings(pool, 'trophies');
+        const byGoals = sortStandings(pool, 'gf');
+        const latestMatch = [...state.matches].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0))[0];
+
+        const items = [];
+        if (byTrophies[0] && byTrophies[1]) {
+          const gap = byTrophies[0].trophies - byTrophies[1].trophies;
+          items.push(`🏆 سباق الـ 25 بطولة: <span class="text-amber-300">${escapeHtml(byTrophies[0].name)} (${byTrophies[0].trophies})</span> مقابل <span class="text-emerald-300">${escapeHtml(byTrophies[1].name)} (${byTrophies[1].trophies})</span> — ${gap === 0 ? 'تعادل ناري!' : `فارق ${gap} بطولة`}`);
+        }
+        if (byPts[0] && byPts[0].played > 0) {
+          items.push(`👑 متصدر الترتيب العام: <span class="text-emerald-300">${escapeHtml(byPts[0].name)}</span> بـ <span class="text-white">${byPts[0].points} نقطة</span> (${byPts[0].winRate}% فوز)`);
+        }
+        if (byGoals[0] && byGoals[0].gf > 0) {
+          items.push(`🔥 الهداف التاريخي: <span class="text-orange-300">${escapeHtml(byGoals[0].name)}</span> بـ <span class="text-white">${byGoals[0].gf} هدف</span>`);
+        }
+        if (latestMatch) {
+          const p1 = getPlayer(latestMatch.p1);
+          const p2 = getPlayer(latestMatch.p2);
+          if (p1 && p2) {
+            items.push(`⚽ آخر ماتش مسجل (${escapeHtml(latestMatch.date || '')}): <span class="text-white">${escapeHtml(p1.name)} ${latestMatch.s1} - ${latestMatch.s2} ${escapeHtml(p2.name)}</span>`);
+          }
+        }
+        items.push(`📊 الموسم ${state.currentSeason || 1} • ${state.matches.length} ماتش مسجل • ${state.tournaments.length} بطولة`);
+
+        const chunk = items.map(t => `<span class="inline-flex items-center gap-2">${t}<span class="text-slate-600 mx-2">✦</span></span>`).join('');
+        track.innerHTML = chunk + chunk;
+      }
+
+      function renderHeroSpotlight(allStats) {
+        const el = document.getElementById('hero-spotlight');
+        if (!el) return;
+        const regulars = allStats.filter(r => !r.isGuest);
+        const pool = regulars.length >= 2 ? regulars : allStats;
+        const byTrophies = sortStandings(pool, 'trophies');
+        const c1 = byTrophies[0];
+        const c2 = byTrophies[1];
+        if (!c1 || !c2) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+        const gap = Math.abs(c1.trophies - c2.trophies);
+        const gapText = gap === 0 ? 'تعادل مشتعل على الصدارة!' : (gap === 1 ? 'فارق بطولة وحدة فقط!' : (gap === 2 ? 'فارق بطولتين فقط!' : `فارق ${gap} بطولات!`));
+
+        el.innerHTML = `
+          <svg class="pointer-events-none absolute -left-10 -top-10 w-52 h-52 opacity-10 text-amber-400 anim-spin-slow" viewBox="0 0 200 200" fill="none">
+            <circle cx="100" cy="100" r="88" stroke="currentColor" stroke-width="1.5" stroke-dasharray="8 8"/>
+            <circle cx="100" cy="100" r="56" stroke="currentColor" stroke-width="1"/>
+          </svg>
+          <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-center md:text-right space-y-1">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-black">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 anim-float"></i>
+                <span>قمة السباق نحو 25 بطولة • الموسم ${state.currentSeason || 1}</span>
+              </div>
+              <h2 class="text-base sm:text-xl font-black text-white tracking-tight">صراع العرش بين <span class="text-amber-300">${escapeHtml(c1.name)}</span> و <span class="text-emerald-300">${escapeHtml(c2.name)}</span></h2>
+              <p class="text-xs text-slate-400 font-semibold">${gapText} • مجموع الماتشات المسجلة: <span class="text-slate-200 font-extrabold">${state.matches.length}</span></p>
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-5 bg-slate-950/75 border border-slate-800/90 rounded-2xl px-4 py-3 shadow-inner">
+              <div class="flex items-center gap-2.5">
+                <div class="relative">
+                  <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-base font-black text-white shadow-lg" style="background:linear-gradient(135deg, ${c1.color}, #0f172a 145%)">${escapeHtml(c1.name.charAt(0))}</span>
+                  <span class="absolute -top-2 -right-2 text-sm anim-crown" title="المتصدر">👑</span>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs sm:text-sm font-black text-white">${escapeHtml(c1.name)}</div>
+                  <div class="text-xs font-black text-amber-300" dir="ltr">${c1.trophies} / ${TARGET_TROPHIES} 🏆</div>
+                </div>
+              </div>
+
+              <div class="vs-spark w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-black text-slate-950 shrink-0" dir="ltr">VS</div>
+
+              <div class="flex items-center gap-2.5">
+                <div class="text-left">
+                  <div class="text-xs sm:text-sm font-black text-white">${escapeHtml(c2.name)}</div>
+                  <div class="text-xs font-black text-emerald-300" dir="ltr">${c2.trophies} / ${TARGET_TROPHIES} 🏆</div>
+                </div>
+                <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-base font-black text-white shadow-lg" style="background:linear-gradient(135deg, ${c2.color}, #0f172a 145%)">${escapeHtml(c2.name.charAt(0))}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       function renderAll() {
         populateSelects();
         const allStats = computeStats('all');
+        renderLiveTicker(allStats);
+        renderHeroSpotlight(allStats);
         renderKPIs(allStats);
         renderRaceTo25(allStats);
         renderStandings();
@@ -2731,6 +3148,30 @@
         document.getElementById('select-tournament-format').addEventListener('change', (e) => {
           document.getElementById('knockout-options-box').classList.toggle('hidden', e.target.value !== 'knockout');
         });
+
+        const enterBtn = document.getElementById('btn-enter-stadium');
+        if (enterBtn) {
+          enterBtn.addEventListener('click', () => closeIntroSplash(true));
+        }
+        const skipSplashBtn = document.getElementById('btn-skip-splash');
+        if (skipSplashBtn) {
+          skipSplashBtn.addEventListener('click', () => closeIntroSplash(false));
+        }
+        const replayIntroBtn = document.getElementById('btn-replay-intro');
+        if (replayIntroBtn) {
+          replayIntroBtn.addEventListener('click', () => {
+            openIntroSplash();
+            playStadiumIntroSound();
+          });
+        }
+
+        const crestBtn = document.getElementById('btn-crest-celebrate');
+        if (crestBtn) {
+          crestBtn.addEventListener('click', () => {
+            playStadiumIntroSound();
+            showToast('🏆 بطولة البطولات!');
+          });
+        }
 
         document.getElementById('btn-open-quick-match').addEventListener('click', () => openMatchModal());
         document.getElementById('btn-add-match-from-log').addEventListener('click', () => openMatchModal());
