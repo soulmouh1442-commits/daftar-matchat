@@ -335,7 +335,8 @@
       animation: crestGlowPulse 3s ease-in-out infinite;
     }
     body:not(.is-admin) .admin-only { display: none !important; }
-    body:not(.is-admin) .tournaments-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    body:not(.is-organizer) .organizer-only { display: none !important; }
+    body:not(.is-organizer) .tournaments-grid { grid-template-columns: minmax(0, 1fr) !important; }
   </style>
 </head>
 <body class="min-h-screen pitch-glow antialiased relative">
@@ -408,11 +409,11 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-open-quick-match" type="button" class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-black text-xs sm:text-sm transition shadow-lg shadow-emerald-500/25">
+        <button id="btn-open-quick-match" type="button" class="organizer-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-black text-xs sm:text-sm transition shadow-lg shadow-emerald-500/25">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>سجل ماتش</span>
         </button>
-        <button id="btn-toggle-live-mode" type="button" title="تفعيل أو إيقاف شارة البث المباشر (لايف) أثناء اللعب" class="admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 font-bold text-xs border border-slate-700/80 transition">
+        <button id="btn-toggle-live-mode" type="button" title="تفعيل أو إيقاف شارة البث المباشر (لايف) أثناء اللعب" class="organizer-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 font-bold text-xs border border-slate-700/80 transition">
           <span id="btn-live-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
           <span id="btn-live-text">لايف</span>
         </button>
@@ -443,7 +444,11 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 pb-3 overflow-x-auto scrollbar-thin">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 pb-3 overflow-x-auto scrollbar-thin flex items-center gap-2">
+      <button id="btn-nav-back" type="button" title="رجوع للصفحة السابقة" class="hidden shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-200 font-extrabold text-xs border border-slate-700 transition">
+        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        <span>رجوع</span>
+      </button>
       <nav class="nav-rail inline-flex items-center gap-1 min-w-max" role="tablist">
         <button type="button" data-tab="standings" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm transition inline-flex items-center gap-1.5">
           <i data-lucide="list-ordered" class="w-4 h-4"></i>
@@ -487,6 +492,12 @@
 
   <!-- Main Content -->
   <main class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- Active Live Match Center (في طور اللعب) -->
+    <section id="live-match-banner" class="hidden rounded-2xl p-4 sm:p-5 border border-rose-500/45 bg-gradient-to-br from-rose-950/50 via-slate-900/95 to-slate-950/95 shadow-[0_16px_44px_-12px_rgba(244,63,94,0.3)] space-y-3.5"></section>
+
+    <!-- Pending Member Submissions (Admin Approval Queue) -->
+    <section id="pending-approvals-banner" class="hidden rounded-2xl p-4 sm:p-5 border border-amber-500/45 bg-gradient-to-br from-amber-950/35 via-slate-900/95 to-slate-950/95 shadow-[0_14px_40px_-14px_rgba(245,158,11,0.28)] space-y-3"></section>
 
     <!-- Matchday Hero Spotlight (Leader vs Challenger) -->
     <section id="hero-spotlight" class="hero-arena rounded-2xl p-4 sm:p-5"></section>
@@ -607,7 +618,7 @@
               <option value="tournament">بطولات فقط</option>
               <option value="friendly">وديات فقط</option>
             </select>
-            <button id="btn-add-match-from-log" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition inline-flex items-center gap-1">
+            <button id="btn-add-match-from-log" type="button" class="organizer-only px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition inline-flex items-center gap-1">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>ماتش جديد</span>
             </button>
@@ -621,7 +632,7 @@
     <section id="tab-tournaments" class="tab-panel hidden space-y-4">
       <div class="tournaments-grid grid grid-cols-1 lg:grid-cols-3 gap-4">
         <!-- Create Tournament & Notebook Trophies Box -->
-        <div class="admin-only space-y-4">
+        <div class="organizer-only space-y-4">
           <div class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-500/25">
             <h2 class="text-base font-extrabold text-white mb-1 flex items-center gap-2">
               <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
@@ -673,32 +684,11 @@
           <!-- Fast Legacy Counter from Notebook -->
           <div class="glass-card rounded-2xl p-4 sm:p-5">
             <h3 class="text-sm font-extrabold text-white mb-1 flex items-center gap-2">
-              <i data-lucide="notebook-pen" class="w-4 h-4 text-sky-400"></i>
-              <span>عدّاد البطولات القديمة (من الدفتر)</span>
+              <i data-lucide="lock" class="w-4 h-4 text-sky-400"></i>
+              <span>رصيد البطولات القديمة (ثابت 🔒)</span>
             </h3>
-            <p class="text-xs text-slate-400 mb-3">تقدر تعدل عدد البطولات السابقة لي قبل الماتشات المسجلة هنا بضغطة زر.</p>
+            <p class="text-xs text-slate-400 mb-3">أرقام البطولات اللي كانت قبل الدفتر — ثابتة ومحسوبة فالمجموع بلا ما يمكن تتعدل.</p>
             <div id="legacy-trophies-controls" class="space-y-2"></div>
-          </div>
-
-          <div class="glass-card rounded-2xl p-4 sm:p-5">
-            <h3 class="text-sm font-extrabold text-white mb-1 flex items-center gap-2">
-              <i data-lucide="medal" class="w-4 h-4 text-emerald-400"></i>
-              <span>تسجيل بطولة قديمة بالاسم</span>
-            </h3>
-            <p class="text-xs text-slate-400 mb-3">إلا بغيتي تقيد اسم وتاريخ بطولة قديمة معينة لشي لاعب.</p>
-            <form id="form-manual-trophy" class="space-y-3">
-              <div>
-                <label class="block text-xs text-slate-300 font-semibold mb-1">البطل</label>
-                <select id="select-manual-trophy-player" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 font-semibold mb-1">اسم أو تاريخ البطولة (اختياري)</label>
-                <input id="input-manual-trophy-name" type="text" placeholder="مثال: بطولة الصيف القديمة" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
-              </div>
-              <button type="submit" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-400 font-bold text-xs sm:text-sm transition">
-                + إضافة لقب بطولة
-              </button>
-            </form>
           </div>
         </div>
 
@@ -844,6 +834,23 @@
           </div>
         </div>
 
+        <!-- Smart AI Win Probability Preview -->
+        <div id="match-ai-predict" class="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2.5"></div>
+
+        <!-- 4-0 First-Half Mercy Stop Rule -->
+        <div id="match-mercy-box" class="hidden bg-rose-500/10 border border-rose-500/35 rounded-xl p-3 space-y-2">
+          <label class="flex items-center gap-2 text-xs font-extrabold text-rose-300 cursor-pointer">
+            <input id="match-is-early-stop" type="checkbox" class="accent-rose-500 w-4 h-4 rounded" />
+            <span>⚡ توقيف الماتش فالشوط الأول (قانون 4-0)</span>
+          </label>
+          <div id="match-mercy-minute-wrap" class="hidden flex flex-wrap items-center gap-2 pt-1">
+            <label for="match-stop-minute" class="text-[11px] font-bold text-slate-300">الدقيقة اللي وقف فيها الماتش (الشوط 1):</label>
+            <input id="match-stop-minute" type="number" min="1" max="45" placeholder="35" class="w-16 h-8 bg-slate-950 border border-rose-500/45 rounded-lg text-center text-sm font-black text-rose-300" />
+            <span class="text-xs font-bold text-slate-400">د</span>
+            <span id="match-mercy-real" class="text-[11px] font-black text-amber-300"></span>
+          </div>
+        </div>
+
         <!-- Optional Penalties when Draw -->
         <div id="match-penalties-box" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 space-y-2">
           <label class="flex items-center gap-2 text-xs font-bold text-amber-300 cursor-pointer">
@@ -875,9 +882,13 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 pt-1">
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="submit" class="flex-1 min-w-[130px] py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
             حفظ النتيجة
+          </button>
+          <button id="btn-start-live-match" type="button" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-300 font-extrabold text-xs sm:text-sm transition inline-flex items-center justify-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+            <span>في طور اللعب (لايف)</span>
           </button>
           <button type="button" data-close-modal="modal-match" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">
             إلغاء
@@ -1229,10 +1240,45 @@
       </div>
 
       <div id="admin-login-view" class="space-y-3.5">
-        <p class="text-xs text-slate-400 leading-relaxed">
-          التطبيق حالياً فـ <strong class="text-amber-300">وضع المشاهدة المباشرة</strong> (الدراري كيشوفو الترتيب والماتشات بلا ما يقدرو يبدلو والو). سجل الدخول بحساب الأدمن ديال Firebase باش تفتح التعديل والمزامنة التلقائية.
-        </p>
-        <form id="form-admin-login" class="space-y-3">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+          <button id="btn-auth-tab-member" type="button" class="py-2 rounded-lg bg-sky-500/20 border border-sky-500/45 text-sky-200 font-black text-xs transition">
+            👤 دخول الدراري (كود)
+          </button>
+          <button id="btn-auth-tab-admin" type="button" class="py-2 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition">
+            🛡️ الأدمن الرئيسي
+          </button>
+        </div>
+
+        <!-- Member / Organizer PIN Login (No Email Needed) -->
+        <form id="form-member-login" class="space-y-3">
+          <p class="text-xs text-slate-400 leading-relaxed">
+            اختار سميتك ودخل الكود السري باش تدير <strong class="text-sky-300">لايف</strong> وتنظم بطولات وترسل النتائج لموافقة الأدمن (بلا ما تقدر تعدّل التاريخ القديم).
+          </p>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">شكون نتا؟</label>
+            <div id="member-name-grid" class="grid grid-cols-2 gap-2">
+              <button type="button" data-pick-member="هشام" class="member-pick-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs transition">هشام (Hicham)</button>
+              <button type="button" data-pick-member="صبار" class="member-pick-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs transition">صبار (Sabar)</button>
+              <button type="button" data-pick-member="البشير" class="member-pick-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs transition">البشير (Bachir)</button>
+              <button type="button" data-pick-member="يوسف" class="member-pick-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs transition">يوسف (Youssef)</button>
+            </div>
+            <input id="input-member-name" type="hidden" value="" />
+          </div>
+          <div>
+            <label for="input-member-pin" class="block text-xs font-bold text-slate-400 mb-1">الكود السري</label>
+            <input id="input-member-pin" type="password" inputmode="numeric" maxlength="8" required placeholder="0000" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-center text-base tracking-[0.35em] font-black text-sky-300 focus:outline-none focus:border-sky-500" />
+          </div>
+          <div id="member-auth-error" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-500/35 rounded-xl px-3 py-2"></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm transition">
+            دخول كمنظم (ضيف)
+          </button>
+        </form>
+
+        <!-- Super Admin Firebase Email Login -->
+        <form id="form-admin-login" class="hidden space-y-3">
+          <p class="text-xs text-slate-400 leading-relaxed">
+            دخول <strong class="text-emerald-300">الأدمن الرئيسي</strong> بحساب Firebase للتحكم الكامل والموافقة على طلبات الدراري.
+          </p>
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-1">إيميل الأدمن</label>
             <input id="input-admin-email" type="email" required placeholder="example@gmail.com" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
@@ -1243,7 +1289,7 @@
           </div>
           <div id="admin-auth-error" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-500/35 rounded-xl px-3 py-2"></div>
           <button id="btn-admin-submit" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
-            دخول كأدمن
+            دخول كأدمن رئيسي
           </button>
         </form>
       </div>
@@ -1254,7 +1300,7 @@
           <div id="admin-active-email" class="text-[11px] text-slate-300 font-semibold" dir="ltr"></div>
           <div id="admin-sync-detail" class="text-[11px] text-slate-400">كل تعديل أو ماتش جديد كيترفع أوتوماتيكياً للدراري.</div>
         </div>
-        <button id="btn-force-push" type="button" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition">
+        <button id="btn-force-push" type="button" class="admin-only w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition">
           رفع ومزامنة البيانات الحالية للسيرفر الآن
         </button>
         <button id="btn-admin-logout" type="button" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 font-bold text-xs transition">
@@ -1357,12 +1403,30 @@
       const FIREBASE_API_KEY = 'AIzaSyBvnI3ufhfDlRMhnzvEAIapNI5-D1BeGU0';
       const ADMIN_AUTH_KEY = 'daftar_matchat_admin_auth_v1';
 
+      const SUPER_ADMIN_EMAIL = 'soulmouh1442@gmail.com';
+      const ORGANIZER_PIN = '0000';
+      const ALLOWED_ORGANIZERS = ['هشام', 'صبار', 'البشير', 'يوسف'];
       let adminAuth = null;
       let lastSyncTime = null;
       let isSyncing = false;
+      let isPushing = false;
+      let lastLocalMutationAt = 0;
+      let pendingSubmissions = [];
 
       function isAdmin() {
-        return Boolean(adminAuth && adminAuth.idToken && adminAuth.refreshToken);
+        return Boolean(adminAuth && adminAuth.idToken && adminAuth.refreshToken && String(adminAuth.email || '').trim().toLowerCase() === SUPER_ADMIN_EMAIL);
+      }
+
+      function isMember() {
+        return Boolean(adminAuth && adminAuth.mode === 'member' && adminAuth.name);
+      }
+
+      function isLoggedIn() {
+        return isAdmin() || isMember();
+      }
+
+      function canOrganize() {
+        return isAdmin() || isMember();
       }
 
       function saveAdminSession() {
@@ -1380,7 +1444,7 @@
           const raw = localStorage.getItem(ADMIN_AUTH_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.idToken && parsed.refreshToken) {
+            if (parsed && ((parsed.idToken && parsed.refreshToken) || (parsed.mode === 'member' && parsed.name))) {
               adminAuth = parsed;
             }
           }
@@ -1388,26 +1452,33 @@
       }
 
       function applyAdminUI() {
-        const active = isAdmin();
-        document.body.classList.toggle('is-admin', active);
+        const admin = isAdmin();
+        const member = isMember();
+        const loggedIn = isLoggedIn();
+        document.body.classList.toggle('is-admin', admin);
+        document.body.classList.toggle('is-organizer', admin || member);
         const btn = document.getElementById('btn-admin-mode');
         const label = document.getElementById('admin-mode-label');
         if (btn && label) {
-          if (active) {
+          if (admin) {
             btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs border border-emerald-500/40 transition';
-            label.textContent = 'أدمن • مباشر';
+            label.textContent = 'أدمن رئيسي ✓';
+          } else if (member) {
+            btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-xs border border-sky-500/45 transition';
+            label.textContent = `منظم • ${adminAuth.name}`;
           } else {
             btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition';
-            label.textContent = 'مشاهدة فقط';
+            label.textContent = 'دخول / مشاهدة';
           }
         }
         const loginView = document.getElementById('admin-login-view');
         const activeView = document.getElementById('admin-active-view');
         if (loginView && activeView) {
-          loginView.classList.toggle('hidden', active);
-          activeView.classList.toggle('hidden', !active);
-          if (active) {
-            document.getElementById('admin-active-email').textContent = adminAuth.email || '';
+          loginView.classList.toggle('hidden', loggedIn);
+          activeView.classList.toggle('hidden', !loggedIn);
+          if (loggedIn) {
+            const roleTag = admin ? ' (أدمن رئيسي)' : ' (منظم • بانتظار موافقة الأدمن)';
+            document.getElementById('admin-active-email').textContent = (admin ? (adminAuth.email || '') : (adminAuth.name || '')) + roleTag;
             if (lastSyncTime) {
               document.getElementById('admin-sync-detail').textContent = `آخر مزامنة: ${lastSyncTime}`;
             }
@@ -1440,6 +1511,7 @@
 
       async function pushToCloud(showSuccessToast) {
         if (!isAdmin()) return false;
+        isPushing = true;
         const syncLabel = document.getElementById('live-sync-label');
         if (syncLabel) syncLabel.textContent = 'جاري الرفع...';
         try {
@@ -1457,6 +1529,8 @@
             matches: state.matches,
             currentSeason: state.currentSeason || 1,
             archivedSeasons: Array.isArray(state.archivedSeasons) ? state.archivedSeasons : [],
+            isLiveMode: Boolean(state.isLiveMode),
+            liveMatch: state.liveMatch || null,
             updatedAt: Date.now()
           };
           const resp = await fetch(`${FIREBASE_DB_URL}/league_state.json?auth=${encodeURIComponent(token)}`, {
@@ -1469,6 +1543,11 @@
             if (showSuccessToast) showToast(`تعذر الرفع للسيرفر (خطأ ${resp.status})`);
             return false;
           }
+          await fetch(`${FIREBASE_DB_URL}/live_session.json?auth=${encodeURIComponent(token)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ isLiveMode: Boolean(state.isLiveMode), liveMatch: state.liveMatch || null, updatedBy: SUPER_ADMIN_EMAIL, updatedAt: Date.now() })
+          }).catch(() => {});
           lastSyncTime = new Date().toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
           if (syncLabel) syncLabel.textContent = 'مباشر ✓';
           const detail = document.getElementById('admin-sync-detail');
@@ -1479,27 +1558,166 @@
           if (syncLabel) syncLabel.textContent = 'أوفلاين';
           if (showSuccessToast) showToast('تعذر الاتصال بالسيرفر — تأكد من الأنترنت.');
           return false;
+        } finally {
+          isPushing = false;
         }
       }
 
+      async function pushLiveSession() {
+        if (!canOrganize()) return false;
+        isPushing = true;
+        lastLocalMutationAt = Date.now();
+        try {
+          let authQuery = '';
+          if (isAdmin()) {
+            const token = await ensureFreshIdToken();
+            if (!token) return false;
+            authQuery = `?auth=${encodeURIComponent(token)}`;
+          }
+          const livePayload = {
+            isLiveMode: Boolean(state.isLiveMode),
+            liveMatch: state.liveMatch || null,
+            updatedBy: isAdmin() ? SUPER_ADMIN_EMAIL : (adminAuth.name || 'منظم'),
+            updatedAt: Date.now()
+          };
+          const resp = await fetch(`${FIREBASE_DB_URL}/live_session.json${authQuery}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(livePayload)
+          });
+          return resp.ok;
+        } catch (e) {
+          return false;
+        } finally {
+          isPushing = false;
+        }
+      }
+
+      async function submitPendingItem(kind, summary, payload) {
+        if (!isMember()) return false;
+        isPushing = true;
+        lastLocalMutationAt = Date.now();
+        try {
+          const subId = 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          const item = {
+            id: subId,
+            kind,
+            summary,
+            payload,
+            submittedBy: adminAuth.name || 'منظم',
+            submittedEmail: adminAuth.name || 'منظم',
+            submittedAt: Date.now()
+          };
+          const resp = await fetch(`${FIREBASE_DB_URL}/pending_submissions/${subId}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item)
+          });
+          if (!resp.ok) {
+            showToast('تعذر الإرسال — تأكد من تحديث قواعد Firebase Rules.', 'error');
+            return false;
+          }
+          pendingSubmissions.unshift(item);
+          renderPendingApprovalsBanner();
+          showToast('⏳ تم الإرسال! بانتظار موافقة الأدمن باش يتثبت فالسجل.');
+          return true;
+        } catch (e) {
+          showToast('تعذر الاتصال بالسيرفر.', 'error');
+          return false;
+        } finally {
+          isPushing = false;
+        }
+      }
+
+      async function deletePendingSubmission(subId) {
+        if (!isAdmin()) return false;
+        try {
+          const token = await ensureFreshIdToken();
+          if (!token) return false;
+          await fetch(`${FIREBASE_DB_URL}/pending_submissions/${encodeURIComponent(subId)}.json?auth=${encodeURIComponent(token)}`, {
+            method: 'DELETE'
+          });
+          pendingSubmissions = pendingSubmissions.filter(x => x.id !== subId);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function approvePendingSubmission(subId) {
+        if (!isAdmin()) return;
+        const sub = pendingSubmissions.find(x => x.id === subId);
+        if (!sub) return;
+        const p = sub.payload || {};
+        if (sub.kind === 'match' && p.match) {
+          state.matches.push(p.match);
+          if (p.tournamentId && p.fixtureId) {
+            const t = state.tournaments.find(x => x.id === p.tournamentId);
+            if (t && Array.isArray(t.fixtures)) {
+              const fx = t.fixtures.find(x => x.id === p.fixtureId);
+              if (fx) fx.matchId = p.match.id;
+            }
+          }
+        } else if (sub.kind === 'tournament' && p.tournament) {
+          state.tournaments.push(p.tournament);
+        } else if (sub.kind === 'bracket_result' && p.tournamentId && p.slotKey) {
+          commitBracketResult(p.tournamentId, p.slotKey, Number(p.s1) || 0, Number(p.s2) || 0, p.winnerId, p.decider || null);
+          if (p.earlyStopMinute >= 1 && p.earlyStopMinute <= 45) {
+            const lastM = state.matches[state.matches.length - 1];
+            if (lastM) lastM.earlyStopMinute = p.earlyStopMinute;
+          }
+        }
+        saveState();
+        await deletePendingSubmission(subId);
+        renderAll();
+        showToast('✓ تمت الموافقة وتثبيت الطلب فالسجل الرسمي!');
+      }
+
+      async function rejectPendingSubmission(subId) {
+        if (!isAdmin()) return;
+        await deletePendingSubmission(subId);
+        renderPendingApprovalsBanner();
+        showToast('✕ تم رفض الطلب بدون تعديل السجل الرسمي.');
+      }
+
       async function pullFromCloud(silent) {
-        if (isSyncing) return null;
+        if (isSyncing || isPushing) return null;
+        if (silent && canOrganize() && (Date.now() - lastLocalMutationAt < 6000)) return null;
         isSyncing = true;
         const syncLabel = document.getElementById('live-sync-label');
         try {
-          const resp = await fetch(`${FIREBASE_DB_URL}/league_state.json`, { cache: 'no-store' });
+          const [resp, liveResp, pendResp] = await Promise.all([
+            fetch(`${FIREBASE_DB_URL}/league_state.json`, { cache: 'no-store' }),
+            fetch(`${FIREBASE_DB_URL}/live_session.json`, { cache: 'no-store' }).catch(() => null),
+            fetch(`${FIREBASE_DB_URL}/pending_submissions.json`, { cache: 'no-store' }).catch(() => null)
+          ]);
           if (!resp.ok) {
             isSyncing = false;
             return null;
           }
           const remote = await resp.json();
+          const liveRemote = (liveResp && liveResp.ok) ? await liveResp.json().catch(() => null) : null;
+          const pendRemote = (pendResp && pendResp.ok) ? await pendResp.json().catch(() => null) : null;
+          if (pendRemote && typeof pendRemote === 'object') {
+            pendingSubmissions = Object.values(pendRemote)
+              .filter(x => x && x.id)
+              .sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+          } else {
+            pendingSubmissions = [];
+          }
           if (remote && Array.isArray(remote.players) && remote.players.length > 0) {
             state.players = normalizePlayers(remote.players);
             state.matches = Array.isArray(remote.matches) ? remote.matches : [];
             state.tournaments = Array.isArray(remote.tournaments) ? remote.tournaments : [];
             state.currentSeason = Math.max(1, parseInt(remote.currentSeason, 10) || 1);
             state.archivedSeasons = Array.isArray(remote.archivedSeasons) ? remote.archivedSeasons : [];
-            state.isLiveMode = Boolean(remote.isLiveMode);
+            if (liveRemote && typeof liveRemote === 'object') {
+              state.isLiveMode = Boolean(liveRemote.isLiveMode);
+              state.liveMatch = (liveRemote.liveMatch && liveRemote.liveMatch.p1 && liveRemote.liveMatch.p2) ? liveRemote.liveMatch : null;
+            } else {
+              state.isLiveMode = Boolean(remote.isLiveMode);
+              state.liveMatch = (remote.liveMatch && remote.liveMatch.p1 && remote.liveMatch.p2) ? remote.liveMatch : null;
+            }
             saveState(true);
             renderAll();
             lastSyncTime = new Date().toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
@@ -1522,6 +1740,7 @@
 
       // ---------- Storage ----------
       function saveState(skipCloud) {
+        if (!skipCloud) lastLocalMutationAt = Date.now();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
@@ -1561,7 +1780,33 @@
         }
       }
 
-      // ---------- Toast ----------
+      // ---------- Toast & Undo System ----------
+      function captureUndoSnapshot() {
+        return JSON.parse(JSON.stringify({
+          players: state.players,
+          matches: state.matches,
+          tournaments: state.tournaments,
+          currentSeason: state.currentSeason || 1,
+          archivedSeasons: Array.isArray(state.archivedSeasons) ? state.archivedSeasons : [],
+          isLiveMode: Boolean(state.isLiveMode),
+          liveMatch: state.liveMatch || null
+        }));
+      }
+
+      function restoreUndoSnapshot(snap) {
+        if (!snap) return;
+        state.players = normalizePlayers(snap.players || []);
+        state.matches = Array.isArray(snap.matches) ? snap.matches : [];
+        state.tournaments = Array.isArray(snap.tournaments) ? snap.tournaments : [];
+        state.currentSeason = Math.max(1, parseInt(snap.currentSeason, 10) || 1);
+        state.archivedSeasons = Array.isArray(snap.archivedSeasons) ? snap.archivedSeasons : [];
+        state.isLiveMode = Boolean(snap.isLiveMode);
+        state.liveMatch = snap.liveMatch || null;
+        saveState();
+        renderAll();
+        showToast('✓ تم التراجع واسترجاع البيانات!');
+      }
+
       function showToast(message, type = 'success') {
         const container = document.getElementById('toast-container');
         const el = document.createElement('div');
@@ -1576,6 +1821,36 @@
           el.style.transform = 'translateY(8px)';
           setTimeout(() => el.remove(), 300);
         }, 2800);
+      }
+
+      function showUndoToast(message, snapshot) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto relative overflow-hidden flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border bg-slate-900/95 border-amber-500/65 text-slate-100 text-xs sm:text-sm font-bold shadow-2xl transition-all duration-300';
+        const txt = document.createElement('span');
+        txt.textContent = message;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'shrink-0 px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition shadow';
+        btn.textContent = '↩ تراجع (Undo)';
+        let undone = false;
+        const dismissTimer = setTimeout(() => {
+          if (undone) return;
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 300);
+        }, 9000);
+        btn.addEventListener('click', () => {
+          if (undone) return;
+          undone = true;
+          clearTimeout(dismissTimer);
+          el.remove();
+          restoreUndoSnapshot(snapshot);
+        });
+        el.appendChild(txt);
+        el.appendChild(btn);
+        container.appendChild(el);
       }
 
       // ---------- Helpers ----------
@@ -2186,12 +2461,16 @@
           const badge = m.type === 'tournament'
             ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-bold">🏆 ${escapeHtml(tourney ? tourney.name : 'بطولة')}</span>`
             : `<span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-semibold">ودي</span>`;
+          const mercyBadge = m.earlyStopMinute
+            ? `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/45 text-rose-300 text-[10px] font-black" title="توقيف الشوط الأول بقانون 4-0 (ماتش 10 دقايق)">⚡ ش1 • د ${m.earlyStopMinute} (${formatRealHalfTime(m.earlyStopMinute)})</span>`
+            : '';
 
           return `
             <div class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 p-3 sm:p-3.5 transition">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[11px] text-slate-400">
                 <div class="flex items-center gap-2">
                   ${badge}
+                  ${mercyBadge}
                   <span>${escapeHtml(m.date)}</span>
                   ${m.note ? `<span class="text-emerald-400 font-semibold">• ${escapeHtml(m.note)}</span>` : ''}
                 </div>
@@ -2281,19 +2560,27 @@
           `;
         }
 
+        const isThisLive = state.liveMatch && state.liveMatch.tournamentId === t.id && state.liveMatch.slotKey === slotKey;
         return `
-          <form data-bracket-form="${t.id}|${slotKey}" class="rounded-xl bg-slate-950/90 border ${slotKey === 'final' ? 'border-amber-500/50' : 'border-emerald-500/35'} p-3 space-y-2">
-            <div class="text-[10px] font-extrabold ${slotKey === 'final' ? 'text-amber-400' : 'text-emerald-400'}">${label}</div>
+          <form data-bracket-form="${t.id}|${slotKey}" class="rounded-xl bg-slate-950/90 border ${isThisLive ? 'border-rose-500/70 shadow-md shadow-rose-500/20' : (slotKey === 'final' ? 'border-amber-500/50' : 'border-emerald-500/35')} p-3 space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-extrabold ${slotKey === 'final' ? 'text-amber-400' : 'text-emerald-400'}">${label}</span>
+              ${isThisLive
+                ? '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[9px] font-black"><span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>في طور اللعب</span>'
+                : `<button type="button" data-launch-live-bracket="${t.id}|${slotKey}" class="organizer-only px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[9px] font-black transition">🔴 لايف</button>`
+              }
+            </div>
             <div class="flex items-center justify-between gap-1.5 text-xs">
               <span class="font-extrabold text-white truncate max-w-[70px]">${escapeHtml(p1.name)}</span>
-              <div class="flex items-center gap-1 shrink-0" dir="ltr">
+              <div class="flex items-center gap-1 shrink-0">
                 <input type="number" name="s1" min="0" max="99" value="0" class="w-9 h-7 bg-slate-900 border border-slate-700 rounded-lg text-center font-black text-emerald-400 text-xs" />
                 <span class="text-slate-500 font-bold">-</span>
                 <input type="number" name="s2" min="0" max="99" value="0" class="w-9 h-7 bg-slate-900 border border-slate-700 rounded-lg text-center font-black text-emerald-400 text-xs" />
               </div>
               <span class="font-extrabold text-white truncate max-w-[70px] text-left">${escapeHtml(p2.name)}</span>
             </div>
-            <button type="submit" class="w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition">
+            ${renderAiOddsBarHtml(p1, p2, true)}
+            <button type="submit" class="organizer-only w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition">
               تثبيت النتيجة والتأهل
             </button>
           </form>
@@ -2338,10 +2625,9 @@
                   <div class="text-[10px] text-amber-400">المجموع: ${total}/${TARGET_TROPHIES}</div>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-legacy-delta="-1" data-legacy-player="${p.id}" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-black text-sm">-</button>
-                <span class="w-7 text-center text-xs font-black text-sky-300" title="بطولات قديمة">${p.legacyTrophies || 0}</span>
-                <button type="button" data-legacy-delta="1" data-legacy-player="${p.id}" class="w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-black text-sm">+</button>
+              <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800" title="رصيد ثابت قبل الدفتر">
+                <span class="text-xs font-black text-sky-300">${p.legacyTrophies || 0}</span>
+                <span class="text-[10px] text-slate-500 font-bold">بطولة</span>
               </div>
             </div>
           `;
@@ -2469,15 +2755,18 @@
                       `;
                     }
                     return `
-                      <form data-fixture-form="${t.id}|${fx.id}" class="flex items-center justify-between gap-1.5 bg-slate-950/80 border border-slate-700/70 rounded-xl px-2 py-1.5 text-xs">
-                        <span class="font-bold text-slate-200 truncate w-16">${escapeHtml(p1.name)}</span>
-                        <div class="flex items-center gap-1 shrink-0" dir="ltr">
-                          <input type="number" name="s1" min="0" max="99" value="0" class="w-9 h-7 bg-slate-900 border border-slate-700 rounded-lg text-center font-black text-emerald-400 text-xs" />
-                          <span class="text-slate-500 font-bold">-</span>
-                          <input type="number" name="s2" min="0" max="99" value="0" class="w-9 h-7 bg-slate-900 border border-slate-700 rounded-lg text-center font-black text-emerald-400 text-xs" />
+                      <form data-fixture-form="${t.id}|${fx.id}" class="space-y-1.5 bg-slate-950/80 border border-slate-700/70 rounded-xl px-2.5 py-2 text-xs">
+                        <div class="flex items-center justify-between gap-1.5">
+                          <span class="font-bold text-slate-200 truncate w-16">${escapeHtml(p1.name)}</span>
+                          <div class="flex items-center gap-1 shrink-0">
+                            <input type="number" name="s1" min="0" max="99" value="0" class="w-9 h-7 bg-slate-900 border border-slate-700 rounded-lg text-center font-black text-emerald-400 text-xs" />
+                            <span class="text-slate-500 font-bold">-</span>
+                            <input type="number" name="s2" min="0" max="99" value="0" class="w-9 h-7 bg-slate-900 border border-slate-700 rounded-lg text-center font-black text-emerald-400 text-xs" />
+                          </div>
+                          <span class="font-bold text-slate-200 truncate w-16 text-left">${escapeHtml(p2.name)}</span>
+                          <button type="submit" class="px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] shrink-0">حفظ</button>
                         </div>
-                        <span class="font-bold text-slate-200 truncate w-16 text-left">${escapeHtml(p2.name)}</span>
-                        <button type="submit" class="px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] shrink-0">حفظ</button>
+                        ${renderAiOddsBarHtml(p1, p2, true)}
                       </form>
                     `;
                   }).join('')}
@@ -2612,6 +2901,10 @@
               <div class="h-full bg-sky-500 transition-all" style="width:${p2Pct}%"></div>
             </div>
 
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800/80 p-3">
+              ${renderAiOddsBarHtml(p1, p2, false)}
+            </div>
+
             ${h2hMatches.length === 0
               ? `<p class="text-center text-xs text-slate-500 py-3">مازال ما لعبوش ضد بعضياتهم.</p>`
               : `<div class="space-y-2 pt-2">
@@ -2729,7 +3022,16 @@
             title: 'أكثر ماتش فيه أهداف',
             val: highestScoringMatch ? `${highestScoringMatch.s1} - ${highestScoringMatch.s2}` : '—',
             sub: highestScoringMatch ? `${getPlayer(highestScoringMatch.p1).name} ضد ${getPlayer(highestScoringMatch.p2).name}` : 'لا بيانات'
-          }
+          },
+          (() => {
+            const fastestList = getFastestMercy40Records();
+            const fastest = fastestList[0] || null;
+            return {
+              title: '⚡ أسرع 4-0 فالشوط الأول (ماتش 10د)',
+              val: fastest ? `د ${fastest.minute} (${fastest.realTime} فالواقع)` : 'لا يوجد بعد',
+              sub: fastest ? `${fastest.winner.name} ضد ${fastest.loser.name} • ${fastest.match.date}${fastestList.length > 1 ? ` (${fastestList.length} توقيفات)` : ''}` : 'بانتظار أول توقيف 4-0 فالشوط الأول'
+            };
+          })()
         ];
 
         document.getElementById('records-grid').innerHTML = records.map(rec => `
@@ -2758,7 +3060,7 @@
         mfp.innerHTML = `<option value="all">كل اللاعبين</option>${playerOptions}`;
         mfp.value = ui.matchesFilterPlayer;
 
-        document.getElementById('select-manual-trophy-player').innerHTML = playerOptions;
+
 
         const h1 = document.getElementById('h2h-p1');
         const h2 = document.getElementById('h2h-p2');
@@ -2781,8 +3083,62 @@
         }
       }
 
+      // ---------- Browser History & Back Navigation ----------
+      const navStack = [{ tab: 'standings', modal: null, profileId: null }];
+
+      function updateBackButtonVisibility() {
+        const backBtn = document.getElementById('btn-nav-back');
+        if (!backBtn) return;
+        const canGoBack = navStack.length > 1 || ui.activeTab !== 'standings';
+        backBtn.classList.toggle('hidden', !canGoBack);
+      }
+
+      function pushNavState(entry) {
+        const top = navStack[navStack.length - 1];
+        if (top && top.tab === entry.tab && top.modal === entry.modal && top.profileId === entry.profileId) {
+          return;
+        }
+        navStack.push(entry);
+        try {
+          window.history.pushState(entry, '');
+        } catch (e) {}
+        updateBackButtonVisibility();
+      }
+
+      function applyNavState(entry) {
+        const target = entry || { tab: 'standings', modal: null, profileId: null };
+        // Close all open modals first
+        document.querySelectorAll('[id^="modal-"]').forEach(m => {
+          if (m.id !== target.modal) {
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+          }
+        });
+        if (target.tab && target.tab !== ui.activeTab) {
+          switchTab(target.tab, true);
+        }
+        if (target.modal === 'modal-player-profile' && target.profileId) {
+          openPlayerProfile(target.profileId, true);
+        } else if (target.modal) {
+          openModal(target.modal, true);
+        }
+        updateBackButtonVisibility();
+      }
+
+      function goBackInApp() {
+        if (navStack.length > 1) {
+          navStack.pop();
+          const prev = navStack[navStack.length - 1];
+          applyNavState(prev);
+        } else if (ui.activeTab !== 'standings') {
+          switchTab('standings', true);
+          updateBackButtonVisibility();
+        }
+      }
+
       // ---------- Switch Tab ----------
-      function switchTab(target) {
+      function switchTab(target, skipHistory = false) {
+        const changed = ui.activeTab !== target;
         ui.activeTab = target;
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
         document.querySelectorAll('.tab-panel').forEach(p => {
@@ -2798,6 +3154,11 @@
             ui.h2hP2 = h2El.value;
           }
           renderH2H();
+        }
+        if (changed && !skipHistory) {
+          pushNavState({ tab: target, modal: null, profileId: null });
+        } else {
+          updateBackButtonVisibility();
         }
       }
 
@@ -2875,12 +3236,305 @@
         splash.classList.remove('splash-hidden', 'splash-exit');
       }
 
+      // ---------- 4-0 First-Half Mercy Real-Time Converter (10-min PES Match = 5 Real Mins / 45' Half) ----------
+      function formatRealHalfTime(virtualMin) {
+        const vm = Number(virtualMin);
+        if (!vm || vm < 1 || vm > 45) return '';
+        const totalSec = Math.round((vm / 45) * 300);
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        if (mins === 0) return `${secs}ث`;
+        if (secs === 0) return `${mins}د`;
+        return `${mins}د ${String(secs).padStart(2, '0')}ث`;
+      }
+
+      function getFastestMercy40Records() {
+        return state.matches
+          .filter(m => {
+            const s1 = Number(m.s1), s2 = Number(m.s2);
+            const min = Number(m.earlyStopMinute);
+            return ((s1 === 4 && s2 === 0) || (s2 === 4 && s1 === 0)) && min >= 1 && min <= 45;
+          })
+          .map(m => {
+            const winnerId = Number(m.s1) > Number(m.s2) ? m.p1 : m.p2;
+            const loserId = Number(m.s1) > Number(m.s2) ? m.p2 : m.p1;
+            return {
+              match: m,
+              minute: Number(m.earlyStopMinute),
+              realTime: formatRealHalfTime(m.earlyStopMinute),
+              winner: getPlayer(winnerId),
+              loser: getPlayer(loserId)
+            };
+          })
+          .sort((a, b) => a.minute - b.minute);
+      }
+
+      // ---------- Smart AI Win-Probability Predictor (Dynamic per Match, Goals & Live Score) ----------
+      function predictMatchOdds(p1Id, p2Id, liveScore = null) {
+        if (!p1Id || !p2Id || p1Id === p2Id) return { p1Pct: 50, p2Pct: 50, isLiveAdjusted: false };
+        const allStats = computeStats('all');
+        const st1 = allStats.find(r => r.id === p1Id);
+        const st2 = allStats.find(r => r.id === p2Id);
+
+        // 1. Head-to-Head results + H2H goal difference (40% weight, smoothed)
+        let h1 = 0, h2 = 0, hTotal = 0, hGd1 = 0;
+        state.matches.forEach(m => {
+          if ((m.p1 === p1Id && m.p2 === p2Id) || (m.p1 === p2Id && m.p2 === p1Id)) {
+            hTotal++;
+            const sA = m.p1 === p1Id ? Number(m.s1) : Number(m.s2);
+            const sB = m.p1 === p1Id ? Number(m.s2) : Number(m.s1);
+            hGd1 += (sA - sB);
+            if (sA > sB || (sA === sB && m.penWinner === p1Id)) h1++;
+            else if (sB > sA || (sA === sB && m.penWinner === p2Id)) h2++;
+            else { h1 += 0.5; h2 += 0.5; }
+          }
+        });
+        const h2hResP1 = (h1 + 1.5) / (hTotal + 3);
+        const h2hGdP1 = hTotal > 0 ? Math.max(0.15, Math.min(0.85, 0.5 + (hGd1 / (hTotal + 2)) * 0.14)) : 0.5;
+        const h2hP1 = h2hResP1 * 0.72 + h2hGdP1 * 0.28;
+
+        // 2. Overall strength: WinRate (50%) + Goal Difference/match (30%) + Attack Power GF/match (20%) — 35% weight
+        const calcStrength = (st) => {
+          if (!st || st.played <= 0) return 0.45;
+          const wr = st.winRate / 100;
+          const gdNorm = Math.max(0, Math.min(1, (st.gd / st.played + 3) / 6));
+          const gfNorm = Math.max(0, Math.min(1, (st.gf / st.played) / 4));
+          return wr * 0.50 + gdNorm * 0.30 + gfNorm * 0.20;
+        };
+        const s1Strength = calcStrength(st1);
+        const s2Strength = calcStrength(st2);
+        const overallP1 = (s1Strength + 0.12) / (s1Strength + s2Strength + 0.24);
+
+        // 3. Recent 5-match form + recent goal momentum (25% weight)
+        const calcRecentMomentum = (pid) => {
+          const recent = state.matches
+            .filter(m => m.p1 === pid || m.p2 === pid)
+            .sort((a, b) => (b.date !== a.date ? b.date.localeCompare(a.date) : (b.createdAt || 0) - (a.createdAt || 0)))
+            .slice(0, 5);
+          if (recent.length === 0) return 0.5;
+          let pts = 0, gdSum = 0;
+          recent.forEach(m => {
+            const sA = m.p1 === pid ? Number(m.s1) : Number(m.s2);
+            const sB = m.p1 === pid ? Number(m.s2) : Number(m.s1);
+            gdSum += (sA - sB);
+            if (sA > sB || (sA === sB && m.penWinner === pid)) pts += 1;
+            else if (sA === sB && !m.penWinner) pts += 0.5;
+          });
+          const ptsRate = pts / recent.length;
+          const gdRate = Math.max(0, Math.min(1, (gdSum / recent.length + 3) / 6));
+          return ptsRate * 0.70 + gdRate * 0.30;
+        };
+        const f1 = calcRecentMomentum(p1Id);
+        const f2 = calcRecentMomentum(p2Id);
+        const formP1 = (f1 + 0.20) / (f1 + f2 + 0.40);
+
+        let prob = Math.max(0.10, Math.min(0.90, h2hP1 * 0.40 + overallP1 * 0.35 + formP1 * 0.25));
+        let isLiveAdjusted = false;
+
+        // 4. Live In-Play Score Adjustment (updates instantly as goals change during a live match)
+        if (liveScore && typeof liveScore.s1 !== 'undefined' && typeof liveScore.s2 !== 'undefined') {
+          const ls1 = Number(liveScore.s1) || 0;
+          const ls2 = Number(liveScore.s2) || 0;
+          const diff = ls1 - ls2;
+          if (diff !== 0) {
+            isLiveAdjusted = true;
+            if (ls1 === 4 && ls2 === 0) return { p1Pct: 99, p2Pct: 1, isLiveAdjusted: true };
+            if (ls2 === 4 && ls1 === 0) return { p1Pct: 1, p2Pct: 99, isLiveAdjusted: true };
+            const baseLogit = Math.log(prob / (1 - prob));
+            const liveLogit = baseLogit + diff * 0.75;
+            prob = 1 / (1 + Math.exp(-liveLogit));
+            const p1Live = Math.max(3, Math.min(97, Math.round(prob * 100)));
+            return { p1Pct: p1Live, p2Pct: 100 - p1Live, isLiveAdjusted: true };
+          }
+        }
+
+        const p1Pct = Math.max(10, Math.min(90, Math.round(prob * 100)));
+        return { p1Pct, p2Pct: 100 - p1Pct, isLiveAdjusted };
+      }
+
+      function renderAiOddsBarHtml(p1, p2, compact = false, liveScore = null) {
+        if (!p1 || !p2 || p1.id === p2.id) return '';
+        const { p1Pct, p2Pct, isLiveAdjusted } = predictMatchOdds(p1.id, p2.id, liveScore);
+        const badgeText = isLiveAdjusted ? '⚡ توقع AI مباشر' : '✨ توقع AI';
+        const badgeCls = isLiveAdjusted ? 'text-amber-300 font-black' : 'text-slate-400 font-bold';
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between ${compact ? 'text-[10px]' : 'text-[11px]'} font-extrabold">
+              <span class="text-emerald-300">${escapeHtml(p1.name)} ${p1Pct}%</span>
+              <span class="${badgeCls} inline-flex items-center gap-1">${badgeText}</span>
+              <span class="text-sky-300">${p2Pct}% ${escapeHtml(p2.name)}</span>
+            </div>
+            <div class="w-full ${compact ? 'h-1.5' : 'h-2'} rounded-full bg-slate-800 overflow-hidden flex">
+              <div class="h-full transition-all duration-500" style="width:${p1Pct}%; background:${p1.color || '#10b981'}"></div>
+              <div class="h-full transition-all duration-500" style="width:${p2Pct}%; background:${p2.color || '#38bdf8'}"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      function updateMatchModalAiPredict() {
+        const box = document.getElementById('match-ai-predict');
+        if (!box) return;
+        const p1 = getPlayer(document.getElementById('match-p1').value);
+        const p2 = getPlayer(document.getElementById('match-p2').value);
+        if (!p1 || !p2 || p1.id === p2.id) {
+          box.innerHTML = '<div class="text-[11px] text-slate-500 text-center">اختار جوج لاعبين مختلفين باش يطلع توقع نسبة الفوز</div>';
+          return;
+        }
+        box.innerHTML = renderAiOddsBarHtml(p1, p2, false);
+      }
+
+      // ---------- Render Active Live Match Center (في طور اللعب) ----------
+      function renderLiveMatchBanner() {
+        const el = document.getElementById('live-match-banner');
+        if (!el) return;
+        const lm = state.liveMatch;
+        if (!lm || !lm.p1 || !lm.p2) {
+          el.classList.add('hidden');
+          el.innerHTML = '';
+          return;
+        }
+        const p1 = getPlayer(lm.p1);
+        const p2 = getPlayer(lm.p2);
+        if (!p1 || !p2) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+        const tourney = lm.tournamentId ? state.tournaments.find(t => t.id === lm.tournamentId) : null;
+        const typeLabel = lm.type === 'tournament'
+          ? `🏆 ${escapeHtml(tourney ? tourney.name : 'مباراة بطولة')}${lm.slotLabel ? ' • ' + escapeHtml(lm.slotLabel) : ''}`
+          : '🤝 مباراة ودية';
+        const isMercy40 = (Number(lm.s1) === 4 && Number(lm.s2) === 0) || (Number(lm.s2) === 4 && Number(lm.s1) === 0);
+
+        el.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-200 text-xs font-black">
+                <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+                <span>مباراة في طور اللعب • LIVE</span>
+              </span>
+              <span class="text-xs font-bold text-slate-300">${typeLabel}</span>
+            </div>
+            <button type="button" data-live-action="cancel" class="organizer-only text-[11px] font-bold text-slate-400 hover:text-rose-300 transition">إلغاء الماتش</button>
+          </div>
+
+          <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4">
+            <div class="flex flex-col items-center sm:flex-row sm:justify-end gap-2 min-w-0">
+              <span class="font-black text-sm sm:text-lg text-white truncate">${escapeHtml(p1.name)}</span>
+              <span class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black text-white shrink-0 shadow-md" style="background:${p1.color}">${escapeHtml(p1.name.charAt(0))}</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-2">
+              <div class="flex items-center gap-2 sm:gap-3">
+                <div class="organizer-only flex flex-col gap-1">
+                  <button type="button" data-live-score="s1:1" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/45 text-emerald-300 font-black text-sm">+</button>
+                  <button type="button" data-live-score="s1:-1" class="w-7 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-black text-xs">-</button>
+                </div>
+                <div class="min-w-[96px] px-4 py-2 rounded-2xl bg-slate-900 border border-rose-500/40 font-black text-2xl sm:text-3xl text-white inline-flex items-center justify-center gap-3 shadow-inner">
+                  <span class="text-emerald-300">${lm.s1}</span>
+                  <span class="text-slate-500 text-xl">-</span>
+                  <span class="text-sky-300">${lm.s2}</span>
+                </div>
+                <div class="organizer-only flex flex-col gap-1">
+                  <button type="button" data-live-score="s2:1" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/45 text-emerald-300 font-black text-sm">+</button>
+                  <button type="button" data-live-score="s2:-1" class="w-7 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-black text-xs">-</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col-reverse items-center sm:flex-row sm:justify-start gap-2 min-w-0">
+              <span class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black text-white shrink-0 shadow-md" style="background:${p2.color}">${escapeHtml(p2.name.charAt(0))}</span>
+              <span class="font-black text-sm sm:text-lg text-white truncate">${escapeHtml(p2.name)}</span>
+            </div>
+          </div>
+
+          <div class="px-1">${renderAiOddsBarHtml(p1, p2, false, { s1: lm.s1, s2: lm.s2 })}</div>
+
+          ${isMercy40 ? `
+            <div class="organizer-only flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-500/15 border border-rose-500/40 px-3 py-2">
+              <span class="text-xs font-extrabold text-rose-200">⚡ نتيجة 4-0! واش وقف الماتش فالشوط الأول؟</span>
+              <div class="flex items-center gap-2">
+                <input id="live-mercy-minute" type="number" min="1" max="45" value="${lm.earlyStopMinute || ''}" placeholder="الدقيقة (مثلاً 35)" class="w-32 h-8 bg-slate-950 border border-rose-500/45 rounded-lg text-center text-xs font-black text-rose-200" />
+                <span id="live-mercy-real" class="text-[11px] font-black text-amber-300">${lm.earlyStopMinute ? `(${formatRealHalfTime(lm.earlyStopMinute)} فالواقع)` : ''}</span>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="organizer-only flex flex-wrap items-center justify-end gap-2">
+            <button type="button" data-live-action="finish" class="px-4 py-2 rounded-xl ${isAdmin() ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/20' : 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-amber-500/20'} font-black text-xs sm:text-sm transition shadow-lg">
+              ${isAdmin() ? '✓ إنهاء الماتش وتسجيل النتيجة' : '⏳ إنهاء وإرسال لموافقة الأدمن'}
+            </button>
+          </div>
+        `;
+      }
+
+      function renderPendingApprovalsBanner() {
+        const el = document.getElementById('pending-approvals-banner');
+        if (!el) return;
+        if (!canOrganize() || !Array.isArray(pendingSubmissions) || pendingSubmissions.length === 0) {
+          el.classList.add('hidden');
+          el.innerHTML = '';
+          return;
+        }
+        el.classList.remove('hidden');
+        if (isMember()) {
+          const myName = String((adminAuth && adminAuth.name) || '').trim();
+          const mine = pendingSubmissions.filter(x => String(x.submittedBy || '').trim() === myName);
+          if (mine.length === 0) {
+            el.classList.add('hidden');
+            el.innerHTML = '';
+            return;
+          }
+          el.innerHTML = `
+            <div class="flex items-center justify-between gap-2 text-xs font-extrabold text-amber-200">
+              <span>⏳ عندك ${mine.length} طلبات مرسلة بانتظار موافقة الأدمن الرئيسي</span>
+              <span class="text-[11px] text-slate-400">غير يوافق عليها غتتثبت فالسجل</span>
+            </div>
+          `;
+          return;
+        }
+        el.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-200 text-xs font-black">
+                <span>🔔 طلبات بانتظار موافقتك (${pendingSubmissions.length})</span>
+              </span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            ${pendingSubmissions.map(sub => {
+              const kindBadge = sub.kind === 'tournament'
+                ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-black">🏆 بطولة جديدة</span>'
+                : sub.kind === 'bracket_result'
+                  ? '<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-black">🏆 ماتش بطولة</span>'
+                  : '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black">⚽ ماتش مسجل</span>';
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2.5 rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2.5">
+                  <div class="space-y-0.5 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${kindBadge}
+                      <span class="text-[11px] font-bold text-slate-400">من طرف: <strong class="text-sky-300">${escapeHtml(sub.submittedBy || 'منظم')}</strong></span>
+                    </div>
+                    <div class="text-xs sm:text-sm font-black text-white">${escapeHtml(sub.summary || '')}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-approve-sub="${sub.id}" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition">✓ موافقة</button>
+                    <button type="button" data-reject-sub="${sub.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/45 text-rose-300 font-bold text-xs transition">✕ رفض</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
       function getActiveTournaments() {
         return (state.tournaments || []).filter(t => t.status !== 'completed');
       }
 
       function isLiveNow() {
-        return Boolean(state.isLiveMode) || getActiveTournaments().length > 0;
+        return Boolean(state.isLiveMode) || Boolean(state.liveMatch) || getActiveTournaments().length > 0;
       }
 
       function renderLiveTicker(allStats) {
@@ -2919,7 +3573,7 @@
         const liveText = document.getElementById('btn-live-text');
         if (liveBtn && liveDot && liveText) {
           if (state.isLiveMode) {
-            liveBtn.className = 'admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-black text-xs border border-rose-500/45 transition';
+            liveBtn.className = 'organizer-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-black text-xs border border-rose-500/45 transition';
             liveDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-ping';
             liveText.textContent = 'إيقاف لايف';
           } else if (activeTournaments.length > 0) {
@@ -2927,7 +3581,7 @@
             liveDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-pulse';
             liveText.textContent = 'لايف (بطولة)';
           } else {
-            liveBtn.className = 'admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 font-bold text-xs border border-slate-700/80 transition';
+            liveBtn.className = 'organizer-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 font-bold text-xs border border-slate-700/80 transition';
             liveDot.className = 'w-2 h-2 rounded-full bg-slate-500';
             liveText.textContent = 'تشغيل لايف';
           }
@@ -2941,10 +3595,21 @@
         const latestMatch = [...state.matches].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0))[0];
 
         const items = [];
+        if (state.liveMatch && state.liveMatch.p1 && state.liveMatch.p2) {
+          const lp1 = getPlayer(state.liveMatch.p1);
+          const lp2 = getPlayer(state.liveMatch.p2);
+          if (lp1 && lp2) {
+            items.push(`🔴 جارية الآن (لايف): <span class="text-white font-black">${escapeHtml(lp1.name)} ${state.liveMatch.s1} - ${state.liveMatch.s2} ${escapeHtml(lp2.name)}</span>`);
+          }
+        }
         if (activeTournaments.length > 0) {
           items.push(`🔴 بطولة جارية الآن: <span class="text-rose-300 font-black">${escapeHtml(activeTournaments[0].name)}</span> — تابع النتائج لحظة بلحظة`);
         } else if (state.isLiveMode) {
           items.push(`🔴 السهرة خدامة دابا لايف — الماتشات كيتسجلو مباشرة!`);
+        }
+        const fastestMercy = getFastestMercy40Records()[0];
+        if (fastestMercy) {
+          items.push(`⚡ أسرع 4-0 فالشوط الأول: <span class="text-rose-300 font-black">${escapeHtml(fastestMercy.winner.name)}</span> ضد ${escapeHtml(fastestMercy.loser.name)} فـ <span class="text-amber-300 font-black">د ${fastestMercy.minute} (${fastestMercy.realTime} فالواقع)</span>`);
         }
         if (byTrophies[0] && byTrophies[1]) {
           const gap = byTrophies[0].trophies - byTrophies[1].trophies;
@@ -3046,12 +3711,15 @@
         return { score: num.toFixed(1), num, cls };
       }
 
-      function openPlayerProfile(playerId) {
+      function openPlayerProfile(playerId, skipHistory = false) {
         const player = getPlayer(playerId);
         if (!player) return;
         ui.profilePlayerId = playerId;
         renderPlayerProfile();
-        openModal('modal-player-profile');
+        openModal('modal-player-profile', true);
+        if (!skipHistory) {
+          pushNavState({ tab: ui.activeTab, modal: 'modal-player-profile', profileId: playerId });
+        }
         if (typeof lucide !== 'undefined') lucide.createIcons();
       }
 
@@ -3338,6 +4006,7 @@
                       <span class="form-badge ${badgeCls} shrink-0">${badgeTxt}</span>
                       <span data-open-profile="${oppId}" class="font-extrabold text-slate-200 hover:text-emerald-300 cursor-pointer truncate">ضد ${escapeHtml(opp ? opp.name : 'لاعب')}</span>
                       <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 shrink-0">${m.type === 'tournament' ? '🏆 بطولة' : '🤝 ودي'}</span>
+                      ${m.earlyStopMinute ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-black shrink-0">⚡ د ${m.earlyStopMinute} (${formatRealHalfTime(m.earlyStopMinute)})</span>` : ''}
                     </div>
                     <div class="flex items-center gap-2.5 shrink-0">
                       <div class="flex flex-col items-center">
@@ -3358,6 +4027,8 @@
         populateSelects();
         const allStats = computeStats('all');
         renderLiveTicker(allStats);
+        renderLiveMatchBanner();
+        renderPendingApprovalsBanner();
         renderHeroSpotlight(allStats);
         renderKPIs(allStats);
         renderRaceTo25(allStats);
@@ -3443,15 +4114,26 @@
       }
 
       // ---------- Modals ----------
-      function openModal(id) {
+      function openModal(id, skipHistory = false) {
         const el = document.getElementById(id);
+        if (!el) return;
         el.classList.remove('hidden');
         el.classList.add('flex');
+        if (!skipHistory) {
+          pushNavState({ tab: ui.activeTab, modal: id, profileId: id === 'modal-player-profile' ? ui.profilePlayerId : null });
+        }
       }
-      function closeModal(id) {
+      function closeModal(id, skipHistorySync = false) {
         const el = document.getElementById(id);
+        if (!el) return;
         el.classList.add('hidden');
         el.classList.remove('flex');
+        if (!skipHistorySync) {
+          while (navStack.length > 1 && navStack[navStack.length - 1].modal === id) {
+            navStack.pop();
+          }
+          updateBackButtonVisibility();
+        }
       }
 
       function syncMatchPenaltiesVisibility() {
@@ -3465,6 +4147,17 @@
           box.classList.add('hidden');
           chk.checked = false;
           document.getElementById('match-penalties-inputs').classList.add('hidden');
+        }
+        const mercyBox = document.getElementById('match-mercy-box');
+        const mercyChk = document.getElementById('match-is-early-stop');
+        const mercyWrap = document.getElementById('match-mercy-minute-wrap');
+        if (mercyBox && mercyChk && mercyWrap) {
+          const isMercy = (s1 === 4 && s2 === 0) || (s2 === 4 && s1 === 0);
+          mercyBox.classList.toggle('hidden', !isMercy);
+          if (!isMercy) {
+            mercyChk.checked = false;
+            mercyWrap.classList.add('hidden');
+          }
         }
       }
 
@@ -3644,13 +4337,252 @@
           }
         });
 
-        document.getElementById('btn-open-quick-match').addEventListener('click', () => openMatchModal());
+        document.getElementById('btn-open-quick-match').addEventListener('click', () => {
+          openMatchModal();
+          updateMatchModalAiPredict();
+        });
+
+        ['match-p1', 'match-p2'].forEach(id => {
+          const sel = document.getElementById(id);
+          if (sel) sel.addEventListener('change', updateMatchModalAiPredict);
+        });
+
+        const mercyChkEl = document.getElementById('match-is-early-stop');
+        if (mercyChkEl) {
+          mercyChkEl.addEventListener('change', (e) => {
+            const wrap = document.getElementById('match-mercy-minute-wrap');
+            if (wrap) wrap.classList.toggle('hidden', !e.target.checked);
+          });
+        }
+
+        const startLiveBtn = document.getElementById('btn-start-live-match');
+        if (startLiveBtn) {
+          startLiveBtn.addEventListener('click', () => {
+            const p1 = document.getElementById('match-p1').value;
+            const p2 = document.getElementById('match-p2').value;
+            const errEl = document.getElementById('match-form-error');
+            if (p1 === p2) {
+              errEl.textContent = 'خاصك تختار جوج لاعبين مختلفين!';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            errEl.classList.add('hidden');
+            const type = document.querySelector('input[name="matchType"]:checked').value;
+            const tSelect = document.getElementById('match-tournament-select');
+            const tournamentId = (type === 'tournament' && !tSelect.disabled && tSelect.value) ? tSelect.value : null;
+            state.liveMatch = {
+              p1,
+              p2,
+              s1: Math.max(0, parseInt(document.getElementById('match-s1').value, 10) || 0),
+              s2: Math.max(0, parseInt(document.getElementById('match-s2').value, 10) || 0),
+              type,
+              tournamentId,
+              slotKey: null,
+              slotLabel: '',
+              startedAt: Date.now()
+            };
+            if (isAdmin()) saveState();
+            else { saveState(true); pushLiveSession(); }
+            closeModal('modal-match');
+            renderAll();
+            showToast(`🔴 بدات المباراة المباشرة: ${getPlayer(p1).name} × ${getPlayer(p2).name}`);
+          });
+        }
+
+        // Delegated handlers for Live Match Banner & Bracket Live Launch
+        document.addEventListener('click', (e) => {
+          const launchBracketBtn = e.target.closest('[data-launch-live-bracket]');
+          if (launchBracketBtn) {
+            if (!canOrganize()) return;
+            const [tid, slotKey] = launchBracketBtn.dataset.launchLiveBracket.split('|');
+            const t = state.tournaments.find(x => x.id === tid);
+            if (!t || !t.bracket || !t.bracket[slotKey]) return;
+            const slot = t.bracket[slotKey];
+            const labelMap = { prelim: 'دور تمهيدي', sf1: 'نصف نهائي 1', sf2: 'نصف نهائي 2', final: 'النهائي' };
+            state.liveMatch = {
+              p1: slot.p1,
+              p2: slot.p2,
+              s1: 0,
+              s2: 0,
+              type: 'tournament',
+              tournamentId: tid,
+              slotKey,
+              slotLabel: labelMap[slotKey] || '',
+              startedAt: Date.now()
+            };
+            if (isAdmin()) saveState();
+            else { saveState(true); pushLiveSession(); }
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`🔴 بدات مباراة البطولة لايف!`);
+            return;
+          }
+
+          const scoreBtn = e.target.closest('[data-live-score]');
+          if (scoreBtn && state.liveMatch) {
+            if (!canOrganize()) return;
+            const [key, deltaStr] = scoreBtn.dataset.liveScore.split(':');
+            const delta = parseInt(deltaStr, 10) || 0;
+            state.liveMatch[key] = Math.max(0, (Number(state.liveMatch[key]) || 0) + delta);
+            if (isAdmin()) saveState();
+            else { saveState(true); pushLiveSession(); }
+            renderLiveMatchBanner();
+            renderLiveTicker(computeStats('all'));
+            return;
+          }
+
+          const approveBtn = e.target.closest('[data-approve-sub]');
+          if (approveBtn && isAdmin()) {
+            approvePendingSubmission(approveBtn.dataset.approveSub);
+            return;
+          }
+          const rejectBtn = e.target.closest('[data-reject-sub]');
+          if (rejectBtn && isAdmin()) {
+            rejectPendingSubmission(rejectBtn.dataset.rejectSub);
+            return;
+          }
+
+          const liveActBtn = e.target.closest('[data-live-action]');
+          if (liveActBtn && state.liveMatch) {
+            if (!canOrganize()) return;
+            const act = liveActBtn.dataset.liveAction;
+            if (act === 'cancel') {
+              const snap = captureUndoSnapshot();
+              state.liveMatch = null;
+              if (isAdmin()) {
+                saveState();
+                renderAll();
+                showUndoToast('تم إلغاء المباراة المباشرة.', snap);
+              } else {
+                saveState(true);
+                pushLiveSession();
+                renderAll();
+                showToast('تم إيقاف المباراة المباشرة.');
+              }
+              return;
+            }
+            if (act === 'finish') {
+              const lm = state.liveMatch;
+              const s1 = Number(lm.s1) || 0;
+              const s2 = Number(lm.s2) || 0;
+              const mercyInput = document.getElementById('live-mercy-minute');
+              const mercyMin = mercyInput ? parseInt(mercyInput.value, 10) : NaN;
+              const isMercy40 = (s1 === 4 && s2 === 0) || (s2 === 4 && s1 === 0);
+
+              if (isMember()) {
+                const p1Name = getPlayer(lm.p1).name;
+                const p2Name = getPlayer(lm.p2).name;
+                const mercyValid = (isMercy40 && mercyMin >= 1 && mercyMin <= 45) ? mercyMin : null;
+                const mercyTxt = mercyValid ? ` • ⚡ ش1 د ${mercyValid} (${formatRealHalfTime(mercyValid)})` : '';
+                state.liveMatch = null;
+                saveState(true);
+                pushLiveSession();
+                renderAll();
+                if (lm.tournamentId && lm.slotKey) {
+                  if (s1 === s2) {
+                    showToast('ماتش البطولة خاصو رابح! زيد النتيجة النهائية أو أرسلها للأدمن.', 'error');
+                    return;
+                  }
+                  const winnerId = s1 > s2 ? lm.p1 : lm.p2;
+                  const summary = `${p1Name} ${s1} - ${s2} ${p2Name}${lm.slotLabel ? ' (' + lm.slotLabel + ')' : ''}${mercyTxt}`;
+                  submitPendingItem('bracket_result', summary, { tournamentId: lm.tournamentId, slotKey: lm.slotKey, s1, s2, winnerId, decider: null, earlyStopMinute: mercyValid });
+                } else {
+                  const pendingMatch = {
+                    id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    p1: lm.p1, p2: lm.p2, s1, s2,
+                    type: lm.type || 'friendly',
+                    tournamentId: lm.tournamentId || null,
+                    date: todayISO(),
+                    note: mercyValid ? `توقيف الشوط الأول • د ${mercyValid} (${formatRealHalfTime(mercyValid)})` : 'سجلت مباشرة (لايف)',
+                    createdAt: Date.now()
+                  };
+                  if (mercyValid) pendingMatch.earlyStopMinute = mercyValid;
+                  const summary = `${p1Name} ${s1} - ${s2} ${p2Name} (${pendingMatch.type === 'tournament' ? 'بطولة' : 'ودي'})${mercyTxt}`;
+                  submitPendingItem('match', summary, { match: pendingMatch });
+                }
+                return;
+              }
+              if (lm.tournamentId && lm.slotKey) {
+                if (s1 === s2) {
+                  pendingTiebreaker = { tid: lm.tournamentId, slotKey: lm.slotKey, s1, s2, p1: lm.p1, p2: lm.p2 };
+                  document.getElementById('tb-desc').textContent = `الوقت الأصلي سالا بالتعادل (${s1} - ${s2}). اختار كيفاش تحسم الماتش:`;
+                  document.getElementById('tb-p1-name').textContent = getPlayer(lm.p1).name;
+                  document.getElementById('tb-p2-name').textContent = getPlayer(lm.p2).name;
+                  state.liveMatch = null;
+                  saveState();
+                  renderAll();
+                  openModal('modal-tiebreaker');
+                  return;
+                }
+                const winnerId = s1 > s2 ? lm.p1 : lm.p2;
+                commitBracketResult(lm.tournamentId, lm.slotKey, s1, s2, winnerId, null);
+                if (isMercy40 && mercyMin >= 1 && mercyMin <= 45) {
+                  const lastM = state.matches[state.matches.length - 1];
+                  if (lastM) lastM.earlyStopMinute = mercyMin;
+                }
+                state.liveMatch = null;
+                saveState();
+                renderAll();
+                showToast('✓ تم إنهاء مباراة البطولة وتثبيت النتيجة!');
+              } else {
+                const newMatch = {
+                  id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                  p1: lm.p1,
+                  p2: lm.p2,
+                  s1,
+                  s2,
+                  type: lm.type || 'friendly',
+                  tournamentId: lm.tournamentId || null,
+                  date: todayISO(),
+                  note: isMercy40 && mercyMin >= 1 && mercyMin <= 45 ? `توقيف الشوط الأول • د ${mercyMin} (${formatRealHalfTime(mercyMin)})` : 'سجلت مباشرة (لايف)',
+                  createdAt: Date.now()
+                };
+                if (isMercy40 && mercyMin >= 1 && mercyMin <= 45) {
+                  newMatch.earlyStopMinute = mercyMin;
+                }
+                state.matches.push(newMatch);
+                state.liveMatch = null;
+                saveState();
+                renderAll();
+                showToast(`✓ تسجلات النتيجة: ${getPlayer(lm.p1).name} ${s1} - ${s2} ${getPlayer(lm.p2).name}`);
+              }
+            }
+          }
+        });
+
+        try {
+          window.history.replaceState({ tab: 'standings', modal: null, profileId: null }, '');
+        } catch (e) {}
+
+        window.addEventListener('popstate', (e) => {
+          if (navStack.length > 1) {
+            navStack.pop();
+          }
+          const targetState = (e.state && e.state.tab) ? e.state : navStack[navStack.length - 1];
+          applyNavState(targetState);
+        });
+
+        const navBackBtn = document.getElementById('btn-nav-back');
+        if (navBackBtn) {
+          navBackBtn.addEventListener('click', () => goBackInApp());
+        }
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            const top = navStack[navStack.length - 1];
+            if (top && top.modal) {
+              goBackInApp();
+            }
+          }
+        });
 
         const toggleLiveBtn = document.getElementById('btn-toggle-live-mode');
         if (toggleLiveBtn) {
           toggleLiveBtn.addEventListener('click', () => {
+            if (!canOrganize()) return;
             state.isLiveMode = !state.isLiveMode;
-            saveState();
+            if (isAdmin()) saveState();
+            else { saveState(true); pushLiveSession(); }
             renderAll();
             showToast(state.isLiveMode ? '🔴 تم تفعيل وضع لايف للجميع!' : 'تم إيقاف وضع لايف.');
           });
@@ -3784,7 +4716,25 @@
             newMatch.pen2 = pen2Val;
             newMatch.penWinner = penWinnerVal;
           }
+          const isMercy40 = (s1Val === 4 && s2Val === 0) || (s2Val === 4 && s1Val === 0);
+          const mercyChecked = document.getElementById('match-is-early-stop') && document.getElementById('match-is-early-stop').checked;
+          if (isMercy40 && mercyChecked) {
+            const minVal = parseInt(document.getElementById('match-stop-minute').value, 10);
+            if (minVal >= 1 && minVal <= 45) {
+              newMatch.earlyStopMinute = minVal;
+            } else {
+              newMatch.earlyStopMinute = 45;
+            }
+          }
 
+          if (isMember()) {
+            const mercyTxt = newMatch.earlyStopMinute ? ` • ⚡ ش1 د ${newMatch.earlyStopMinute} (${formatRealHalfTime(newMatch.earlyStopMinute)})` : '';
+            const penTxtSum = hasPen ? ` (بلانتيات ${pen1Val}-${pen2Val})` : '';
+            const summary = `${getPlayer(p1).name} ${newMatch.s1} - ${newMatch.s2} ${getPlayer(p2).name}${penTxtSum} (${type === 'tournament' ? 'بطولة' : 'ودي'})${mercyTxt}`;
+            closeModal('modal-match');
+            submitPendingItem('match', summary, { match: newMatch });
+            return;
+          }
           state.matches.push(newMatch);
           saveState();
           closeModal('modal-match');
@@ -3836,10 +4786,11 @@
           errEl.classList.add('hidden');
           if (!name) return;
 
+          let newTourney = null;
           if (format === 'knockout') {
             const doShuffle = document.getElementById('chk-shuffle-draw').checked;
             const bracket = createKnockoutBracket(selectedIds, doShuffle);
-            state.tournaments.push({
+            newTourney = {
               id: 't_' + Date.now(),
               name,
               participantIds: selectedIds,
@@ -3849,11 +4800,10 @@
               winnerId: null,
               createdDate: todayISO(),
               createdAt: Date.now()
-            });
-            showToast(`تفتحات بطولة إقصائية "${name}" بـ ${selectedIds.length} لاعبين!`);
+            };
           } else {
             const fixtures = generateRoundRobinFixtures(selectedIds, format);
-            state.tournaments.push({
+            newTourney = {
               id: 't_' + Date.now(),
               name,
               participantIds: selectedIds,
@@ -3863,29 +4813,24 @@
               winnerId: null,
               createdDate: todayISO(),
               createdAt: Date.now()
-            });
-            showToast(`تفتحات "${name}" بـ ${selectedIds.length} لاعبين (${fixtures.length} ماتش)`);
+            };
           }
+          if (isMember()) {
+            document.getElementById('input-tournament-name').value = '';
+            submitPendingItem('tournament', `بطولة "${name}" (${format === 'knockout' ? 'إقصائيات' : 'دوري'} • ${selectedIds.length} لاعبين)`, { tournament: newTourney });
+            return;
+          }
+          state.tournaments.push(newTourney);
+          showToast(format === 'knockout'
+            ? `تفتحات بطولة إقصائية "${name}" بـ ${selectedIds.length} لاعبين!`
+            : `تفتحات "${name}" بـ ${selectedIds.length} لاعبين (${newTourney.fixtures.length} ماتش)`);
 
           document.getElementById('input-tournament-name').value = '';
           saveState();
           renderAll();
         });
 
-        // Submit Manual Trophy
-        document.getElementById('form-manual-trophy').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const pid = document.getElementById('select-manual-trophy-player').value;
-          const name = document.getElementById('input-manual-trophy-name').value.trim() || 'بطولة من الدفتر';
-          const player = state.players.find(p => p.id === pid);
-          if (!player) return;
-          player.manualTrophies = player.manualTrophies || [];
-          player.manualTrophies.push({ id: 'mt_' + Date.now(), name });
-          document.getElementById('input-manual-trophy-name').value = '';
-          saveState();
-          renderAll();
-          showToast(`تزادت بطولة لـ ${player.name} 🏆`);
-        });
+
 
         // Submit Crown Champion
         document.getElementById('form-crown-champion').addEventListener('submit', (e) => {
@@ -3931,6 +4876,11 @@
             }
 
             const winnerId = s1 > s2 ? slot.p1 : slot.p2;
+            if (isMember()) {
+              const summary = `${getPlayer(slot.p1).name} ${s1} - ${s2} ${getPlayer(slot.p2).name} (${t.name})`;
+              submitPendingItem('bracket_result', summary, { tournamentId: tid, slotKey, s1, s2, winnerId, decider: null });
+              return;
+            }
             commitBracketResult(tid, slotKey, s1, s2, winnerId, null);
             return;
           }
@@ -3948,7 +4898,7 @@
           const s2 = Math.max(0, parseInt(form.querySelector('input[name="s2"]').value, 10) || 0);
 
           const matchId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-          state.matches.push({
+          const fxMatch = {
             id: matchId,
             p1: fx.p1,
             p2: fx.p2,
@@ -3959,7 +4909,13 @@
             date: todayISO(),
             note: fx.leg === 2 ? 'إياب' : '',
             createdAt: Date.now()
-          });
+          };
+          if (isMember()) {
+            const summary = `${getPlayer(fx.p1).name} ${s1} - ${s2} ${getPlayer(fx.p2).name} (${t.name})`;
+            submitPendingItem('match', summary, { match: fxMatch, tournamentId: tid, fixtureId: fxid });
+            return;
+          }
+          state.matches.push(fxMatch);
           fx.matchId = matchId;
           saveState();
           renderAll();
@@ -3968,20 +4924,12 @@
 
         // Delegated Clicks
         document.addEventListener('click', (e) => {
-          const legacyBtn = e.target.closest('[data-legacy-player]');
-          if (legacyBtn) {
-            const pid = legacyBtn.dataset.legacyPlayer;
-            const delta = Number(legacyBtn.dataset.legacyDelta);
-            const p = state.players.find(x => x.id === pid);
-            if (!p) return;
-            p.legacyTrophies = Math.max(0, (parseInt(p.legacyTrophies, 10) || 0) + delta);
-            saveState();
-            renderAll();
-            return;
-          }
+
 
           const delMatchBtn = e.target.closest('[data-delete-match]');
           if (delMatchBtn) {
+            if (!isAdmin()) return;
+            const snap = captureUndoSnapshot();
             const id = delMatchBtn.dataset.deleteMatch;
             state.matches = state.matches.filter(m => m.id !== id);
             state.tournaments.forEach(t => {
@@ -4000,7 +4948,7 @@
             });
             saveState();
             renderAll();
-            showToast('تم حذف الماتش');
+            showUndoToast('تم حذف الماتش', snap);
             return;
           }
 
@@ -4031,24 +4979,45 @@
 
           const delTourneyBtn = e.target.closest('[data-delete-tourney]');
           if (delTourneyBtn) {
+            if (!isAdmin()) return;
+            const snap = captureUndoSnapshot();
             const tid = delTourneyBtn.dataset.deleteTourney;
+            const targetT = state.tournaments.find(t => t.id === tid);
+            const linkedMatchIds = new Set();
+            if (targetT) {
+              if (targetT.bracket) {
+                ['prelim', 'sf1', 'sf2', 'final'].forEach(k => {
+                  if (targetT.bracket[k] && targetT.bracket[k].matchId) linkedMatchIds.add(targetT.bracket[k].matchId);
+                });
+              }
+              if (Array.isArray(targetT.fixtures)) {
+                targetT.fixtures.forEach(fx => { if (fx.matchId) linkedMatchIds.add(fx.matchId); });
+              }
+            }
+            const beforeCount = state.matches.length;
+            state.matches = state.matches.filter(m => m.tournamentId !== tid && !linkedMatchIds.has(m.id));
+            const removedMatches = beforeCount - state.matches.length;
             state.tournaments = state.tournaments.filter(t => t.id !== tid);
-            state.matches.forEach(m => { if (m.tournamentId === tid) m.tournamentId = null; });
+            if (state.liveMatch && state.liveMatch.tournamentId === tid) {
+              state.liveMatch = null;
+            }
             saveState();
             renderAll();
-            showToast('تم حذف البطولة (الماتشات بقاو فالسجل العام)');
+            showUndoToast(removedMatches > 0 ? `تم حذف البطولة مع ${removedMatches} ماتش ديالها!` : 'تم حذف البطولة!', snap);
             return;
           }
 
           const delManualBtn = e.target.closest('[data-delete-manual-trophy]');
           if (delManualBtn) {
+            if (!isAdmin()) return;
+            const snap = captureUndoSnapshot();
             const [pid, mtid] = delManualBtn.dataset.deleteManualTrophy.split('|');
             const p = state.players.find(x => x.id === pid);
             if (p && Array.isArray(p.manualTrophies)) {
               p.manualTrophies = p.manualTrophies.filter(x => x.id !== mtid);
               saveState();
               renderAll();
-              showToast('تم حذف اللقب');
+              showUndoToast('تم حذف اللقب', snap);
             }
           }
         });
@@ -4582,6 +5551,65 @@ Return ONLY valid JSON with this exact schema:
       }
 
       function bindAdminEvents() {
+        const tabMember = document.getElementById('btn-auth-tab-member');
+        const tabAdmin = document.getElementById('btn-auth-tab-admin');
+        const formMember = document.getElementById('form-member-login');
+        const formAdmin = document.getElementById('form-admin-login');
+        if (tabMember && tabAdmin && formMember && formAdmin) {
+          tabMember.addEventListener('click', () => {
+            formMember.classList.remove('hidden');
+            formAdmin.classList.add('hidden');
+            tabMember.className = 'py-2 rounded-lg bg-sky-500/20 border border-sky-500/45 text-sky-200 font-black text-xs transition';
+            tabAdmin.className = 'py-2 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition';
+          });
+          tabAdmin.addEventListener('click', () => {
+            formAdmin.classList.remove('hidden');
+            formMember.classList.add('hidden');
+            tabAdmin.className = 'py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/45 text-emerald-200 font-black text-xs transition';
+            tabMember.className = 'py-2 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition';
+          });
+        }
+        const nameGrid = document.getElementById('member-name-grid');
+        if (nameGrid) {
+          nameGrid.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-pick-member]');
+            if (!btn) return;
+            const chosen = btn.dataset.pickMember;
+            document.getElementById('input-member-name').value = chosen;
+            nameGrid.querySelectorAll('.member-pick-btn').forEach(b => {
+              const active = b.dataset.pickMember === chosen;
+              b.className = active
+                ? 'member-pick-btn py-2.5 rounded-xl bg-sky-500/25 border-2 border-sky-400 text-white font-black text-xs transition shadow-lg shadow-sky-500/15'
+                : 'member-pick-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-extrabold text-xs transition';
+            });
+          });
+        }
+        if (formMember) {
+          formMember.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('member-auth-error');
+            const chosenName = (document.getElementById('input-member-name').value || '').trim();
+            const pin = (document.getElementById('input-member-pin').value || '').trim();
+            if (!chosenName || !ALLOWED_ORGANIZERS.includes(chosenName)) {
+              errEl.textContent = 'اختار سميتك اللول (هشام، صبار، البشير، أو يوسف)!';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            if (pin !== ORGANIZER_PIN) {
+              errEl.textContent = 'الكود السري غالط!';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            errEl.classList.add('hidden');
+            adminAuth = { mode: 'member', name: chosenName, email: chosenName };
+            saveAdminSession();
+            applyAdminUI();
+            closeModal('modal-admin-auth');
+            document.getElementById('input-member-pin').value = '';
+            renderAll();
+            showToast(`مرحبا ${chosenName}! دخلتي كمنظم (ضيف).`);
+          });
+        }
         document.getElementById('btn-admin-mode').addEventListener('click', () => {
           document.getElementById('admin-auth-error').classList.add('hidden');
           applyAdminUI();
@@ -4738,8 +5766,27 @@ Return ONLY valid JSON with this exact schema:
       applyAdminUI();
       renderAll();
       pullFromCloud(true);
+      document.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'live-mercy-minute' && state.liveMatch) {
+          const v = parseInt(e.target.value, 10);
+          const valid = (v >= 1 && v <= 45) ? v : '';
+          state.liveMatch.earlyStopMinute = valid;
+          const realEl = document.getElementById('live-mercy-real');
+          if (realEl) realEl.textContent = valid ? `(${formatRealHalfTime(valid)} فالواقع)` : '';
+          lastLocalMutationAt = Date.now();
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+        }
+        if (e.target && e.target.id === 'match-stop-minute') {
+          const v = parseInt(e.target.value, 10);
+          const realEl = document.getElementById('match-mercy-real');
+          if (realEl) realEl.textContent = (v >= 1 && v <= 45) ? `(${formatRealHalfTime(v)} فالواقع)` : '';
+        }
+      });
+
       setInterval(() => {
-        if (!document.hidden && !document.querySelector('[id^="modal-"]:not(.hidden)')) {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+        if (!document.hidden && !isTyping && !document.querySelector('[id^="modal-"]:not(.hidden)')) {
           pullFromCloud(true);
         }
       }, 20000);
