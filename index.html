@@ -365,9 +365,8 @@
 
       <!-- Main Championship Title -->
       <div class="space-y-2">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-extrabold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>الليلة الكبيرة • بث مباشر للدوري</span>
+        <div id="splash-live-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-extrabold">
+          <span>الموسم 1 • السباق الرسمي</span>
         </div>
         <h1 class="text-4xl sm:text-5xl font-black tracking-tight bg-gradient-to-b from-amber-200 via-amber-400 to-yellow-600 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(251,191,36,0.35)] py-1">
           غضنفر الأبطال
@@ -412,6 +411,10 @@
         <button id="btn-open-quick-match" type="button" class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-black text-xs sm:text-sm transition shadow-lg shadow-emerald-500/25">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>سجل ماتش</span>
+        </button>
+        <button id="btn-toggle-live-mode" type="button" title="تفعيل أو إيقاف شارة البث المباشر (لايف) أثناء اللعب" class="admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 font-bold text-xs border border-slate-700/80 transition">
+          <span id="btn-live-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="btn-live-text">لايف</span>
         </button>
         <button id="btn-open-scan" type="button" title="تصوير ورقة الدفتر واستخراج النتائج تلقائياً" class="admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-bold text-xs sm:text-sm border border-sky-400/35 transition">
           <i data-lucide="camera" class="w-4 h-4"></i>
@@ -473,9 +476,8 @@
   <!-- Live Broadcast Ticker -->
   <div class="relative z-20 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-3">
-      <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] sm:text-[11px] font-black tracking-wide">
-        <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
-        <span>بث الدوري</span>
+      <span id="ticker-status-badge" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-slate-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide">
+        <span>آخر التحديثات</span>
       </span>
       <div class="ticker-wrap flex-1 min-w-0">
         <div id="live-ticker-track" class="ticker-track text-[11px] sm:text-xs font-bold text-slate-300 whitespace-nowrap"></div>
@@ -1497,6 +1499,7 @@
             state.tournaments = Array.isArray(remote.tournaments) ? remote.tournaments : [];
             state.currentSeason = Math.max(1, parseInt(remote.currentSeason, 10) || 1);
             state.archivedSeasons = Array.isArray(remote.archivedSeasons) ? remote.archivedSeasons : [];
+            state.isLiveMode = Boolean(remote.isLiveMode);
             saveState(true);
             renderAll();
             lastSyncTime = new Date().toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
@@ -2872,9 +2875,64 @@
         splash.classList.remove('splash-hidden', 'splash-exit');
       }
 
+      function getActiveTournaments() {
+        return (state.tournaments || []).filter(t => t.status !== 'completed');
+      }
+
+      function isLiveNow() {
+        return Boolean(state.isLiveMode) || getActiveTournaments().length > 0;
+      }
+
       function renderLiveTicker(allStats) {
         const track = document.getElementById('live-ticker-track');
         if (!track) return;
+        const live = isLiveNow();
+        const activeTournaments = getActiveTournaments();
+
+        // Update Ticker Badge (calm "آخر التحديثات" vs pulsing red "مباشر الآن")
+        const tickerBadge = document.getElementById('ticker-status-badge');
+        if (tickerBadge) {
+          if (live) {
+            tickerBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/45 text-rose-300 text-[10px] sm:text-[11px] font-black tracking-wide';
+            tickerBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span><span>مباشر الآن</span>';
+          } else {
+            tickerBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-slate-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide';
+            tickerBadge.innerHTML = '<span>آخر التحديثات</span>';
+          }
+        }
+
+        // Update Splash Badge
+        const splashBadge = document.getElementById('splash-live-badge');
+        if (splashBadge) {
+          if (live) {
+            splashBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-200 text-xs font-black';
+            splashBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span><span>مباشر الآن • مباريات جارية</span>';
+          } else {
+            splashBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-extrabold';
+            splashBadge.innerHTML = `<span>الموسم ${state.currentSeason || 1} • السباق الرسمي</span>`;
+          }
+        }
+
+        // Update Admin Manual Live Toggle Button
+        const liveBtn = document.getElementById('btn-toggle-live-mode');
+        const liveDot = document.getElementById('btn-live-dot');
+        const liveText = document.getElementById('btn-live-text');
+        if (liveBtn && liveDot && liveText) {
+          if (state.isLiveMode) {
+            liveBtn.className = 'admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-black text-xs border border-rose-500/45 transition';
+            liveDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-ping';
+            liveText.textContent = 'إيقاف لايف';
+          } else if (activeTournaments.length > 0) {
+            liveBtn.className = 'admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-bold text-xs border border-rose-500/35 transition';
+            liveDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-pulse';
+            liveText.textContent = 'لايف (بطولة)';
+          } else {
+            liveBtn.className = 'admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 font-bold text-xs border border-slate-700/80 transition';
+            liveDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+            liveText.textContent = 'تشغيل لايف';
+          }
+        }
+
         const regulars = allStats.filter(r => !r.isGuest);
         const pool = regulars.length > 0 ? regulars : allStats;
         const byPts = sortStandings(pool, 'points');
@@ -2883,6 +2941,11 @@
         const latestMatch = [...state.matches].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0))[0];
 
         const items = [];
+        if (activeTournaments.length > 0) {
+          items.push(`🔴 بطولة جارية الآن: <span class="text-rose-300 font-black">${escapeHtml(activeTournaments[0].name)}</span> — تابع النتائج لحظة بلحظة`);
+        } else if (state.isLiveMode) {
+          items.push(`🔴 السهرة خدامة دابا لايف — الماتشات كيتسجلو مباشرة!`);
+        }
         if (byTrophies[0] && byTrophies[1]) {
           const gap = byTrophies[0].trophies - byTrophies[1].trophies;
           items.push(`🏆 سباق الـ 25 بطولة: <span class="text-amber-300">${escapeHtml(byTrophies[0].name)} (${byTrophies[0].trophies})</span> مقابل <span class="text-emerald-300">${escapeHtml(byTrophies[1].name)} (${byTrophies[1].trophies})</span> — ${gap === 0 ? 'تعادل ناري!' : `فارق ${gap} بطولة`}`);
@@ -3582,6 +3645,16 @@
         });
 
         document.getElementById('btn-open-quick-match').addEventListener('click', () => openMatchModal());
+
+        const toggleLiveBtn = document.getElementById('btn-toggle-live-mode');
+        if (toggleLiveBtn) {
+          toggleLiveBtn.addEventListener('click', () => {
+            state.isLiveMode = !state.isLiveMode;
+            saveState();
+            renderAll();
+            showToast(state.isLiveMode ? '🔴 تم تفعيل وضع لايف للجميع!' : 'تم إيقاف وضع لايف.');
+          });
+        }
         document.getElementById('btn-add-match-from-log').addEventListener('click', () => openMatchModal());
         document.getElementById('btn-add-player-inline').addEventListener('click', () => openModal('modal-player'));
         document.getElementById('btn-open-settings').addEventListener('click', () => {
