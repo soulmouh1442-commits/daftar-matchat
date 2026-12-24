@@ -2158,16 +2158,108 @@
         showToast('✕ تم رفض الطلب بدون تعديل السجل الرسمي.');
       }
 
+      let lastCloudStateHash = '';
+      let lastLiveSessionHash = '';
+      let isLivePulling = false;
+
+      let liveStreamSource = null;
+      let liveStreamConnected = false;
+
+      function applyLiveRemoteObject(liveRemote) {
+        if (!liveRemote || typeof liveRemote !== 'object') return;
+        const nextLiveState = {
+          isLiveMode: Boolean(liveRemote.isLiveMode),
+          liveMatch: (liveRemote.liveMatch && liveRemote.liveMatch.p1 && liveRemote.liveMatch.p2) ? liveRemote.liveMatch : null,
+          liveTournament: (liveRemote.liveTournament && liveRemote.liveTournament.id) ? liveRemote.liveTournament : null
+        };
+        const liveHash = JSON.stringify(nextLiveState);
+        if (liveHash === lastLiveSessionHash) return;
+        const hadLiveMatch = Boolean(state.liveMatch);
+        const hadLiveTourney = Boolean(state.liveTournament);
+        lastLiveSessionHash = liveHash;
+        state.isLiveMode = nextLiveState.isLiveMode;
+        state.liveMatch = nextLiveState.liveMatch;
+        state.liveTournament = nextLiveState.liveTournament;
+        saveState(true);
+        renderLiveMatchBanner();
+        if (ui.activeTab === 'tournaments' || hadLiveTourney !== Boolean(state.liveTournament)) {
+          renderTournaments();
+        }
+        if ((hadLiveMatch && !state.liveMatch) || (hadLiveTourney && !state.liveTournament)) {
+          setTimeout(() => pullFromCloud(true), 350);
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      async function pullLiveOnly() {
+        if (isLivePulling || isSyncing || isPushing) return;
+        if (canOrganize() && (Date.now() - lastLocalMutationAt < 2500)) return;
+        isLivePulling = true;
+        try {
+          const resp = await fetch(`${FIREBASE_DB_URL}/live_session.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!resp.ok) return;
+          const liveRemote = await resp.json().catch(() => null);
+          applyLiveRemoteObject(liveRemote);
+        } catch (e) {
+        } finally {
+          isLivePulling = false;
+        }
+      }
+
+      function stopLiveSSEStream() {
+        if (liveStreamSource) {
+          try { liveStreamSource.close(); } catch (e) {}
+          liveStreamSource = null;
+        }
+        liveStreamConnected = false;
+      }
+
+      function startLiveSSEStream() {
+        if (typeof window.EventSource !== 'function') return;
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+        if (liveStreamSource || document.hidden) return;
+        try {
+          const es = new window.EventSource(`${FIREBASE_DB_URL}/live_session.json`);
+          liveStreamSource = es;
+          es.onopen = () => {
+            liveStreamConnected = true;
+          };
+          const handleStreamEvent = (ev) => {
+            if (canOrganize() && (Date.now() - lastLocalMutationAt < 2000)) return;
+            try {
+              const payload = JSON.parse(ev.data || '{}');
+              const p = String(payload.path || '/');
+              if (p.startsWith('/visitors') || p.startsWith('/active_members')) return;
+              if (p === '/' && payload.data && typeof payload.data === 'object' && ev.type === 'put') {
+                applyLiveRemoteObject(payload.data);
+              } else {
+                pullLiveOnly();
+              }
+            } catch (err) {
+              pullLiveOnly();
+            }
+          };
+          es.addEventListener('put', handleStreamEvent);
+          es.addEventListener('patch', handleStreamEvent);
+          es.onerror = () => {
+            liveStreamConnected = false;
+          };
+        } catch (e) {
+          liveStreamConnected = false;
+        }
+      }
+
       async function pullFromCloud(silent) {
         if (isSyncing || isPushing) return null;
-        if (silent && canOrganize() && (Date.now() - lastLocalMutationAt < 6000)) return null;
+        if (silent && canOrganize() && (Date.now() - lastLocalMutationAt < 4000)) return null;
         isSyncing = true;
         const syncLabel = document.getElementById('live-sync-label');
+        const bust = Date.now();
         try {
           const [resp, liveResp, pendResp] = await Promise.all([
-            fetch(`${FIREBASE_DB_URL}/league_state.json`, { cache: 'no-store' }),
-            fetch(`${FIREBASE_DB_URL}/live_session.json`, { cache: 'no-store' }).catch(() => null),
-            fetch(`${FIREBASE_DB_URL}/pending_submissions.json`, { cache: 'no-store' }).catch(() => null)
+            fetch(`${FIREBASE_DB_URL}/league_state.json?t=${bust}`, { cache: 'no-store' }),
+            fetch(`${FIREBASE_DB_URL}/live_session.json?t=${bust}`, { cache: 'no-store' }).catch(() => null),
+            fetch(`${FIREBASE_DB_URL}/pending_submissions.json?t=${bust}`, { cache: 'no-store' }).catch(() => null)
           ]);
           if (!resp.ok) {
             isSyncing = false;
@@ -2197,8 +2289,28 @@
               state.isLiveMode = Boolean(remote.isLiveMode);
               state.liveMatch = (remote.liveMatch && remote.liveMatch.p1 && remote.liveMatch.p2) ? remote.liveMatch : null;
             }
+            const nextLiveHash = JSON.stringify({
+              isLiveMode: state.isLiveMode,
+              liveMatch: state.liveMatch,
+              liveTournament: state.liveTournament
+            });
+            const nextCloudHash = JSON.stringify({
+              p: state.players.length,
+              m: state.matches.length,
+              t: state.tournaments.length,
+              s: state.currentSeason,
+              pend: pendingSubmissions.length,
+              lastM: state.matches[state.matches.length - 1] || null,
+              lastT: state.tournaments[state.tournaments.length - 1] || null,
+              live: nextLiveHash
+            });
+            lastLiveSessionHash = nextLiveHash;
+            const changed = !silent || nextCloudHash !== lastCloudStateHash;
+            lastCloudStateHash = nextCloudHash;
             saveState(true);
-            renderAll();
+            if (changed) {
+              renderAll();
+            }
             lastSyncTime = new Date().toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
             if (syncLabel) syncLabel.textContent = 'مباشر ✓';
             if (!silent) showToast('تم تحديث النتائج المباشرة!');
@@ -7318,13 +7430,43 @@ Return ONLY valid JSON with this exact schema:
         }
       });
 
+      // Start Firebase Real-Time SSE Stream (~200-400ms instant live updates)
+      startLiveSSEStream();
+
+      // Fallback 3-second live poll ONLY if SSE stream is not connected
+      setInterval(() => {
+        if (!document.hidden && !liveStreamConnected) {
+          pullLiveOnly();
+        }
+      }, 3000);
+
+      // Full standings & archive sync every 10 seconds (only re-renders when remote data actually changed)
       setInterval(() => {
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
         if (!document.hidden && !isTyping && !document.querySelector('[id^="modal-"]:not(.hidden)')) {
           pullFromCloud(true);
         }
-      }, 20000);
+      }, 10000);
+
+      // Instant sync & battery-friendly SSE lifecycle on visibility/focus/online
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopLiveSSEStream();
+        } else {
+          startLiveSSEStream();
+          pullLiveOnly();
+          pullFromCloud(true);
+        }
+      });
+      window.addEventListener('focus', () => {
+        if (!liveStreamConnected) startLiveSSEStream();
+        pullLiveOnly();
+      });
+      window.addEventListener('online', () => {
+        startLiveSSEStream();
+        pullFromCloud(true);
+      });
     })();
   </script>
 </body>
