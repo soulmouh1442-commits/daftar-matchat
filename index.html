@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>دفتر الماتشات | السباق نحو 25 بطولة</title>
-  <meta name="theme-color" content="#090e1a" />
+  <meta name="theme-color" content="#060913" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -16,49 +16,128 @@
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
     :root {
       color-scheme: dark;
+      --bg-deep: #060913;
+      --gold-1: #fbbf24;
+      --gold-2: #f59e0b;
+      --volt-1: #00e5a0;
+      --cyan-1: #38bdf8;
     }
     body {
       font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #090e1a;
+      background-color: var(--bg-deep);
       color: #f1f5f9;
       overflow-x: hidden;
-    }
-    .glass-card {
-      background: linear-gradient(180deg, rgba(22, 31, 50, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+      font-variant-numeric: tabular-nums;
     }
     .pitch-glow {
-      background: radial-gradient(circle at 80% 0%, rgba(16, 185, 129, 0.16), transparent 45%),
-                  radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.10), transparent 40%);
+      background-color: #060913;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 85% -5%, rgba(0, 229, 160, 0.16), transparent 55%),
+        radial-gradient(ellipse 65% 40% at 10% 0%, rgba(251, 191, 36, 0.14), transparent 52%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(56, 189, 248, 0.08), transparent 60%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      background-attachment: fixed;
+    }
+    .glass-card {
+      background: linear-gradient(165deg, rgba(16, 23, 42, 0.88) 0%, rgba(10, 15, 29, 0.94) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow:
+        0 18px 42px -18px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+    }
+    .glass-card-gold {
+      background: linear-gradient(155deg, rgba(28, 25, 23, 0.75) 0%, rgba(14, 20, 38, 0.94) 48%, rgba(10, 15, 29, 0.96) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      box-shadow:
+        0 20px 46px -18px rgba(245, 158, 11, 0.22),
+        inset 0 1px 0 0 rgba(253, 224, 71, 0.18);
+      backdrop-filter: blur(12px);
+    }
+    .broadcast-header {
+      background: linear-gradient(180deg, rgba(6, 9, 19, 0.94) 0%, rgba(10, 15, 30, 0.88) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.8);
+    }
+    .brand-crest {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22) 0%, rgba(0, 229, 160, 0.18) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 0 24px -4px rgba(251, 191, 36, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .nav-rail {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      padding: 4px;
+      border-radius: 14px;
     }
     .tab-btn.active {
-      background-color: #10b981;
-      color: #052e16;
-      font-weight: 800;
+      background: linear-gradient(135deg, #00e5a0 0%, #10b981 55%, #06b6d4 100%);
+      color: #031510;
+      font-weight: 900;
+      box-shadow: 0 4px 16px -3px rgba(0, 229, 160, 0.45);
     }
     .tab-btn:not(.active) {
       color: #94a3b8;
+      font-weight: 700;
     }
     .tab-btn:not(.active):hover {
-      background-color: rgba(30, 41, 59, 0.85);
+      background-color: rgba(30, 41, 59, 0.8);
       color: #f8fafc;
     }
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(148, 163, 184, 0.28);
+      box-shadow: 0 20px 40px -18px rgba(0, 0, 0, 0.8);
+    }
+    .race-card {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .race-card:hover {
+      transform: translateY(-2px);
+    }
+    .race-bar-fill {
+      position: relative;
+      overflow: hidden;
+    }
+    .race-bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+      opacity: 0.7;
+    }
+    .player-card-pro {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .player-card-pro:hover {
+      transform: translateY(-2px);
+      border-color: rgba(148, 163, 184, 0.3);
+      box-shadow: 0 16px 32px -16px rgba(0, 0, 0, 0.75);
+    }
     .form-badge {
-      width: 22px;
-      height: 22px;
+      width: 23px;
+      height: 23px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 900;
     }
-    .form-W { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
-    .form-D { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .form-L { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .form-W { background: rgba(0, 229, 160, 0.16); color: #34d399; border: 1px solid rgba(0, 229, 160, 0.42); box-shadow: 0 0 10px -4px rgba(0, 229, 160, 0.5); }
+    .form-D { background: rgba(251, 191, 36, 0.16); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.42); }
+    .form-L { background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.42); }
     .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: #0f172a; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #090e1a; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
     .bracket-connector {
       position: relative;
@@ -70,9 +149,9 @@
       left: 25%;
       right: 25%;
       height: 12px;
-      border-bottom: 2px solid rgba(245, 158, 11, 0.45);
-      border-left: 2px solid rgba(245, 158, 11, 0.45);
-      border-right: 2px solid rgba(245, 158, 11, 0.45);
+      border-bottom: 2px solid rgba(251, 191, 36, 0.5);
+      border-left: 2px solid rgba(251, 191, 36, 0.5);
+      border-right: 2px solid rgba(251, 191, 36, 0.5);
       border-bottom-left-radius: 8px;
       border-bottom-right-radius: 8px;
     }
@@ -86,39 +165,42 @@
   <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+  <header class="sticky top-0 z-30 broadcast-header backdrop-blur-xl">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+        <div class="w-11 h-11 rounded-2xl brand-crest flex items-center justify-center text-amber-300 shrink-0">
           <i data-lucide="trophy" class="w-5 h-5"></i>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">دفتر الماتشات • تحدي 25 بطولة</h1>
-          <p class="text-xs text-slate-400">إقصائيات (نصف نهائي + نهائي) • دوري • وديات • إحصائيات كاملة</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-l from-white via-amber-100 to-emerald-300 bg-clip-text text-transparent leading-tight">دفتر الماتشات • تحدي 25 بطولة</h1>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 font-semibold">إقصائيات • دوري • وديات • بث حي للإحصائيات</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-open-quick-match" type="button" class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/20">
+        <button id="btn-open-quick-match" type="button" class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-black text-xs sm:text-sm transition shadow-lg shadow-emerald-500/25">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>سجل ماتش</span>
         </button>
-        <button id="btn-open-scan" type="button" title="تصوير ورقة الدفتر واستخراج النتائج تلقائياً" class="admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-xs sm:text-sm border border-sky-500/40 transition">
+        <button id="btn-open-scan" type="button" title="تصوير ورقة الدفتر واستخراج النتائج تلقائياً" class="admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-bold text-xs sm:text-sm border border-sky-400/35 transition">
           <i data-lucide="camera" class="w-4 h-4"></i>
           <span class="hidden sm:inline">صوّر ورقة</span>
         </button>
-        <button id="btn-load-demo" type="button" title="إرجاع بيانات الدفتر الأصلية من الصور" class="admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition">
+        <button id="btn-load-demo" type="button" title="إرجاع بيانات الدفتر الأصلية من الصور" class="admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 font-semibold text-xs border border-slate-700/80 transition">
           <i data-lucide="book-open" class="w-3.5 h-3.5 text-amber-400"></i>
           <span class="hidden sm:inline">بيانات الدفتر</span>
         </button>
-        <button id="btn-open-settings" type="button" title="الإعدادات والنسخ الاحتياطي" class="admin-only p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+        <button id="btn-open-settings" type="button" title="الإعدادات والنسخ الاحتياطي" class="admin-only p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
-        <button id="btn-sync-now" type="button" title="تحديث النتائج المباشرة" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold text-xs border border-slate-700 transition">
+        <button id="btn-sync-now" type="button" title="تحديث النتائج المباشرة" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-bold text-xs border border-emerald-500/30 transition">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span id="live-sync-label" class="hidden sm:inline">مباشر</span>
         </button>
-        <button id="btn-admin-mode" type="button" title="وضع الأدمن / المشاهدة" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition">
+        <button id="btn-admin-mode" type="button" title="وضع الأدمن / المشاهدة" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 font-bold text-xs border border-amber-500/30 transition">
           <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
           <span id="admin-mode-label">مشاهدة فقط</span>
         </button>
@@ -126,8 +208,8 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto scrollbar-thin">
-      <nav class="flex items-center gap-1.5 min-w-max" role="tablist">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 pb-3 overflow-x-auto scrollbar-thin">
+      <nav class="nav-rail inline-flex items-center gap-1 min-w-max" role="tablist">
         <button type="button" data-tab="standings" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm transition inline-flex items-center gap-1.5">
           <i data-lucide="list-ordered" class="w-4 h-4"></i>
           <span>الترتيب العام</span>
@@ -165,7 +247,7 @@
     <!-- TAB 1: STANDINGS -->
     <section id="tab-standings" class="tab-panel space-y-4">
       <!-- Race to 25 Championships Card -->
-      <div id="race-25-section" class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-500/25">
+      <div id="race-25-section" class="glass-card-gold rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
           <div class="flex items-center gap-2">
             <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
@@ -213,13 +295,17 @@
               <option value="gf">الترتيب بالأهداف (له)</option>
               <option value="gd">الترتيب بفارق الأهداف</option>
             </select>
+            <button id="btn-toggle-guests" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 text-xs font-bold transition inline-flex items-center gap-1.5">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i>
+              <span id="btn-toggle-guests-label">الضيوف</span>
+            </button>
           </div>
         </div>
 
         <div class="overflow-x-auto scrollbar-thin">
           <table class="w-full text-right border-collapse min-w-[720px]">
             <thead>
-              <tr class="border-b border-slate-800 text-[11px] sm:text-xs text-slate-400">
+              <tr class="border-b border-slate-700/60 bg-slate-900/60 text-[11px] sm:text-xs text-slate-300">
                 <th class="py-2.5 px-2 font-bold w-10">#</th>
                 <th class="py-2.5 px-2 font-bold">اللاعب</th>
                 <th class="py-2.5 px-2 font-bold text-center text-amber-400">البطولات /25</th>
@@ -245,7 +331,7 @@
       <div class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm sm:text-base font-extrabold text-white">بطاقات اللاعبين (الأرقام الفردية)</h3>
-          <button id="btn-add-player-inline" type="button" class="text-xs text-emerald-400 hover:text-emerald-300 font-bold inline-flex items-center gap-1">
+          <button id="btn-add-player-inline" type="button" class="admin-only text-xs text-emerald-400 hover:text-emerald-300 font-bold inline-flex items-center gap-1">
             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
             <span>إضافة لاعب</span>
           </button>
@@ -569,6 +655,13 @@
           <label class="block text-xs text-slate-300 font-bold mb-1">لون الشعار</label>
           <input id="input-player-color" type="color" value="#10b981" class="w-full h-10 bg-slate-900 border border-slate-700 rounded-xl p-1 cursor-pointer" />
         </div>
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
+          <input id="input-player-guest" type="checkbox" checked class="mt-0.5 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500" />
+          <div class="text-xs">
+            <div class="font-bold text-slate-200">تصنيف كـ «ضيف» (لاعب عابر)</div>
+            <div class="text-[11px] text-slate-400 leading-relaxed">كيتسجلو ماتشاتو عادي، ولكن ما كيبانش فسباق 25 بطولة وما كيخربقش نسبة الفوز. حيد العلامة إلا كان لاعب أساسي.</div>
+          </div>
+        </label>
         <div class="flex items-center gap-2 pt-2">
           <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">إضافة</button>
           <button type="button" data-close-modal="modal-player" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm">إلغاء</button>
@@ -968,7 +1061,7 @@
 
       // Full archive extracted from all 6 notebook pages (12/12 to 23/12/2026)
       function getNotebookInitialState() {
-        return JSON.parse(JSON.stringify({"players": [{"id": "p_sabbar", "name": "صبار", "color": "#06b6d4", "legacyTrophies": 10, "manualTrophies": []}, {"id": "p_mouhssine", "name": "محسن", "color": "#dc2626", "legacyTrophies": 10, "manualTrophies": []}, {"id": "p_hicham", "name": "هشام", "color": "#4f46e5", "legacyTrophies": 3, "manualTrophies": []}, {"id": "p_youssef", "name": "يوسف", "color": "#f97316", "legacyTrophies": 5, "manualTrophies": []}, {"id": "p_elbachir", "name": "البشير", "color": "#ec4899", "legacyTrophies": 0, "manualTrophies": []}, {"id": "p_ayoub", "name": "أيوب", "color": "#10b981", "legacyTrophies": 0, "manualTrophies": []}], "tournaments": [{"id": "t_arc_1", "name": "بطولة 12/12 #1", "participantIds": ["p_sabbar", "p_elbachir", "p_hicham", "p_mouhssine"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-12", "createdAt": 1700000002, "bracket": {"prelim": null, "sf1": {"p1": "p_sabbar", "p2": "p_elbachir", "matchId": "m_arc_1", "winnerId": "p_sabbar", "decider": "أشواط إضافية (1-0)"}, "sf2": {"p1": "p_hicham", "p2": "p_mouhssine", "matchId": "m_arc_2", "winnerId": "p_mouhssine", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_mouhssine", "matchId": "m_arc_3", "winnerId": "p_sabbar", "decider": ""}}}, {"id": "t_arc_2", "name": "بطولة 12/12 #2", "participantIds": ["p_hicham", "p_elbachir", "p_mouhssine", "p_sabbar"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-12", "createdAt": 1700000003, "bracket": {"prelim": null, "sf1": {"p1": "p_hicham", "p2": "p_elbachir", "matchId": "m_arc_4", "winnerId": "p_hicham", "decider": "ماتشين 2-1 و 3-2"}, "sf2": {"p1": "p_mouhssine", "p2": "p_sabbar", "matchId": "m_arc_5", "winnerId": "p_sabbar", "decider": ""}, "final": {"p1": "p_hicham", "p2": "p_sabbar", "matchId": "m_arc_6", "winnerId": "p_sabbar", "decider": ""}}}, {"id": "t_arc_3", "name": "بطولة 12/12 #3", "participantIds": ["p_hicham", "p_sabbar", "p_mouhssine", "p_elbachir"], "format": "knockout", "status": "completed", "winnerId": "p_mouhssine", "createdDate": "2026-12-12", "createdAt": 1700000004, "bracket": {"prelim": null, "sf1": {"p1": "p_hicham", "p2": "p_sabbar", "matchId": "m_arc_7", "winnerId": "p_sabbar", "decider": ""}, "sf2": {"p1": "p_mouhssine", "p2": "p_elbachir", "matchId": "m_arc_8", "winnerId": "p_mouhssine", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_mouhssine", "matchId": "m_arc_9", "winnerId": "p_mouhssine", "decider": ""}}}, {"id": "t_arc_4", "name": "بطولة 16/12 #1", "participantIds": ["p_hicham", "p_sabbar", "p_mouhssine", "p_elbachir"], "format": "knockout", "status": "completed", "winnerId": "p_mouhssine", "createdDate": "2026-12-16", "createdAt": 1700000005, "bracket": {"prelim": null, "sf1": {"p1": "p_hicham", "p2": "p_sabbar", "matchId": "m_arc_32", "winnerId": "p_hicham", "decider": ""}, "sf2": {"p1": "p_mouhssine", "p2": "p_elbachir", "matchId": "m_arc_33", "winnerId": "p_mouhssine", "decider": ""}, "final": {"p1": "p_hicham", "p2": "p_mouhssine", "matchId": "m_arc_34", "winnerId": "p_mouhssine", "decider": ""}}}, {"id": "t_arc_5", "name": "بطولة 16/12 #2", "participantIds": ["p_sabbar", "p_elbachir", "p_mouhssine", "p_hicham"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-16", "createdAt": 1700000006, "bracket": {"prelim": null, "sf1": {"p1": "p_sabbar", "p2": "p_elbachir", "matchId": "m_arc_35", "winnerId": "p_sabbar", "decider": ""}, "sf2": {"p1": "p_mouhssine", "p2": "p_hicham", "matchId": "m_arc_36", "winnerId": "p_hicham", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_hicham", "matchId": "m_arc_37", "winnerId": "p_sabbar", "decider": ""}}}, {"id": "t_arc_6", "name": "بطولة 16/12 #3", "participantIds": ["p_mouhssine", "p_elbachir", "p_sabbar", "p_hicham"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-16", "createdAt": 1700000007, "bracket": {"prelim": null, "sf1": {"p1": "p_mouhssine", "p2": "p_elbachir", "matchId": "m_arc_38", "winnerId": "p_mouhssine", "decider": ""}, "sf2": {"p1": "p_sabbar", "p2": "p_hicham", "matchId": "m_arc_39", "winnerId": "p_sabbar", "decider": ""}, "final": {"p1": "p_mouhssine", "p2": "p_sabbar", "matchId": "m_arc_40", "winnerId": "p_sabbar", "decider": ""}}}, {"id": "t_arc_7", "name": "بطولة 19/12 #1", "participantIds": ["p_youssef", "p_elbachir", "p_sabbar", "p_hicham"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-19", "createdAt": 1700000008, "bracket": {"prelim": null, "sf1": {"p1": "p_youssef", "p2": "p_elbachir", "matchId": "m_arc_60", "winnerId": "p_youssef", "decider": ""}, "sf2": {"p1": "p_sabbar", "p2": "p_hicham", "matchId": "m_arc_61", "winnerId": "p_sabbar", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_62", "winnerId": "p_sabbar", "decider": "بلانتيات (3-2)"}}}, {"id": "t_arc_8", "name": "بطولة 19/12 #2", "participantIds": ["p_elbachir", "p_hicham", "p_sabbar", "p_youssef"], "format": "knockout", "status": "completed", "winnerId": "p_hicham", "createdDate": "2026-12-19", "createdAt": 1700000009, "bracket": {"prelim": null, "sf1": {"p1": "p_elbachir", "p2": "p_hicham", "matchId": "m_arc_63", "winnerId": "p_hicham", "decider": ""}, "sf2": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_64", "winnerId": "p_sabbar", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_hicham", "matchId": "m_arc_65", "winnerId": "p_hicham", "decider": ""}}}, {"id": "t_arc_9", "name": "بطولة 19/12 #3", "participantIds": ["p_youssef", "p_elbachir", "p_hicham", "p_sabbar"], "format": "knockout", "status": "completed", "winnerId": "p_hicham", "createdDate": "2026-12-19", "createdAt": 1700000010, "bracket": {"prelim": null, "sf1": {"p1": "p_youssef", "p2": "p_elbachir", "matchId": "m_arc_66", "winnerId": "p_youssef", "decider": ""}, "sf2": {"p1": "p_hicham", "p2": "p_sabbar", "matchId": "m_arc_67", "winnerId": "p_hicham", "decider": ""}, "final": {"p1": "p_youssef", "p2": "p_hicham", "matchId": "m_arc_68", "winnerId": "p_hicham", "decider": ""}}}, {"id": "t_arc_10", "name": "بطولة 22/12 #1 (5 لاعبين)", "participantIds": ["p_elbachir", "p_youssef", "p_sabbar", "p_hicham", "p_mouhssine"], "format": "knockout", "status": "completed", "winnerId": "p_mouhssine", "createdDate": "2026-12-22", "createdAt": 1700000011, "bracket": {"prelim": {"p1": "p_elbachir", "p2": "p_youssef", "matchId": "m_arc_69", "winnerId": "p_youssef", "decider": ""}, "sf1": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_70", "winnerId": "p_youssef", "decider": ""}, "sf2": {"p1": "p_hicham", "p2": "p_mouhssine", "matchId": "m_arc_71", "winnerId": "p_mouhssine", "decider": ""}, "final": {"p1": "p_youssef", "p2": "p_mouhssine", "matchId": "m_arc_72", "winnerId": "p_mouhssine", "decider": ""}}}, {"id": "t_arc_11", "name": "بطولة 22/12 #2 (5 لاعبين)", "participantIds": ["p_elbachir", "p_hicham", "p_mouhssine", "p_sabbar", "p_youssef"], "format": "knockout", "status": "completed", "winnerId": "p_mouhssine", "createdDate": "2026-12-22", "createdAt": 1700000012, "bracket": {"prelim": {"p1": "p_elbachir", "p2": "p_hicham", "matchId": "m_arc_73", "winnerId": "p_hicham", "decider": ""}, "sf1": {"p1": "p_mouhssine", "p2": "p_hicham", "matchId": "m_arc_74", "winnerId": "p_mouhssine", "decider": ""}, "sf2": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_75", "winnerId": "p_youssef", "decider": ""}, "final": {"p1": "p_mouhssine", "p2": "p_youssef", "matchId": "m_arc_76", "winnerId": "p_mouhssine", "decider": ""}}}, {"id": "t_arc_12", "name": "بطولة 22/12 #3 (5 لاعبين)", "participantIds": ["p_sabbar", "p_elbachir", "p_mouhssine", "p_youssef", "p_hicham"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-22", "createdAt": 1700000013, "bracket": {"prelim": {"p1": "p_sabbar", "p2": "p_elbachir", "matchId": "m_arc_77", "winnerId": "p_sabbar", "decider": ""}, "sf1": {"p1": "p_mouhssine", "p2": "p_sabbar", "matchId": "m_arc_78", "winnerId": "p_sabbar", "decider": ""}, "sf2": {"p1": "p_youssef", "p2": "p_hicham", "matchId": "m_arc_79", "winnerId": "p_youssef", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_80", "winnerId": "p_sabbar", "decider": ""}}}, {"id": "t_arc_13", "name": "بطولة 22/12 #4", "participantIds": ["p_hicham", "p_elbachir", "p_sabbar", "p_youssef"], "format": "knockout", "status": "completed", "winnerId": "p_hicham", "createdDate": "2026-12-22", "createdAt": 1700000014, "bracket": {"prelim": null, "sf1": {"p1": "p_hicham", "p2": "p_elbachir", "matchId": "m_arc_81", "winnerId": "p_hicham", "decider": ""}, "sf2": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_82", "winnerId": "p_sabbar", "decider": ""}, "final": {"p1": "p_hicham", "p2": "p_sabbar", "matchId": "m_arc_83", "winnerId": "p_hicham", "decider": ""}}}], "matches": [{"id": "m_arc_1", "p1": "p_sabbar", "p2": "p_elbachir", "s1": 3, "s2": 2, "type": "tournament", "tournamentId": "t_arc_1", "date": "2026-12-12", "note": "نصف نهائي - أشواط إضافية (1-0)", "createdAt": 1}, {"id": "m_arc_2", "p1": "p_hicham", "p2": "p_mouhssine", "s1": 1, "s2": 2, "type": "tournament", "tournamentId": "t_arc_1", "date": "2026-12-12", "note": "نصف نهائي", "createdAt": 2}, {"id": "m_arc_3", "p1": "p_sabbar", "p2": "p_mouhssine", "s1": 3, "s2": 2, "type": "tournament", "tournamentId": "t_arc_1", "date": "2026-12-12", "note": "النهائي", "createdAt": 3}, {"id": "m_arc_4", "p1": "p_hicham", "p2": "p_elbachir", "s1": 5, "s2": 3, "type": "tournament", "tournamentId": "t_arc_2", "date": "2026-12-12", "note": "نصف نهائي - ماتشين 2-1 و 3-2", "createdAt": 4}, {"id": "m_arc_5", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_2", "date": "2026-12-12", "note": "نصف نهائي", "createdAt": 5}, {"id": "m_arc_6", "p1": "p_hicham", "p2": "p_sabbar", "s1": 0, "s2": 3, "type": "tournament", "tournamentId": "t_arc_2", "date": "2026-12-12", "note": "النهائي", "createdAt": 6}, {"id": "m_arc_7", "p1": "p_hicham", "p2": "p_sabbar", "s1": 0, "s2": 2, "type": "tournament", "tournamentId": "t_arc_3", "date": "2026-12-12", "note": "نصف نهائي", "createdAt": 7}, {"id": "m_arc_8", "p1": "p_mouhssine", "p2": "p_elbachir", "s1": 2, "s2": 1, "type": "tournament", "tournamentId": "t_arc_3", "date": "2026-12-12", "note": "نصف نهائي", "createdAt": 8}, {"id": "m_arc_9", "p1": "p_sabbar", "p2": "p_mouhssine", "s1": 2, "s2": 4, "type": "tournament", "tournamentId": "t_arc_3", "date": "2026-12-12", "note": "النهائي", "createdAt": 9}, {"id": "m_arc_10", "p1": "p_hicham", "p2": "p_elbachir", "s1": 2, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 10}, {"id": "m_arc_11", "p1": "p_sabbar", "p2": "p_hicham", "s1": 5, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 11}, {"id": "m_arc_12", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 12}, {"id": "m_arc_13", "p1": "p_hicham", "p2": "p_elbachir", "s1": 4, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 13}, {"id": "m_arc_14", "p1": "p_sabbar", "p2": "p_hicham", "s1": 2, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 14}, {"id": "m_arc_15", "p1": "p_elbachir", "p2": "p_hicham", "s1": 3, "s2": 4, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 15}, {"id": "m_arc_16", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 0, "s2": 5, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 16}, {"id": "m_arc_17", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 2, "s2": 6, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 17}, {"id": "m_arc_18", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 2, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 18}, {"id": "m_arc_19", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 4, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 19}, {"id": "m_arc_20", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 1, "s2": 8, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 20}, {"id": "m_arc_21", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 21}, {"id": "m_arc_22", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 22}, {"id": "m_arc_23", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 0, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 23}, {"id": "m_arc_24", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 4, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 24}, {"id": "m_arc_25", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 0, "s2": 5, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 25}, {"id": "m_arc_26", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 0, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 26}, {"id": "m_arc_27", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 6, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 27}, {"id": "m_arc_28", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 4, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 28}, {"id": "m_arc_29", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 2, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12 (بلانتيات 1-3)", "createdAt": 29, "pen1": 1, "pen2": 3, "penWinner": "p_sabbar"}, {"id": "m_arc_30", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 1, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 30}, {"id": "m_arc_31", "p1": "p_hicham", "p2": "p_sabbar", "s1": 4, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 31}, {"id": "m_arc_32", "p1": "p_hicham", "p2": "p_sabbar", "s1": 5, "s2": 2, "type": "tournament", "tournamentId": "t_arc_4", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 32}, {"id": "m_arc_33", "p1": "p_mouhssine", "p2": "p_elbachir", "s1": 3, "s2": 1, "type": "tournament", "tournamentId": "t_arc_4", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 33}, {"id": "m_arc_34", "p1": "p_hicham", "p2": "p_mouhssine", "s1": 4, "s2": 5, "type": "tournament", "tournamentId": "t_arc_4", "date": "2026-12-16", "note": "النهائي", "createdAt": 34}, {"id": "m_arc_35", "p1": "p_sabbar", "p2": "p_elbachir", "s1": 4, "s2": 0, "type": "tournament", "tournamentId": "t_arc_5", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 35}, {"id": "m_arc_36", "p1": "p_mouhssine", "p2": "p_hicham", "s1": 1, "s2": 2, "type": "tournament", "tournamentId": "t_arc_5", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 36}, {"id": "m_arc_37", "p1": "p_sabbar", "p2": "p_hicham", "s1": 2, "s2": 0, "type": "tournament", "tournamentId": "t_arc_5", "date": "2026-12-16", "note": "النهائي", "createdAt": 37}, {"id": "m_arc_38", "p1": "p_mouhssine", "p2": "p_elbachir", "s1": 3, "s2": 2, "type": "tournament", "tournamentId": "t_arc_6", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 38}, {"id": "m_arc_39", "p1": "p_sabbar", "p2": "p_hicham", "s1": 1, "s2": 0, "type": "tournament", "tournamentId": "t_arc_6", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 39}, {"id": "m_arc_40", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 2, "s2": 5, "type": "tournament", "tournamentId": "t_arc_6", "date": "2026-12-16", "note": "النهائي", "createdAt": 40}, {"id": "m_arc_41", "p1": "p_hicham", "p2": "p_elbachir", "s1": 6, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-16", "note": "سلسلة وديات 16/12", "createdAt": 41}, {"id": "m_arc_42", "p1": "p_sabbar", "p2": "p_hicham", "s1": 0, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-16", "note": "سلسلة وديات 16/12", "createdAt": 42}, {"id": "m_arc_43", "p1": "p_elbachir", "p2": "p_hicham", "s1": 3, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-16", "note": "سلسلة وديات 16/12", "createdAt": 43}, {"id": "m_arc_44", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 0, "s2": 4, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 44}, {"id": "m_arc_45", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 5, "s2": 4, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 45}, {"id": "m_arc_46", "p1": "p_elbachir", "p2": "p_ayoub", "s1": 3, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 46}, {"id": "m_arc_47", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 3, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 47}, {"id": "m_arc_48", "p1": "p_elbachir", "p2": "p_ayoub", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 48}, {"id": "m_arc_49", "p1": "p_ayoub", "p2": "p_sabbar", "s1": 0, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12 (بلانتيات 2-3 لصبار)", "createdAt": 49, "pen1": 2, "pen2": 3, "penWinner": "p_sabbar"}, {"id": "m_arc_50", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 1, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 50}, {"id": "m_arc_51", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 51}, {"id": "m_arc_52", "p1": "p_elbachir", "p2": "p_ayoub", "s1": 1, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 52}, {"id": "m_arc_53", "p1": "p_elbachir", "p2": "p_ayoub", "s1": 3, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 53}, {"id": "m_arc_54", "p1": "p_sabbar", "p2": "p_hicham", "s1": 5, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12", "createdAt": 54}, {"id": "m_arc_55", "p1": "p_sabbar", "p2": "p_elbachir", "s1": 1, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12 (بلانتيات 4-2 لصبار)", "createdAt": 55, "pen1": 4, "pen2": 2, "penWinner": "p_sabbar"}, {"id": "m_arc_56", "p1": "p_sabbar", "p2": "p_hicham", "s1": 3, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12", "createdAt": 56}, {"id": "m_arc_57", "p1": "p_elbachir", "p2": "p_youssef", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12", "createdAt": 57}, {"id": "m_arc_58", "p1": "p_youssef", "p2": "p_sabbar", "s1": 1, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12", "createdAt": 58}, {"id": "m_arc_59", "p1": "p_youssef", "p2": "p_sabbar", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12", "createdAt": 59}, {"id": "m_arc_60", "p1": "p_youssef", "p2": "p_elbachir", "s1": 2, "s2": 0, "type": "tournament", "tournamentId": "t_arc_7", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 60}, {"id": "m_arc_61", "p1": "p_sabbar", "p2": "p_hicham", "s1": 1, "s2": 0, "type": "tournament", "tournamentId": "t_arc_7", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 61}, {"id": "m_arc_62", "p1": "p_sabbar", "p2": "p_youssef", "s1": 1, "s2": 1, "type": "tournament", "tournamentId": "t_arc_7", "date": "2026-12-19", "note": "النهائي - بلانتيات (3-2)", "createdAt": 62, "pen1": 3, "pen2": 2, "penWinner": "p_sabbar"}, {"id": "m_arc_63", "p1": "p_elbachir", "p2": "p_hicham", "s1": 0, "s2": 2, "type": "tournament", "tournamentId": "t_arc_8", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 63}, {"id": "m_arc_64", "p1": "p_sabbar", "p2": "p_youssef", "s1": 3, "s2": 1, "type": "tournament", "tournamentId": "t_arc_8", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 64}, {"id": "m_arc_65", "p1": "p_sabbar", "p2": "p_hicham", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_8", "date": "2026-12-19", "note": "النهائي", "createdAt": 65}, {"id": "m_arc_66", "p1": "p_youssef", "p2": "p_elbachir", "s1": 3, "s2": 1, "type": "tournament", "tournamentId": "t_arc_9", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 66}, {"id": "m_arc_67", "p1": "p_hicham", "p2": "p_sabbar", "s1": 3, "s2": 0, "type": "tournament", "tournamentId": "t_arc_9", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 67}, {"id": "m_arc_68", "p1": "p_youssef", "p2": "p_hicham", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_9", "date": "2026-12-19", "note": "النهائي", "createdAt": 68}, {"id": "m_arc_69", "p1": "p_elbachir", "p2": "p_youssef", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_10", "date": "2026-12-22", "note": "دور تمهيدي", "createdAt": 69}, {"id": "m_arc_70", "p1": "p_sabbar", "p2": "p_youssef", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_10", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 70}, {"id": "m_arc_71", "p1": "p_hicham", "p2": "p_mouhssine", "s1": 4, "s2": 7, "type": "tournament", "tournamentId": "t_arc_10", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 71}, {"id": "m_arc_72", "p1": "p_youssef", "p2": "p_mouhssine", "s1": 5, "s2": 6, "type": "tournament", "tournamentId": "t_arc_10", "date": "2026-12-22", "note": "النهائي", "createdAt": 72}, {"id": "m_arc_73", "p1": "p_elbachir", "p2": "p_hicham", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_11", "date": "2026-12-22", "note": "دور تمهيدي", "createdAt": 73}, {"id": "m_arc_74", "p1": "p_mouhssine", "p2": "p_hicham", "s1": 3, "s2": 2, "type": "tournament", "tournamentId": "t_arc_11", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 74}, {"id": "m_arc_75", "p1": "p_sabbar", "p2": "p_youssef", "s1": 1, "s2": 3, "type": "tournament", "tournamentId": "t_arc_11", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 75}, {"id": "m_arc_76", "p1": "p_mouhssine", "p2": "p_youssef", "s1": 5, "s2": 3, "type": "tournament", "tournamentId": "t_arc_11", "date": "2026-12-22", "note": "النهائي", "createdAt": 76}, {"id": "m_arc_77", "p1": "p_sabbar", "p2": "p_elbachir", "s1": 7, "s2": 1, "type": "tournament", "tournamentId": "t_arc_12", "date": "2026-12-22", "note": "دور تمهيدي", "createdAt": 77}, {"id": "m_arc_78", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 1, "s2": 3, "type": "tournament", "tournamentId": "t_arc_12", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 78}, {"id": "m_arc_79", "p1": "p_youssef", "p2": "p_hicham", "s1": 2, "s2": 1, "type": "tournament", "tournamentId": "t_arc_12", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 79}, {"id": "m_arc_80", "p1": "p_sabbar", "p2": "p_youssef", "s1": 4, "s2": 2, "type": "tournament", "tournamentId": "t_arc_12", "date": "2026-12-22", "note": "النهائي", "createdAt": 80}, {"id": "m_arc_81", "p1": "p_hicham", "p2": "p_elbachir", "s1": 3, "s2": 1, "type": "tournament", "tournamentId": "t_arc_13", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 81}, {"id": "m_arc_82", "p1": "p_sabbar", "p2": "p_youssef", "s1": 1, "s2": 0, "type": "tournament", "tournamentId": "t_arc_13", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 82}, {"id": "m_arc_83", "p1": "p_hicham", "p2": "p_sabbar", "s1": 3, "s2": 0, "type": "tournament", "tournamentId": "t_arc_13", "date": "2026-12-22", "note": "النهائي", "createdAt": 83}, {"id": "m_arc_84", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 0, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 84}, {"id": "m_arc_85", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 4, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 85}, {"id": "m_arc_86", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 86}, {"id": "m_arc_87", "p1": "p_sabbar", "p2": "p_mouhssine", "s1": 3, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12 (بلانتيات 4-3 لصبار)", "createdAt": 87, "pen1": 4, "pen2": 3, "penWinner": "p_sabbar"}, {"id": "m_arc_88", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 88}, {"id": "m_arc_89", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 89}, {"id": "m_arc_90", "p1": "p_sabbar", "p2": "p_mouhssine", "s1": 1, "s2": 1, "pen1": 8, "pen2": 7, "penWinner": "p_sabbar", "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12 • بلانتيات (8-7)", "createdAt": 90}, {"id": "m_arc_91", "p1": "p_sabbar", "p2": "p_elbachir", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 91}, {"id": "m_arc_92", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 3, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 92}, {"id": "m_arc_93", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 93}, {"id": "m_arc_94", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 94}]}));
+        return JSON.parse(JSON.stringify({"players": [{"id": "p_sabbar", "name": "صبار", "color": "#06b6d4", "legacyTrophies": 10, "manualTrophies": []}, {"id": "p_mouhssine", "name": "محسن", "color": "#dc2626", "legacyTrophies": 10, "manualTrophies": []}, {"id": "p_hicham", "name": "هشام", "color": "#4f46e5", "legacyTrophies": 3, "manualTrophies": []}, {"id": "p_youssef", "name": "يوسف", "color": "#f97316", "legacyTrophies": 5, "manualTrophies": []}, {"id": "p_elbachir", "name": "البشير", "color": "#ec4899", "legacyTrophies": 0, "manualTrophies": []}, {"id": "p_ayoub", "name": "أيوب", "color": "#10b981", "legacyTrophies": 0, "manualTrophies": [], "isGuest": true}], "tournaments": [{"id": "t_arc_1", "name": "بطولة 12/12 #1", "participantIds": ["p_sabbar", "p_elbachir", "p_hicham", "p_mouhssine"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-12", "createdAt": 1700000002, "bracket": {"prelim": null, "sf1": {"p1": "p_sabbar", "p2": "p_elbachir", "matchId": "m_arc_1", "winnerId": "p_sabbar", "decider": "أشواط إضافية (1-0)"}, "sf2": {"p1": "p_hicham", "p2": "p_mouhssine", "matchId": "m_arc_2", "winnerId": "p_mouhssine", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_mouhssine", "matchId": "m_arc_3", "winnerId": "p_sabbar", "decider": ""}}}, {"id": "t_arc_2", "name": "بطولة 12/12 #2", "participantIds": ["p_hicham", "p_elbachir", "p_mouhssine", "p_sabbar"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-12", "createdAt": 1700000003, "bracket": {"prelim": null, "sf1": {"p1": "p_hicham", "p2": "p_elbachir", "matchId": "m_arc_4", "winnerId": "p_hicham", "decider": "ماتشين 2-1 و 3-2"}, "sf2": {"p1": "p_mouhssine", "p2": "p_sabbar", "matchId": "m_arc_5", "winnerId": "p_sabbar", "decider": ""}, "final": {"p1": "p_hicham", "p2": "p_sabbar", "matchId": "m_arc_6", "winnerId": "p_sabbar", "decider": ""}}}, {"id": "t_arc_3", "name": "بطولة 12/12 #3", "participantIds": ["p_hicham", "p_sabbar", "p_mouhssine", "p_elbachir"], "format": "knockout", "status": "completed", "winnerId": "p_mouhssine", "createdDate": "2026-12-12", "createdAt": 1700000004, "bracket": {"prelim": null, "sf1": {"p1": "p_hicham", "p2": "p_sabbar", "matchId": "m_arc_7", "winnerId": "p_sabbar", "decider": ""}, "sf2": {"p1": "p_mouhssine", "p2": "p_elbachir", "matchId": "m_arc_8", "winnerId": "p_mouhssine", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_mouhssine", "matchId": "m_arc_9", "winnerId": "p_mouhssine", "decider": ""}}}, {"id": "t_arc_4", "name": "بطولة 16/12 #1", "participantIds": ["p_hicham", "p_sabbar", "p_mouhssine", "p_elbachir"], "format": "knockout", "status": "completed", "winnerId": "p_mouhssine", "createdDate": "2026-12-16", "createdAt": 1700000005, "bracket": {"prelim": null, "sf1": {"p1": "p_hicham", "p2": "p_sabbar", "matchId": "m_arc_32", "winnerId": "p_hicham", "decider": ""}, "sf2": {"p1": "p_mouhssine", "p2": "p_elbachir", "matchId": "m_arc_33", "winnerId": "p_mouhssine", "decider": ""}, "final": {"p1": "p_hicham", "p2": "p_mouhssine", "matchId": "m_arc_34", "winnerId": "p_mouhssine", "decider": ""}}}, {"id": "t_arc_5", "name": "بطولة 16/12 #2", "participantIds": ["p_sabbar", "p_elbachir", "p_mouhssine", "p_hicham"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-16", "createdAt": 1700000006, "bracket": {"prelim": null, "sf1": {"p1": "p_sabbar", "p2": "p_elbachir", "matchId": "m_arc_35", "winnerId": "p_sabbar", "decider": ""}, "sf2": {"p1": "p_mouhssine", "p2": "p_hicham", "matchId": "m_arc_36", "winnerId": "p_hicham", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_hicham", "matchId": "m_arc_37", "winnerId": "p_sabbar", "decider": ""}}}, {"id": "t_arc_6", "name": "بطولة 16/12 #3", "participantIds": ["p_mouhssine", "p_elbachir", "p_sabbar", "p_hicham"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-16", "createdAt": 1700000007, "bracket": {"prelim": null, "sf1": {"p1": "p_mouhssine", "p2": "p_elbachir", "matchId": "m_arc_38", "winnerId": "p_mouhssine", "decider": ""}, "sf2": {"p1": "p_sabbar", "p2": "p_hicham", "matchId": "m_arc_39", "winnerId": "p_sabbar", "decider": ""}, "final": {"p1": "p_mouhssine", "p2": "p_sabbar", "matchId": "m_arc_40", "winnerId": "p_sabbar", "decider": ""}}}, {"id": "t_arc_7", "name": "بطولة 19/12 #1", "participantIds": ["p_youssef", "p_elbachir", "p_sabbar", "p_hicham"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-19", "createdAt": 1700000008, "bracket": {"prelim": null, "sf1": {"p1": "p_youssef", "p2": "p_elbachir", "matchId": "m_arc_60", "winnerId": "p_youssef", "decider": ""}, "sf2": {"p1": "p_sabbar", "p2": "p_hicham", "matchId": "m_arc_61", "winnerId": "p_sabbar", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_62", "winnerId": "p_sabbar", "decider": "بلانتيات (3-2)"}}}, {"id": "t_arc_8", "name": "بطولة 19/12 #2", "participantIds": ["p_elbachir", "p_hicham", "p_sabbar", "p_youssef"], "format": "knockout", "status": "completed", "winnerId": "p_hicham", "createdDate": "2026-12-19", "createdAt": 1700000009, "bracket": {"prelim": null, "sf1": {"p1": "p_elbachir", "p2": "p_hicham", "matchId": "m_arc_63", "winnerId": "p_hicham", "decider": ""}, "sf2": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_64", "winnerId": "p_sabbar", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_hicham", "matchId": "m_arc_65", "winnerId": "p_hicham", "decider": ""}}}, {"id": "t_arc_9", "name": "بطولة 19/12 #3", "participantIds": ["p_youssef", "p_elbachir", "p_hicham", "p_sabbar"], "format": "knockout", "status": "completed", "winnerId": "p_hicham", "createdDate": "2026-12-19", "createdAt": 1700000010, "bracket": {"prelim": null, "sf1": {"p1": "p_youssef", "p2": "p_elbachir", "matchId": "m_arc_66", "winnerId": "p_youssef", "decider": ""}, "sf2": {"p1": "p_hicham", "p2": "p_sabbar", "matchId": "m_arc_67", "winnerId": "p_hicham", "decider": ""}, "final": {"p1": "p_youssef", "p2": "p_hicham", "matchId": "m_arc_68", "winnerId": "p_hicham", "decider": ""}}}, {"id": "t_arc_10", "name": "بطولة 22/12 #1 (5 لاعبين)", "participantIds": ["p_elbachir", "p_youssef", "p_sabbar", "p_hicham", "p_mouhssine"], "format": "knockout", "status": "completed", "winnerId": "p_mouhssine", "createdDate": "2026-12-22", "createdAt": 1700000011, "bracket": {"prelim": {"p1": "p_elbachir", "p2": "p_youssef", "matchId": "m_arc_69", "winnerId": "p_youssef", "decider": ""}, "sf1": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_70", "winnerId": "p_youssef", "decider": ""}, "sf2": {"p1": "p_hicham", "p2": "p_mouhssine", "matchId": "m_arc_71", "winnerId": "p_mouhssine", "decider": ""}, "final": {"p1": "p_youssef", "p2": "p_mouhssine", "matchId": "m_arc_72", "winnerId": "p_mouhssine", "decider": ""}}}, {"id": "t_arc_11", "name": "بطولة 22/12 #2 (5 لاعبين)", "participantIds": ["p_elbachir", "p_hicham", "p_mouhssine", "p_sabbar", "p_youssef"], "format": "knockout", "status": "completed", "winnerId": "p_mouhssine", "createdDate": "2026-12-22", "createdAt": 1700000012, "bracket": {"prelim": {"p1": "p_elbachir", "p2": "p_hicham", "matchId": "m_arc_73", "winnerId": "p_hicham", "decider": ""}, "sf1": {"p1": "p_mouhssine", "p2": "p_hicham", "matchId": "m_arc_74", "winnerId": "p_mouhssine", "decider": ""}, "sf2": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_75", "winnerId": "p_youssef", "decider": ""}, "final": {"p1": "p_mouhssine", "p2": "p_youssef", "matchId": "m_arc_76", "winnerId": "p_mouhssine", "decider": ""}}}, {"id": "t_arc_12", "name": "بطولة 22/12 #3 (5 لاعبين)", "participantIds": ["p_sabbar", "p_elbachir", "p_mouhssine", "p_youssef", "p_hicham"], "format": "knockout", "status": "completed", "winnerId": "p_sabbar", "createdDate": "2026-12-22", "createdAt": 1700000013, "bracket": {"prelim": {"p1": "p_sabbar", "p2": "p_elbachir", "matchId": "m_arc_77", "winnerId": "p_sabbar", "decider": ""}, "sf1": {"p1": "p_mouhssine", "p2": "p_sabbar", "matchId": "m_arc_78", "winnerId": "p_sabbar", "decider": ""}, "sf2": {"p1": "p_youssef", "p2": "p_hicham", "matchId": "m_arc_79", "winnerId": "p_youssef", "decider": ""}, "final": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_80", "winnerId": "p_sabbar", "decider": ""}}}, {"id": "t_arc_13", "name": "بطولة 22/12 #4", "participantIds": ["p_hicham", "p_elbachir", "p_sabbar", "p_youssef"], "format": "knockout", "status": "completed", "winnerId": "p_hicham", "createdDate": "2026-12-22", "createdAt": 1700000014, "bracket": {"prelim": null, "sf1": {"p1": "p_hicham", "p2": "p_elbachir", "matchId": "m_arc_81", "winnerId": "p_hicham", "decider": ""}, "sf2": {"p1": "p_sabbar", "p2": "p_youssef", "matchId": "m_arc_82", "winnerId": "p_sabbar", "decider": ""}, "final": {"p1": "p_hicham", "p2": "p_sabbar", "matchId": "m_arc_83", "winnerId": "p_hicham", "decider": ""}}}], "matches": [{"id": "m_arc_1", "p1": "p_sabbar", "p2": "p_elbachir", "s1": 3, "s2": 2, "type": "tournament", "tournamentId": "t_arc_1", "date": "2026-12-12", "note": "نصف نهائي - أشواط إضافية (1-0)", "createdAt": 1}, {"id": "m_arc_2", "p1": "p_hicham", "p2": "p_mouhssine", "s1": 1, "s2": 2, "type": "tournament", "tournamentId": "t_arc_1", "date": "2026-12-12", "note": "نصف نهائي", "createdAt": 2}, {"id": "m_arc_3", "p1": "p_sabbar", "p2": "p_mouhssine", "s1": 3, "s2": 2, "type": "tournament", "tournamentId": "t_arc_1", "date": "2026-12-12", "note": "النهائي", "createdAt": 3}, {"id": "m_arc_4", "p1": "p_hicham", "p2": "p_elbachir", "s1": 5, "s2": 3, "type": "tournament", "tournamentId": "t_arc_2", "date": "2026-12-12", "note": "نصف نهائي - ماتشين 2-1 و 3-2", "createdAt": 4}, {"id": "m_arc_5", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_2", "date": "2026-12-12", "note": "نصف نهائي", "createdAt": 5}, {"id": "m_arc_6", "p1": "p_hicham", "p2": "p_sabbar", "s1": 0, "s2": 3, "type": "tournament", "tournamentId": "t_arc_2", "date": "2026-12-12", "note": "النهائي", "createdAt": 6}, {"id": "m_arc_7", "p1": "p_hicham", "p2": "p_sabbar", "s1": 0, "s2": 2, "type": "tournament", "tournamentId": "t_arc_3", "date": "2026-12-12", "note": "نصف نهائي", "createdAt": 7}, {"id": "m_arc_8", "p1": "p_mouhssine", "p2": "p_elbachir", "s1": 2, "s2": 1, "type": "tournament", "tournamentId": "t_arc_3", "date": "2026-12-12", "note": "نصف نهائي", "createdAt": 8}, {"id": "m_arc_9", "p1": "p_sabbar", "p2": "p_mouhssine", "s1": 2, "s2": 4, "type": "tournament", "tournamentId": "t_arc_3", "date": "2026-12-12", "note": "النهائي", "createdAt": 9}, {"id": "m_arc_10", "p1": "p_hicham", "p2": "p_elbachir", "s1": 2, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 10}, {"id": "m_arc_11", "p1": "p_sabbar", "p2": "p_hicham", "s1": 5, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 11}, {"id": "m_arc_12", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 12}, {"id": "m_arc_13", "p1": "p_hicham", "p2": "p_elbachir", "s1": 4, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 13}, {"id": "m_arc_14", "p1": "p_sabbar", "p2": "p_hicham", "s1": 2, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 14}, {"id": "m_arc_15", "p1": "p_elbachir", "p2": "p_hicham", "s1": 3, "s2": 4, "type": "friendly", "tournamentId": null, "date": "2026-12-12", "note": "سلسلة وديات 12/12", "createdAt": 15}, {"id": "m_arc_16", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 0, "s2": 5, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 16}, {"id": "m_arc_17", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 2, "s2": 6, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 17}, {"id": "m_arc_18", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 2, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 18}, {"id": "m_arc_19", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 4, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 19}, {"id": "m_arc_20", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 1, "s2": 8, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 20}, {"id": "m_arc_21", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 21}, {"id": "m_arc_22", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 22}, {"id": "m_arc_23", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 0, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 23}, {"id": "m_arc_24", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 4, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 24}, {"id": "m_arc_25", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 0, "s2": 5, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 25}, {"id": "m_arc_26", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 0, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 26}, {"id": "m_arc_27", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 6, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 27}, {"id": "m_arc_28", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 4, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 28}, {"id": "m_arc_29", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 2, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12 (بلانتيات 1-3)", "createdAt": 29, "pen1": 1, "pen2": 3, "penWinner": "p_sabbar"}, {"id": "m_arc_30", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 1, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 30}, {"id": "m_arc_31", "p1": "p_hicham", "p2": "p_sabbar", "s1": 4, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-13", "note": "ودي 13/12", "createdAt": 31}, {"id": "m_arc_32", "p1": "p_hicham", "p2": "p_sabbar", "s1": 5, "s2": 2, "type": "tournament", "tournamentId": "t_arc_4", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 32}, {"id": "m_arc_33", "p1": "p_mouhssine", "p2": "p_elbachir", "s1": 3, "s2": 1, "type": "tournament", "tournamentId": "t_arc_4", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 33}, {"id": "m_arc_34", "p1": "p_hicham", "p2": "p_mouhssine", "s1": 4, "s2": 5, "type": "tournament", "tournamentId": "t_arc_4", "date": "2026-12-16", "note": "النهائي", "createdAt": 34}, {"id": "m_arc_35", "p1": "p_sabbar", "p2": "p_elbachir", "s1": 4, "s2": 0, "type": "tournament", "tournamentId": "t_arc_5", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 35}, {"id": "m_arc_36", "p1": "p_mouhssine", "p2": "p_hicham", "s1": 1, "s2": 2, "type": "tournament", "tournamentId": "t_arc_5", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 36}, {"id": "m_arc_37", "p1": "p_sabbar", "p2": "p_hicham", "s1": 2, "s2": 0, "type": "tournament", "tournamentId": "t_arc_5", "date": "2026-12-16", "note": "النهائي", "createdAt": 37}, {"id": "m_arc_38", "p1": "p_mouhssine", "p2": "p_elbachir", "s1": 3, "s2": 2, "type": "tournament", "tournamentId": "t_arc_6", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 38}, {"id": "m_arc_39", "p1": "p_sabbar", "p2": "p_hicham", "s1": 1, "s2": 0, "type": "tournament", "tournamentId": "t_arc_6", "date": "2026-12-16", "note": "نصف نهائي", "createdAt": 39}, {"id": "m_arc_40", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 2, "s2": 5, "type": "tournament", "tournamentId": "t_arc_6", "date": "2026-12-16", "note": "النهائي", "createdAt": 40}, {"id": "m_arc_41", "p1": "p_hicham", "p2": "p_elbachir", "s1": 6, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-16", "note": "سلسلة وديات 16/12", "createdAt": 41}, {"id": "m_arc_42", "p1": "p_sabbar", "p2": "p_hicham", "s1": 0, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-16", "note": "سلسلة وديات 16/12", "createdAt": 42}, {"id": "m_arc_43", "p1": "p_elbachir", "p2": "p_hicham", "s1": 3, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-16", "note": "سلسلة وديات 16/12", "createdAt": 43}, {"id": "m_arc_44", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 0, "s2": 4, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 44}, {"id": "m_arc_45", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 5, "s2": 4, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 45}, {"id": "m_arc_46", "p1": "p_elbachir", "p2": "p_ayoub", "s1": 3, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 46}, {"id": "m_arc_47", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 3, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 47}, {"id": "m_arc_48", "p1": "p_elbachir", "p2": "p_ayoub", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 48}, {"id": "m_arc_49", "p1": "p_ayoub", "p2": "p_sabbar", "s1": 0, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12 (بلانتيات 2-3 لصبار)", "createdAt": 49, "pen1": 2, "pen2": 3, "penWinner": "p_sabbar"}, {"id": "m_arc_50", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 1, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 50}, {"id": "m_arc_51", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 51}, {"id": "m_arc_52", "p1": "p_elbachir", "p2": "p_ayoub", "s1": 1, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 52}, {"id": "m_arc_53", "p1": "p_elbachir", "p2": "p_ayoub", "s1": 3, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-17", "note": "سلسلة وديات 17/12", "createdAt": 53}, {"id": "m_arc_54", "p1": "p_sabbar", "p2": "p_hicham", "s1": 5, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12", "createdAt": 54}, {"id": "m_arc_55", "p1": "p_sabbar", "p2": "p_elbachir", "s1": 1, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12 (بلانتيات 4-2 لصبار)", "createdAt": 55, "pen1": 4, "pen2": 2, "penWinner": "p_sabbar"}, {"id": "m_arc_56", "p1": "p_sabbar", "p2": "p_hicham", "s1": 3, "s2": 0, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12", "createdAt": 56}, {"id": "m_arc_57", "p1": "p_elbachir", "p2": "p_youssef", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12", "createdAt": 57}, {"id": "m_arc_58", "p1": "p_youssef", "p2": "p_sabbar", "s1": 1, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12", "createdAt": 58}, {"id": "m_arc_59", "p1": "p_youssef", "p2": "p_sabbar", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-19", "note": "سلسلة وديات 19/12", "createdAt": 59}, {"id": "m_arc_60", "p1": "p_youssef", "p2": "p_elbachir", "s1": 2, "s2": 0, "type": "tournament", "tournamentId": "t_arc_7", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 60}, {"id": "m_arc_61", "p1": "p_sabbar", "p2": "p_hicham", "s1": 1, "s2": 0, "type": "tournament", "tournamentId": "t_arc_7", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 61}, {"id": "m_arc_62", "p1": "p_sabbar", "p2": "p_youssef", "s1": 1, "s2": 1, "type": "tournament", "tournamentId": "t_arc_7", "date": "2026-12-19", "note": "النهائي - بلانتيات (3-2)", "createdAt": 62, "pen1": 3, "pen2": 2, "penWinner": "p_sabbar"}, {"id": "m_arc_63", "p1": "p_elbachir", "p2": "p_hicham", "s1": 0, "s2": 2, "type": "tournament", "tournamentId": "t_arc_8", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 63}, {"id": "m_arc_64", "p1": "p_sabbar", "p2": "p_youssef", "s1": 3, "s2": 1, "type": "tournament", "tournamentId": "t_arc_8", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 64}, {"id": "m_arc_65", "p1": "p_sabbar", "p2": "p_hicham", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_8", "date": "2026-12-19", "note": "النهائي", "createdAt": 65}, {"id": "m_arc_66", "p1": "p_youssef", "p2": "p_elbachir", "s1": 3, "s2": 1, "type": "tournament", "tournamentId": "t_arc_9", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 66}, {"id": "m_arc_67", "p1": "p_hicham", "p2": "p_sabbar", "s1": 3, "s2": 0, "type": "tournament", "tournamentId": "t_arc_9", "date": "2026-12-19", "note": "نصف نهائي", "createdAt": 67}, {"id": "m_arc_68", "p1": "p_youssef", "p2": "p_hicham", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_9", "date": "2026-12-19", "note": "النهائي", "createdAt": 68}, {"id": "m_arc_69", "p1": "p_elbachir", "p2": "p_youssef", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_10", "date": "2026-12-22", "note": "دور تمهيدي", "createdAt": 69}, {"id": "m_arc_70", "p1": "p_sabbar", "p2": "p_youssef", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_10", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 70}, {"id": "m_arc_71", "p1": "p_hicham", "p2": "p_mouhssine", "s1": 4, "s2": 7, "type": "tournament", "tournamentId": "t_arc_10", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 71}, {"id": "m_arc_72", "p1": "p_youssef", "p2": "p_mouhssine", "s1": 5, "s2": 6, "type": "tournament", "tournamentId": "t_arc_10", "date": "2026-12-22", "note": "النهائي", "createdAt": 72}, {"id": "m_arc_73", "p1": "p_elbachir", "p2": "p_hicham", "s1": 2, "s2": 3, "type": "tournament", "tournamentId": "t_arc_11", "date": "2026-12-22", "note": "دور تمهيدي", "createdAt": 73}, {"id": "m_arc_74", "p1": "p_mouhssine", "p2": "p_hicham", "s1": 3, "s2": 2, "type": "tournament", "tournamentId": "t_arc_11", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 74}, {"id": "m_arc_75", "p1": "p_sabbar", "p2": "p_youssef", "s1": 1, "s2": 3, "type": "tournament", "tournamentId": "t_arc_11", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 75}, {"id": "m_arc_76", "p1": "p_mouhssine", "p2": "p_youssef", "s1": 5, "s2": 3, "type": "tournament", "tournamentId": "t_arc_11", "date": "2026-12-22", "note": "النهائي", "createdAt": 76}, {"id": "m_arc_77", "p1": "p_sabbar", "p2": "p_elbachir", "s1": 7, "s2": 1, "type": "tournament", "tournamentId": "t_arc_12", "date": "2026-12-22", "note": "دور تمهيدي", "createdAt": 77}, {"id": "m_arc_78", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 1, "s2": 3, "type": "tournament", "tournamentId": "t_arc_12", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 78}, {"id": "m_arc_79", "p1": "p_youssef", "p2": "p_hicham", "s1": 2, "s2": 1, "type": "tournament", "tournamentId": "t_arc_12", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 79}, {"id": "m_arc_80", "p1": "p_sabbar", "p2": "p_youssef", "s1": 4, "s2": 2, "type": "tournament", "tournamentId": "t_arc_12", "date": "2026-12-22", "note": "النهائي", "createdAt": 80}, {"id": "m_arc_81", "p1": "p_hicham", "p2": "p_elbachir", "s1": 3, "s2": 1, "type": "tournament", "tournamentId": "t_arc_13", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 81}, {"id": "m_arc_82", "p1": "p_sabbar", "p2": "p_youssef", "s1": 1, "s2": 0, "type": "tournament", "tournamentId": "t_arc_13", "date": "2026-12-22", "note": "نصف نهائي", "createdAt": 82}, {"id": "m_arc_83", "p1": "p_hicham", "p2": "p_sabbar", "s1": 3, "s2": 0, "type": "tournament", "tournamentId": "t_arc_13", "date": "2026-12-22", "note": "النهائي", "createdAt": 83}, {"id": "m_arc_84", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 0, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 84}, {"id": "m_arc_85", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 4, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 85}, {"id": "m_arc_86", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 86}, {"id": "m_arc_87", "p1": "p_sabbar", "p2": "p_mouhssine", "s1": 3, "s2": 3, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12 (بلانتيات 4-3 لصبار)", "createdAt": 87, "pen1": 4, "pen2": 3, "penWinner": "p_sabbar"}, {"id": "m_arc_88", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 1, "s2": 2, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 88}, {"id": "m_arc_89", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 89}, {"id": "m_arc_90", "p1": "p_sabbar", "p2": "p_mouhssine", "s1": 1, "s2": 1, "pen1": 8, "pen2": 7, "penWinner": "p_sabbar", "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12 • بلانتيات (8-7)", "createdAt": 90}, {"id": "m_arc_91", "p1": "p_sabbar", "p2": "p_elbachir", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 91}, {"id": "m_arc_92", "p1": "p_mouhssine", "p2": "p_sabbar", "s1": 3, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 92}, {"id": "m_arc_93", "p1": "p_elbachir", "p2": "p_mouhssine", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 93}, {"id": "m_arc_94", "p1": "p_elbachir", "p2": "p_sabbar", "s1": 2, "s2": 1, "type": "friendly", "tournamentId": null, "date": "2026-12-23", "note": "سلسلة وديات 23/12", "createdAt": 94}]}));
       }
 
       let state = getNotebookInitialState();
@@ -978,6 +1071,7 @@
         activeTab: 'standings',
         standingsFilter: 'all',
         standingsSort: 'points',
+        showGuests: false,
         matchesFilterPlayer: 'all',
         matchesFilterType: 'all',
         h2hP1: 'p_sabbar',
@@ -1170,7 +1264,8 @@
           name: p.name,
           color: p.color || '#10b981',
           legacyTrophies: Math.max(0, parseInt(p.legacyTrophies, 10) || 0),
-          manualTrophies: Array.isArray(p.manualTrophies) ? p.manualTrophies : []
+          manualTrophies: Array.isArray(p.manualTrophies) ? p.manualTrophies : [],
+          isGuest: Boolean(p.isGuest)
         }));
       }
 
@@ -1323,6 +1418,7 @@
             id: p.id,
             name: p.name,
             color: p.color,
+            isGuest: Boolean(p.isGuest),
             trophies: getPlayerTrophiesCount(p.id),
             tournamentsPlayed: getPlayerTournamentsPlayedCount(p.id),
             played: 0,
@@ -1436,10 +1532,15 @@
 
       // ---------- Render KPIs ----------
       function renderKPIs(allStats) {
-        const sortedPts = sortStandings(allStats, 'points');
-        const sortedGoals = sortStandings(allStats, 'gf');
-        const sortedTrophies = sortStandings(allStats, 'trophies');
-        const activePlayers = allStats.filter(r => r.played > 0);
+        const regularStats = allStats.filter(r => !r.isGuest);
+        const kpiPool = regularStats.length > 0 ? regularStats : allStats;
+        const sortedPts = sortStandings(kpiPool, 'points');
+        const sortedGoals = sortStandings(kpiPool, 'gf');
+        const sortedTrophies = sortStandings(kpiPool, 'trophies');
+        const qualifiedWinRate = kpiPool.filter(r => r.played >= 5);
+        const activePlayers = qualifiedWinRate.length > 0
+          ? qualifiedWinRate
+          : (kpiPool.filter(r => r.played > 0).length > 0 ? kpiPool.filter(r => r.played > 0) : allStats.filter(r => r.played > 0));
         const bestWinRate = activePlayers.length > 0
           ? [...activePlayers].sort((a, b) => b.winRate - a.winRate || b.wins - a.wins)[0]
           : null;
@@ -1452,18 +1553,20 @@
           {
             label: 'متصدر النقط',
             value: leader ? leader.name : '—',
-            sub: leader ? `${leader.points} نقطة (${leader.wins} فوز)` : 'سجل أول ماتش',
+            sub: leader ? `${leader.points} نقطة • ${leader.wins} فوز` : 'سجل أول ماتش',
             icon: 'crown',
-            color: 'text-emerald-400',
-            bg: 'bg-emerald-500/15 border-emerald-500/30'
+            color: 'text-emerald-300',
+            bg: 'bg-emerald-500/15 border-emerald-400/35 shadow-lg shadow-emerald-500/15',
+            bar: 'from-emerald-400 via-teal-400 to-transparent'
           },
           {
             label: 'الهداف',
             value: topScorer ? topScorer.name : '—',
             sub: topScorer ? `${topScorer.gf} هدف (${topScorer.avgGf}/ماتش)` : '0 أهداف',
             icon: 'flame',
-            color: 'text-orange-400',
-            bg: 'bg-orange-500/15 border-orange-500/30'
+            color: 'text-orange-300',
+            bg: 'bg-orange-500/15 border-orange-400/35 shadow-lg shadow-orange-500/15',
+            bar: 'from-orange-400 via-rose-400 to-transparent'
           },
           {
             label: 'الأقرب لـ 25 بطولة',
@@ -1472,28 +1575,31 @@
               ? (trophyKing.trophies >= TARGET_TROPHIES ? '👑 حسم تحدي الـ 25!' : `باقي ليه ${TARGET_TROPHIES - trophyKing.trophies} بطولة`)
               : 'مازال ما كاين بطل',
             icon: 'trophy',
-            color: 'text-amber-400',
-            bg: 'bg-amber-500/15 border-amber-500/30'
+            color: 'text-amber-300',
+            bg: 'bg-amber-500/15 border-amber-400/40 shadow-lg shadow-amber-500/20',
+            bar: 'from-amber-300 via-amber-500 to-transparent'
           },
           {
             label: 'أعلى نسبة فوز',
             value: bestWinRate ? `${bestWinRate.winRate}%` : '0%',
             sub: bestWinRate ? `${bestWinRate.name} (${bestWinRate.wins}/${bestWinRate.played})` : `مجموع الماتشات: ${state.matches.length}`,
             icon: 'percent',
-            color: 'text-sky-400',
-            bg: 'bg-sky-500/15 border-sky-500/30'
+            color: 'text-cyan-300',
+            bg: 'bg-cyan-500/15 border-cyan-400/35 shadow-lg shadow-cyan-500/15',
+            bar: 'from-cyan-400 via-sky-400 to-transparent'
           }
         ];
 
         document.getElementById('kpi-strip').innerHTML = kpis.map(k => `
-          <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl border ${k.bg} flex items-center justify-center shrink-0 ${k.color}">
+          <div class="glass-card kpi-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
+            <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-l ${k.bar}"></div>
+            <div class="w-11 h-11 rounded-2xl border ${k.bg} flex items-center justify-center shrink-0 ${k.color}">
               <i data-lucide="${k.icon}" class="w-5 h-5"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-[11px] text-slate-400 font-semibold">${k.label}</div>
-              <div class="text-base sm:text-lg font-black text-white truncate">${escapeHtml(k.value)}</div>
-              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(k.sub)}</div>
+              <div class="text-[11px] text-slate-400 font-bold">${k.label}</div>
+              <div class="text-base sm:text-lg font-black text-white truncate tracking-tight">${escapeHtml(k.value)}</div>
+              <div class="text-[11px] text-slate-400 truncate font-semibold">${escapeHtml(k.sub)}</div>
             </div>
           </div>
         `).join('');
@@ -1510,7 +1616,8 @@
         const badgeEl = document.getElementById('season-number-badge');
         if (badgeEl) badgeEl.textContent = `الموسم ${currentSeasonNum}`;
 
-        const sorted = sortStandings(allStats, 'trophies');
+        const racePool = allStats.filter(r => !r.isGuest);
+        const sorted = sortStandings(racePool.length > 0 ? racePool : allStats, 'trophies');
         const seasonWinner = sorted.find(r => r.trophies >= TARGET_TROPHIES);
         const bannerEl = document.getElementById('season-champion-banner');
         const bannerText = document.getElementById('season-champion-text');
@@ -1523,26 +1630,35 @@
           }
         }
 
-        document.getElementById('race-25-bars').innerHTML = sorted.map(r => {
+        document.getElementById('race-25-bars').innerHTML = sorted.map((r, idx) => {
           const pct = Math.min(100, Math.round((r.trophies / TARGET_TROPHIES) * 100));
           const rem = Math.max(0, TARGET_TROPHIES - r.trophies);
           const isWinner = r.trophies >= TARGET_TROPHIES;
+          const isLeader = idx === 0 && r.trophies > 0;
           const stars = getSeasonStarsCount(r.id);
           const starsHtml = stars > 0 ? `<span class="text-amber-300 text-[11px]" title="عدد المواسم لي ربح"> ${'⭐'.repeat(Math.min(stars, 5))}${stars > 5 ? '×' + stars : ''}</span>` : '';
+          const cardClass = isWinner
+            ? 'bg-gradient-to-b from-amber-500/20 to-amber-950/30 border-amber-400/70 shadow-lg shadow-amber-500/20'
+            : isLeader
+              ? 'bg-gradient-to-b from-slate-900/95 to-slate-950/95 border-amber-400/45 shadow-md shadow-amber-500/10'
+              : 'bg-slate-950/75 border-slate-800/90 hover:border-slate-700';
           return `
-            <div class="rounded-xl p-3 border ${isWinner ? 'bg-amber-500/15 border-amber-400/60' : 'bg-slate-900/80 border-slate-800'} flex flex-col gap-2">
+            <div class="race-card rounded-2xl p-3.5 border ${cardClass} flex flex-col gap-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-black text-white shrink-0" style="background:${r.color}">${escapeHtml(r.name.charAt(0))}</span>
-                  <span class="font-extrabold text-xs sm:text-sm text-white truncate">${escapeHtml(r.name)}${starsHtml}</span>
+                  <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black text-white shrink-0 shadow-md" style="background:linear-gradient(135deg, ${r.color}, #0f172a 140%)">${escapeHtml(r.name.charAt(0))}</span>
+                  <span class="font-black text-xs sm:text-sm text-white truncate">${escapeHtml(r.name)}${starsHtml}</span>
                 </div>
-                <span class="text-xs font-black ${isWinner ? 'text-amber-300' : 'text-amber-400'}" dir="ltr">${r.trophies}/${TARGET_TROPHIES}</span>
+                <span class="text-xs font-black px-2 py-0.5 rounded-lg ${isWinner || isLeader ? 'bg-amber-400/15 text-amber-300 border border-amber-400/35' : 'bg-slate-900 text-amber-400/90 border border-slate-800'}" dir="ltr">${r.trophies}/${TARGET_TROPHIES}</span>
               </div>
-              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${isWinner ? '#f59e0b' : r.color}"></div>
+              <div class="w-full h-2.5 rounded-full bg-slate-900/95 p-[2px] border border-slate-800/80 overflow-hidden">
+                <div class="race-bar-fill h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${isWinner ? 'linear-gradient(90deg, #f59e0b, #fde047)' : r.color}"></div>
               </div>
-              <div class="text-[11px] ${isWinner ? 'text-amber-300 font-extrabold' : 'text-slate-400'}">
-                ${isWinner ? '👑 بطل تحدي 25 بطولة!' : `باقي ليه ${rem} بطولة`}
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="${isWinner ? 'text-amber-300 font-black' : 'text-slate-400 font-semibold'}">
+                  ${isWinner ? '👑 بطل التحدي!' : `باقي ليه ${rem} بطولة`}
+                </span>
+                <span class="text-[10px] font-extrabold text-slate-500" dir="ltr">${pct}%</span>
               </div>
             </div>
           `;
@@ -1556,10 +1672,10 @@
         if (!hofGrid || !archiveList) return;
 
         const seasons = Array.isArray(state.archivedSeasons) ? state.archivedSeasons : [];
-        const playersRanked = [...state.players].map(p => ({
-          ...p,
-          crowns: getSeasonStarsCount(p.id)
-        })).sort((a, b) => b.crowns - a.crowns);
+        const playersRanked = [...state.players]
+          .map(p => ({ ...p, crowns: getSeasonStarsCount(p.id) }))
+          .filter(p => !p.isGuest || p.crowns > 0)
+          .sort((a, b) => b.crowns - a.crowns);
 
         hofGrid.innerHTML = playersRanked.map(p => `
           <div class="rounded-xl p-3 border ${p.crowns > 0 ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-900/70 border-slate-800'} text-center space-y-1.5">
@@ -1632,13 +1748,28 @@
       // ---------- Render Standings ----------
       function renderStandings() {
         const rawStats = computeStats(ui.standingsFilter);
-        const rows = sortStandings(rawStats, ui.standingsSort);
+        const guestCount = rawStats.filter(r => r.isGuest).length;
+        const guestBtn = document.getElementById('btn-toggle-guests');
+        const guestLabel = document.getElementById('btn-toggle-guests-label');
+        if (guestBtn && guestLabel) {
+          guestBtn.classList.toggle('hidden', guestCount === 0);
+          guestLabel.textContent = ui.showGuests ? `إخفاء الضيوف (${guestCount})` : `الضيوف (${guestCount})`;
+          guestBtn.className = ui.showGuests
+            ? 'px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/50 text-sky-300 text-xs font-bold transition inline-flex items-center gap-1.5'
+            : 'px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 text-xs font-bold transition inline-flex items-center gap-1.5';
+        }
+        const visibleStats = ui.showGuests ? rawStats : rawStats.filter(r => !r.isGuest);
+        const rows = sortStandings(visibleStats, ui.standingsSort);
         const tbody = document.getElementById('standings-tbody');
 
         tbody.innerHTML = rows.map((r, idx) => {
           const rankBadge = idx === 0 && r.played > 0
-            ? '<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 font-black border border-amber-500/40">1</span>'
-            : `<span class="text-slate-400 font-bold px-1.5">${idx + 1}</span>`;
+            ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-gradient-to-br from-amber-300/30 to-amber-600/20 text-amber-300 font-black border border-amber-400/50 shadow-sm shadow-amber-500/20">1</span>'
+            : idx === 1 && r.played > 0
+              ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-slate-300/15 text-slate-200 font-black border border-slate-400/40">2</span>'
+              : idx === 2 && r.played > 0
+                ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-orange-500/15 text-orange-300 font-black border border-orange-500/40">3</span>'
+                : `<span class="text-slate-500 font-extrabold px-2">${idx + 1}</span>`;
 
           const gdClass = r.gd > 0 ? 'text-emerald-400' : (r.gd < 0 ? 'text-rose-400' : 'text-slate-400');
           const gdText = r.gd > 0 ? `+${r.gd}` : `${r.gd}`;
@@ -1654,9 +1785,10 @@
             <tr class="hover:bg-slate-800/40 transition">
               <td class="py-3 px-2">${rankBadge}</td>
               <td class="py-3 px-2">
-                <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-2">
                   <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black text-white shrink-0" style="background:${r.color}">${escapeHtml(r.name.charAt(0))}</span>
                   <span class="font-extrabold text-white">${escapeHtml(r.name)}</span>
+                  ${r.isGuest ? '<span class="px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-400 text-[10px] font-bold">ضيف</span>' : ''}
                 </div>
               </td>
               <td class="py-3 px-2 text-center">
@@ -1692,18 +1824,28 @@
           `;
         }).join('');
 
-        const allStats = sortStandings(computeStats('all'), 'points');
+        const allStatsRaw = sortStandings(computeStats('all'), 'points');
+        const allStats = ui.showGuests ? allStatsRaw : allStatsRaw.filter(r => !r.isGuest);
         document.getElementById('player-cards-grid').innerHTML = allStats.map(r => `
-          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 flex flex-col gap-2.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black text-white" style="background:${r.color}">${escapeHtml(r.name.charAt(0))}</span>
-                <div>
-                  <div class="font-extrabold text-white text-sm">${escapeHtml(r.name)}</div>
+          <div class="player-card-pro rounded-2xl bg-gradient-to-b from-slate-900/90 to-slate-950/95 border ${r.isGuest ? 'border-slate-700/80 border-dashed' : 'border-slate-800/90'} p-4 flex flex-col gap-3">
+            <div class="absolute inset-x-0 top-0 h-1" style="background:linear-gradient(90deg, ${r.color}, transparent 85%)"></div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black text-white shrink-0" style="background:${r.color}">${escapeHtml(r.name.charAt(0))}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold text-white text-sm truncate">${escapeHtml(r.name)}</span>
+                    ${r.isGuest ? '<span class="px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-400 text-[10px] font-bold shrink-0">ضيف</span>' : ''}
+                  </div>
                   <div class="text-[11px] text-amber-400 font-bold">🏆 ${r.trophies}/${TARGET_TROPHIES} بطولة • <span class="text-violet-300">${r.tournamentsPlayed} مشاركة</span></div>
                 </div>
               </div>
-              <span class="text-xs font-black px-2 py-1 rounded-lg bg-slate-800 text-emerald-400">${r.winRate}% فوز</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-toggle-guest="${r.id}" title="${r.isGuest ? 'ترقية للاعب أساسي' : 'تحويل لضيف'}" class="admin-only px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold ${r.isGuest ? 'text-emerald-400' : 'text-slate-400 hover:text-white'} transition">
+                  ${r.isGuest ? 'أساسي +' : 'ضيف'}
+                </button>
+                <span class="text-xs font-black px-2 py-1 rounded-lg bg-slate-800 text-emerald-400">${r.winRate}% فوز</span>
+              </div>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center bg-slate-950/60 rounded-xl p-2 text-[11px]">
               <div>
@@ -2220,11 +2362,13 @@
 
       // ---------- Render Charts & Records ----------
       function renderStatsTab(allStats) {
-        const labels = allStats.map(r => r.name);
-        const gfData = allStats.map(r => r.gf);
-        const gaData = allStats.map(r => r.ga);
-        const winRateData = allStats.map(r => r.winRate);
-        const colors = allStats.map(r => r.color);
+        const chartStats = ui.showGuests ? allStats : allStats.filter(r => !r.isGuest);
+        const activeChartStats = chartStats.length > 0 ? chartStats : allStats;
+        const labels = activeChartStats.map(r => r.name);
+        const gfData = activeChartStats.map(r => r.gf);
+        const gaData = activeChartStats.map(r => r.ga);
+        const winRateData = activeChartStats.map(r => r.winRate);
+        const colors = activeChartStats.map(r => r.color);
 
         if (typeof Chart !== 'undefined') {
           const ctxGoals = document.getElementById('chart-goals');
@@ -2234,8 +2378,8 @@
             data: {
               labels,
               datasets: [
-                { label: 'له (أهداف مسجلة)', data: gfData, backgroundColor: '#10b981', borderRadius: 6 },
-                { label: 'عليه (أهداف مستقبلة)', data: gaData, backgroundColor: '#f43f5e', borderRadius: 6 }
+                { label: 'له (أهداف مسجلة)', data: gfData, backgroundColor: '#00e5a0', borderRadius: 8 },
+                { label: 'عليه (أهداف مستقبلة)', data: gaData, backgroundColor: '#fb7185', borderRadius: 8 }
               ]
             },
             options: {
@@ -2310,7 +2454,7 @@
 
       // ---------- Populate Selects ----------
       function populateSelects() {
-        const playerOptions = state.players.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+        const playerOptions = state.players.map(p => `<option value="${p.id}">${escapeHtml(p.name)}${p.isGuest ? ' (ضيف)' : ''}</option>`).join('');
 
         const mp1 = document.getElementById('match-p1');
         const mp2 = document.getElementById('match-p2');
@@ -2544,6 +2688,28 @@
           renderStandings();
         });
 
+        document.getElementById('btn-toggle-guests').addEventListener('click', () => {
+          ui.showGuests = !ui.showGuests;
+          renderStandings();
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+
+        document.getElementById('player-cards-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-toggle-guest]');
+          if (!btn) return;
+          if (!isAdmin()) {
+            showToast('سجل كأدمن باش تغير تصنيف اللاعب.');
+            return;
+          }
+          const pid = btn.dataset.toggleGuest;
+          const player = state.players.find(p => p.id === pid);
+          if (!player) return;
+          player.isGuest = !player.isGuest;
+          saveState();
+          renderAll();
+          showToast(player.isGuest ? `تم تصنيف ${player.name} كـ ضيف` : `تمت ترقية ${player.name} للاعب أساسي`);
+        });
+
         document.getElementById('matches-filter-player').addEventListener('change', (e) => {
           ui.matchesFilterPlayer = e.target.value;
           renderMatches();
@@ -2709,19 +2875,22 @@
           e.preventDefault();
           const name = document.getElementById('input-player-name').value.trim();
           const color = document.getElementById('input-player-color').value;
+          const isGuest = document.getElementById('input-player-guest').checked;
           if (!name) return;
           state.players.push({
             id: 'p_' + Date.now(),
             name,
             color,
             legacyTrophies: 0,
-            manualTrophies: []
+            manualTrophies: [],
+            isGuest
           });
           document.getElementById('input-player-name').value = '';
+          document.getElementById('input-player-guest').checked = true;
           saveState();
           closeModal('modal-player');
           renderAll();
-          showToast(`تمت إضافة اللاعب ${name}`);
+          showToast(isGuest ? `تمت إضافة الضيف ${name}` : `تمت إضافة اللاعب الأساسي ${name}`);
         });
 
         // Submit Create Tournament
