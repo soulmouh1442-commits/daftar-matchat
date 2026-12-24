@@ -675,10 +675,11 @@
                   <span class="text-[11px] text-amber-300 font-bold">قرعة الإقصائيات (4 أو 5 لاعبين)</span>
                   <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
                     <input id="chk-shuffle-draw" type="checkbox" checked class="accent-amber-500" />
-                    <span>قرعة عشوائية 🎲</span>
+                    <span>قرعة عشوائية ذكية 🎲</span>
                   </label>
                 </div>
-                <p class="text-[10px] text-slate-400">• 4 لاعبين: نصف النهائي 1 و 2 ← النهائي<br>• 5 لاعبين: ماتش تمهيدي ← نصف النهائي 1 و 2 ← النهائي</p>
+                <p id="smart-draw-hint" class="text-[10px] text-slate-400">• 4 لاعبين: نصف النهائي 1 و 2 ← النهائي<br>• 5 لاعبين: ماتش تمهيدي ← نصف النهائي 1 و 2 ← النهائي<br>• القرعة الذكية كتتفادى إعادة آخر ماتش اليوم وتعطي الأولوية للي ما كانوش لاعبين.</p>
+                <div id="manual-draw-box" class="hidden pt-2 border-t border-slate-800 space-y-2"></div>
               </div>
 
               <p id="tournament-form-error" class="hidden text-xs text-rose-400 font-bold"></p>
@@ -2249,8 +2250,52 @@
         return fixtures;
       }
 
-      function createKnockoutBracket(participantIds, doShuffle) {
-        const list = doShuffle ? shuffleArray(participantIds) : [...participantIds];
+      function getLatestSessionMatch() {
+        const today = todayISO();
+        const now = Date.now();
+        const recentMatches = (state.matches || []).filter(m =>
+          m && (m.date === today || (m.createdAt && (now - m.createdAt) <= 3 * 60 * 60 * 1000))
+        );
+        if (!recentMatches.length) return null;
+        recentMatches.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        return recentMatches[0];
+      }
+
+      function getSmartShuffledOrder(participantIds) {
+        const lastMatch = getLatestSessionMatch();
+        if (!lastMatch) return shuffleArray(participantIds);
+        const lastSet = new Set([lastMatch.p1, lastMatch.p2]);
+        const resting = shuffleArray(participantIds.filter(id => !lastSet.has(id)));
+        const recent = shuffleArray(participantIds.filter(id => lastSet.has(id)));
+
+        if (participantIds.length === 5) {
+          if (resting.length === 3 && recent.length === 2) {
+            // prelim (Match 1): 2 resting players; sf1 (Match 2): 3rd resting vs 1 recent (no rematch); sf2.p1 (bye): 2nd recent rests
+            return [resting[2], recent[0], recent[1], resting[0], resting[1]];
+          }
+          if (resting.length === 4 && recent.length === 1) {
+            return [resting[2], resting[3], recent[0], resting[0], resting[1]];
+          }
+          return shuffleArray(participantIds);
+        }
+        if (participantIds.length === 4) {
+          if (resting.length === 2 && recent.length === 2) {
+            // Avoid immediate rematch between lastMatch.p1 and lastMatch.p2
+            return [resting[0], recent[0], resting[1], recent[1]];
+          }
+          if (resting.length === 3 && recent.length === 1) {
+            // Put 2 resting players in Match 1 (sf1)
+            return [resting[0], resting[1], resting[2], recent[0]];
+          }
+          return shuffleArray(participantIds);
+        }
+        return shuffleArray(participantIds);
+      }
+
+      function createKnockoutBracket(participantIds, doShuffle, manualOrder = null) {
+        const list = Array.isArray(manualOrder) && manualOrder.length === participantIds.length
+          ? [...manualOrder]
+          : (doShuffle ? getSmartShuffledOrder(participantIds) : [...participantIds]);
         if (list.length === 5) {
           return {
             prelim: { p1: list[3], p2: list[4], matchId: null, winnerId: null, goldenGoal: false },
@@ -2923,8 +2968,90 @@
       }
 
       function updateSelectedParticipantsLabel() {
-        const count = document.querySelectorAll('#tournament-participants-picker input[type="checkbox"]:checked').length;
-        document.getElementById('selected-participants-count').textContent = `${count} لاعبين`;
+        const selectedIds = Array.from(document.querySelectorAll('#tournament-participants-picker input[type="checkbox"]:checked')).map(cb => cb.value);
+        document.getElementById('selected-participants-count').textContent = `${selectedIds.length} لاعبين`;
+        renderManualDrawBox(selectedIds);
+      }
+
+      function renderManualDrawBox(selectedIds) {
+        const box = document.getElementById('manual-draw-box');
+        const hint = document.getElementById('smart-draw-hint');
+        const chk = document.getElementById('chk-shuffle-draw');
+        const fmt = document.getElementById('select-tournament-format');
+        if (!box || !chk || !fmt) return;
+        const isKo = fmt.value === 'knockout';
+        const isManual = isKo && !chk.checked;
+
+        if (hint && isKo) {
+          const lastM = getLatestSessionMatch();
+          if (chk.checked && lastM) {
+            hint.innerHTML = `• 4 لاعبين: نصف النهائي 1 و 2 ← النهائي<br>• 5 لاعبين: ماتش تمهيدي ← نصف النهائي 1 و 2 ← النهائي<br>• <span class="text-emerald-300 font-bold">قرعة ذكية مفعلة:</span> غتتفادى إعادة آخر ماتش اليوم (${escapeHtml(getPlayer(lastM.p1).name)} × ${escapeHtml(getPlayer(lastM.p2).name)}) وتعطي الأولوية للي ما كانوش لاعبين.`;
+          } else if (chk.checked) {
+            hint.innerHTML = '• 4 لاعبين: نصف النهائي 1 و 2 ← النهائي<br>• 5 لاعبين: ماتش تمهيدي ← نصف النهائي 1 و 2 ← النهائي<br>• القرعة الذكية كتتفادى إعادة آخر ماتش اليوم وتعطي الأولوية للي ما كانوش لاعبين.';
+          } else {
+            hint.innerHTML = '• <span class="text-amber-300 font-bold">وضع التحديد اليدوي:</span> اختار شكون يلعب ضد شكون (إلا بدّلتي لاعب كيتبادل أوتوماتيكياً بلا تكرار).';
+          }
+        }
+
+        if (!isManual || (selectedIds.length !== 4 && selectedIds.length !== 5)) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+
+        const optsHtml = (chosenId) => selectedIds.map(id =>
+          `<option value="${id}" ${id === chosenId ? 'selected' : ''}>${escapeHtml(getPlayer(id).name)}</option>`
+        ).join('');
+
+        box.classList.remove('hidden');
+        if (selectedIds.length === 5) {
+          // Order indices: [0]=sf1.p1, [1]=sf1.p2, [2]=sf2.p1 (bye), [3]=prelim.p1, [4]=prelim.p2
+          box.innerHTML = `
+            <div class="space-y-1">
+              <div class="text-[10px] font-bold text-amber-300">الدور التمهيدي (الماتش 1):</div>
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
+                <select data-manual-slot="3" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[3])}</select>
+                <span class="text-[10px] font-black text-slate-400">×</span>
+                <select data-manual-slot="4" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[4])}</select>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-[10px] font-bold text-emerald-300">نصف النهائي 1 (الفائز كيدوز نيشان للفينال):</div>
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
+                <select data-manual-slot="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[0])}</select>
+                <span class="text-[10px] font-black text-slate-400">×</span>
+                <select data-manual-slot="1" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[1])}</select>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-[10px] font-bold text-sky-300">اللاعب الخامس (كيتسنى الفائز من التمهيدي):</div>
+              <select data-manual-slot="2" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[2])}</select>
+            </div>
+          `;
+        } else {
+          // 4 players: [0]=sf1.p1, [1]=sf1.p2, [2]=sf2.p1, [3]=sf2.p2
+          box.innerHTML = `
+            <div class="space-y-1">
+              <div class="text-[10px] font-bold text-emerald-300">نصف النهائي 1:</div>
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
+                <select data-manual-slot="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[0])}</select>
+                <span class="text-[10px] font-black text-slate-400">×</span>
+                <select data-manual-slot="1" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[1])}</select>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-[10px] font-bold text-sky-300">نصف النهائي 2:</div>
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
+                <select data-manual-slot="2" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[2])}</select>
+                <span class="text-[10px] font-black text-slate-400">×</span>
+                <select data-manual-slot="3" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold">${optsHtml(selectedIds[3])}</select>
+              </div>
+            </div>
+          `;
+        }
+        box.querySelectorAll('select[data-manual-slot]').forEach(sel => {
+          sel.dataset.prevVal = sel.value;
+        });
       }
 
       function renderLegacyTrophiesControls() {
@@ -5244,6 +5371,21 @@
         });
 
         document.getElementById('tournament-participants-picker').addEventListener('change', updateSelectedParticipantsLabel);
+          document.getElementById('chk-shuffle-draw').addEventListener('change', updateSelectedParticipantsLabel);
+          document.getElementById('select-tournament-format').addEventListener('change', updateSelectedParticipantsLabel);
+          document.getElementById('manual-draw-box').addEventListener('change', (e) => {
+            const changed = e.target.closest('select[data-manual-slot]');
+            if (!changed) return;
+            const newVal = changed.value;
+            const prevVal = changed.dataset.prevVal;
+            const allSelects = Array.from(document.querySelectorAll('#manual-draw-box select[data-manual-slot]'));
+            const duplicate = allSelects.find(s => s !== changed && s.value === newVal);
+            if (duplicate && prevVal) {
+              duplicate.value = prevVal;
+              duplicate.dataset.prevVal = prevVal;
+            }
+            changed.dataset.prevVal = newVal;
+          });
 
         // Extra Time / Penalties modal toggle & submit
         document.querySelectorAll('input[name="tbMode"]').forEach(r => {
@@ -5405,7 +5547,18 @@
           let newTourney = null;
           if (format === 'knockout') {
             const doShuffle = document.getElementById('chk-shuffle-draw').checked;
-            const bracket = createKnockoutBracket(selectedIds, doShuffle);
+            let manualOrder = null;
+            if (!doShuffle) {
+              const slotSelects = Array.from(document.querySelectorAll('#manual-draw-box select[data-manual-slot]'));
+              if (slotSelects.length === selectedIds.length) {
+                const ordered = new Array(selectedIds.length);
+                slotSelects.forEach(s => { ordered[parseInt(s.dataset.manualSlot, 10)] = s.value; });
+                if (new Set(ordered).size === selectedIds.length) {
+                  manualOrder = ordered;
+                }
+              }
+            }
+            const bracket = createKnockoutBracket(selectedIds, doShuffle, manualOrder);
             newTourney = {
               id: 't_' + Date.now(),
               name,
