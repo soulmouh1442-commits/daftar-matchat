@@ -20,75 +20,67 @@
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
     :root {
       color-scheme: dark;
-      --bg-deep: #060913;
-      --gold-1: #fbbf24;
-      --gold-2: #f59e0b;
-      --volt-1: #00e5a0;
-      --cyan-1: #38bdf8;
+      --bg-deep: #0b0d12;
+      --surface-1: #12151e;
+      --surface-2: #181c27;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --gold-1: #d4a853;
+      --gold-2: #b88934;
+      --volt-1: #10b981;
+      --cyan-1: #60a5fa;
     }
     body {
       font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-deep);
-      color: #f1f5f9;
+      color: #edf0f5;
       overflow-x: hidden;
       font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
     }
     .pitch-glow {
-      background-color: #060913;
-      background-image:
-        radial-gradient(ellipse 80% 45% at 85% -5%, rgba(0, 229, 160, 0.16), transparent 55%),
-        radial-gradient(ellipse 65% 40% at 10% 0%, rgba(251, 191, 36, 0.14), transparent 52%),
-        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(56, 189, 248, 0.08), transparent 60%),
-        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      background-color: #0b0d12;
+      background-image: radial-gradient(ellipse 75% 32% at 50% 0%, rgba(255, 255, 255, 0.035), transparent 68%);
       background-attachment: fixed;
     }
     .glass-card {
-      background: linear-gradient(165deg, rgba(16, 23, 42, 0.88) 0%, rgba(10, 15, 29, 0.94) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      box-shadow:
-        0 18px 42px -18px rgba(0, 0, 0, 0.72),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
-      backdrop-filter: blur(12px);
+      background: #12151e;
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.7);
     }
     .glass-card-gold {
-      background: linear-gradient(155deg, rgba(28, 25, 23, 0.75) 0%, rgba(14, 20, 38, 0.94) 48%, rgba(10, 15, 29, 0.96) 100%);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      box-shadow:
-        0 20px 46px -18px rgba(245, 158, 11, 0.22),
-        inset 0 1px 0 0 rgba(253, 224, 71, 0.18);
-      backdrop-filter: blur(12px);
+      background: linear-gradient(180deg, #171821 0%, #12151e 100%);
+      border: 1px solid rgba(212, 168, 83, 0.26);
+      box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(229, 193, 112, 0.16);
     }
     .broadcast-header {
-      background: linear-gradient(180deg, rgba(6, 9, 19, 0.94) 0%, rgba(10, 15, 30, 0.88) 100%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.8);
+      background: rgba(11, 13, 18, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 6px 20px -12px rgba(0, 0, 0, 0.85);
     }
     .brand-crest {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22) 0%, rgba(0, 229, 160, 0.18) 100%);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      box-shadow: 0 0 24px -4px rgba(251, 191, 36, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      background: #171b24;
+      border: 1px solid rgba(212, 168, 83, 0.42);
+      box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.6);
     }
     .nav-rail {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: #12151e;
+      border: 1px solid rgba(255, 255, 255, 0.07);
       padding: 4px;
-      border-radius: 14px;
+      border-radius: 12px;
     }
     .tab-btn.active {
-      background: linear-gradient(135deg, #00e5a0 0%, #10b981 55%, #06b6d4 100%);
-      color: #031510;
-      font-weight: 900;
-      box-shadow: 0 4px 16px -3px rgba(0, 229, 160, 0.45);
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 2px 10px -2px rgba(22, 163, 74, 0.35);
     }
     .tab-btn:not(.active) {
-      color: #94a3b8;
+      color: #9ca3af;
       font-weight: 700;
     }
     .tab-btn:not(.active):hover {
-      background-color: rgba(30, 41, 59, 0.8);
-      color: #f8fafc;
+      background-color: rgba(255, 255, 255, 0.06);
+      color: #f9fafb;
     }
     .kpi-card {
       position: relative;
@@ -189,49 +181,25 @@
     .hero-arena {
       position: relative;
       overflow: hidden;
-      background:
-        radial-gradient(circle at 85% 50%, rgba(0, 229, 160, 0.16), transparent 45%),
-        radial-gradient(circle at 15% 50%, rgba(251, 191, 36, 0.16), transparent 45%),
-        linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 14, 28, 0.98) 100%);
-      border: 1px solid rgba(251, 191, 36, 0.22);
-      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, #171b26 0%, #12151e 100%);
+      border: 1px solid rgba(212, 168, 83, 0.24);
+      box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
     .vs-spark {
       position: relative;
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 45%, #ef4444 100%);
-      box-shadow: 0 0 26px -2px rgba(251, 191, 36, 0.55);
+      background: linear-gradient(180deg, #d4a853 0%, #b4822c 100%);
+      box-shadow: 0 4px 14px -4px rgba(212, 168, 83, 0.4);
     }
     .vs-spark::after {
       content: '';
       position: absolute;
-      inset: -4px;
+      inset: -3px;
       border-radius: 999px;
-      border: 2px solid rgba(251, 191, 36, 0.6);
-      animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      border: 1px solid rgba(212, 168, 83, 0.35);
     }
-    .ambient-orb-1 {
-      position: fixed;
-      top: -120px;
-      right: -80px;
-      width: 340px;
-      height: 340px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(0, 229, 160, 0.14), transparent 70%);
-      pointer-events: none;
-      z-index: 0;
-      animation: orbDrift 14s ease-in-out infinite;
-    }
+    .ambient-orb-1,
     .ambient-orb-2 {
-      position: fixed;
-      bottom: -140px;
-      left: -80px;
-      width: 360px;
-      height: 360px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.12), transparent 70%);
-      pointer-events: none;
-      z-index: 0;
-      animation: orbDriftAlt 16s ease-in-out infinite;
+      display: none;
     }
     .player-card-pro {
       position: relative;
@@ -340,22 +308,22 @@
     body:not(.is-organizer) .tournaments-grid { grid-template-columns: minmax(0, 1fr) !important; }
       /* Mobile Bottom Nav & UX Polish */
     .mobile-bottom-nav {
-      background: rgba(6, 11, 20, 0.94);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid rgba(51, 65, 85, 0.65);
+      background: rgba(11, 13, 18, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     .mobile-nav-btn {
-      color: #94a3b8;
-      transition: color 0.15s ease, transform 0.15s ease;
+      color: #7c8598;
+      transition: color 0.15s ease;
     }
     .mobile-nav-btn.active {
-      color: #34d399;
+      color: #22c55e;
     }
     .mobile-nav-btn.active .mobile-nav-pill {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.28);
     }
     .inline-step-btn {
       width: 26px;
@@ -1332,28 +1300,22 @@
           </button>
         </div>
 
-        <!-- Member / Organizer PIN Login (No Email Needed) -->
+        <!-- Member / Organizer PIN Login (Private Name + PIN + Single-Device Lock) -->
         <form id="form-member-login" class="space-y-3">
           <p class="text-xs text-slate-400 leading-relaxed">
-            اختار سميتك ودخل الكود السري باش تدير <strong class="text-sky-300">لايف</strong> وتنظم بطولات وترسل النتائج لموافقة الأدمن (بلا ما تقدر تعدّل التاريخ القديم).
+            كتب اسمك والكود السري باش تدير <strong class="text-emerald-400">لايف</strong> وتنظم بطولات وترسل النتائج لموافقة الأدمن. كل حساب كيخدم فجهاز واحد فقط فنفس الوقت.
           </p>
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">شكون نتا؟</label>
-            <div id="member-name-grid" class="grid grid-cols-2 gap-2">
-              <button type="button" data-pick-member="هشام" class="member-pick-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs transition">هشام (Hicham)</button>
-              <button type="button" data-pick-member="صبار" class="member-pick-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs transition">صبار (Sabar)</button>
-              <button type="button" data-pick-member="البشير" class="member-pick-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs transition">البشير (Bachir)</button>
-              <button type="button" data-pick-member="يوسف" class="member-pick-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs transition">يوسف (Youssef)</button>
-            </div>
-            <input id="input-member-name" type="hidden" value="" />
+            <label for="input-member-name" class="block text-xs font-bold text-slate-300 mb-1">اسم المنظم</label>
+            <input id="input-member-name" type="text" autocomplete="off" required placeholder="اكتب اسمك..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label for="input-member-pin" class="block text-xs font-bold text-slate-400 mb-1">الكود السري</label>
-            <input id="input-member-pin" type="password" inputmode="numeric" maxlength="8" required placeholder="••••" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-center text-base tracking-[0.35em] font-black text-sky-300 focus:outline-none focus:border-sky-500" />
+            <input id="input-member-pin" type="password" inputmode="numeric" maxlength="8" required placeholder="••••" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-center text-base tracking-[0.35em] font-black text-emerald-300 focus:outline-none focus:border-emerald-500" />
           </div>
           <div id="member-auth-error" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-500/35 rounded-xl px-3 py-2"></div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm transition">
-            دخول كمنظم (ضيف)
+          <button id="btn-member-submit" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm transition">
+            تسجيل الدخول
           </button>
         </form>
 
@@ -1389,7 +1351,14 @@
           <div id="admin-active-email" class="text-[11px] text-slate-300 font-semibold" dir="ltr"></div>
           <div id="admin-sync-detail" class="text-[11px] text-slate-400">كل تعديل أو ماتش جديد كيترفع أوتوماتيكياً للدراري.</div>
         </div>
-        <button id="btn-force-push" type="button" class="admin-only w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition">
+        <div id="admin-active-sessions-box" class="admin-only rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-200">المنظمون المتصلون الآن</span>
+            <button id="btn-refresh-active-sessions" type="button" class="text-[11px] font-bold text-emerald-400 hover:text-emerald-300">تحديث</button>
+          </div>
+          <div id="admin-active-sessions-list" class="space-y-1.5 text-xs text-slate-400">جاري التحميل...</div>
+        </div>
+        <button id="btn-force-push" type="button" class="admin-only w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition">
           رفع ومزامنة البيانات الحالية للسيرفر الآن
         </button>
         <button id="btn-admin-logout" type="button" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 font-bold text-xs transition">
@@ -6889,53 +6858,242 @@ Return ONLY valid JSON with this exact schema:
             tabMember.className = 'py-2 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition';
           });
         }
-        const nameGrid = document.getElementById('member-name-grid');
-        if (nameGrid) {
-          nameGrid.addEventListener('click', (e) => {
-            const btn = e.target.closest('[data-pick-member]');
-            if (!btn) return;
-            const chosen = btn.dataset.pickMember;
-            document.getElementById('input-member-name').value = chosen;
-            nameGrid.querySelectorAll('.member-pick-btn').forEach(b => {
-              const active = b.dataset.pickMember === chosen;
-              b.className = active
-                ? 'member-pick-btn py-2.5 rounded-xl bg-sky-500/25 border-2 border-sky-400 text-white font-black text-xs transition shadow-lg shadow-sky-500/15'
-                : 'member-pick-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-extrabold text-xs transition';
-            });
-          });
+        const MEMBER_SESSION_TTL_MS = 5 * 60 * 1000;
+        const MEMBER_HEARTBEAT_MS = 45 * 1000;
+        let memberHeartbeatTimer = null;
+
+        function resolveAuthorizedOrganizer(rawInput) {
+          const norm = String(rawInput || '').trim().toLowerCase().replace(/\s+/g, ' ');
+          const aliasMap = {
+            'هشام': 'هشام', 'hicham': 'هشام', 'hisham': 'هشام',
+            'صبار': 'صبار', 'صابر': 'صبار', 'sabar': 'صبار', 'sabbar': 'صبار',
+            'البشير': 'البشير', 'بشير': 'البشير', 'bachir': 'البشير', 'elbachir': 'البشير', 'el bachir': 'البشير',
+            'يوسف': 'يوسف', 'youssef': 'يوسف', 'youssouf': 'يوسف', 'yousef': 'يوسف'
+          };
+          return aliasMap[norm] || null;
         }
-        if (formMember) {
-          formMember.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const errEl = document.getElementById('member-auth-error');
-            const chosenName = (document.getElementById('input-member-name').value || '').trim();
-            const pin = (document.getElementById('input-member-pin').value || '').trim();
-            if (!chosenName || !ALLOWED_ORGANIZERS.includes(chosenName)) {
-              errEl.textContent = 'اختار سميتك اللول (هشام، صبار، البشير، أو يوسف)!';
-              errEl.classList.remove('hidden');
+
+        function getMemberSessionKey(canonicalName) {
+          const keyMap = { 'هشام': 'hicham', 'صبار': 'sabbar', 'البشير': 'elbachir', 'يوسف': 'youssef' };
+          return keyMap[canonicalName] || encodeURIComponent(canonicalName);
+        }
+
+        async function releaseMemberSessionLock(canonicalName) {
+          if (!canonicalName) return;
+          const mKey = getMemberSessionKey(canonicalName);
+          const myDevId = getVisitorId();
+          try {
+            const r = await fetch(`${FIREBASE_DB_URL}/live_session/active_members/${mKey}.json`);
+            if (r.ok) {
+              const rec = await r.json();
+              if (rec && rec.deviceId && rec.deviceId !== myDevId && !isAdmin()) return;
+            }
+            await fetch(`${FIREBASE_DB_URL}/live_session/active_members/${mKey}.json`, { method: 'DELETE' });
+          } catch (e) {}
+        }
+
+        function stopMemberSessionHeartbeat() {
+          if (memberHeartbeatTimer) {
+            clearInterval(memberHeartbeatTimer);
+            memberHeartbeatTimer = null;
+          }
+        }
+
+        async function pingMemberSessionLock() {
+          if (!isMember() || !adminAuth || !adminAuth.name) {
+            stopMemberSessionHeartbeat();
+            return;
+          }
+          const mKey = getMemberSessionKey(adminAuth.name);
+          const myDevId = getVisitorId();
+          try {
+            const r = await fetch(`${FIREBASE_DB_URL}/live_session/active_members/${mKey}.json`);
+            if (r.ok) {
+              const rec = await r.json();
+              if (rec && rec.deviceId && rec.deviceId !== myDevId) {
+                stopMemberSessionHeartbeat();
+                adminAuth = null;
+                saveAdminSession();
+                applyAdminUI();
+                renderAll();
+                showToast('تم فصل جلستك لأن الحساب تفتح من جهاز آخر أو من طرف الأدمن.');
+                return;
+              }
+              if (!rec) {
+                // If admin explicitly kicked this session while we were connected
+                stopMemberSessionHeartbeat();
+                adminAuth = null;
+                saveAdminSession();
+                applyAdminUI();
+                renderAll();
+                showToast('تم إنهاء جلستك من طرف الأدمن.');
+                return;
+              }
+            }
+            await fetch(`${FIREBASE_DB_URL}/live_session/active_members/${mKey}.json`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ lastSeen: Date.now() })
+            });
+          } catch (e) {}
+        }
+
+        function startMemberSessionHeartbeat() {
+          stopMemberSessionHeartbeat();
+          if (!isMember()) return;
+          memberHeartbeatTimer = setInterval(pingMemberSessionLock, MEMBER_HEARTBEAT_MS);
+        }
+
+        // Resume heartbeat if page reloaded while logged in as member
+        if (isMember() && adminAuth && adminAuth.name) {
+          (async () => {
+            const mKey = getMemberSessionKey(adminAuth.name);
+            const myDevId = getVisitorId();
+            try {
+              const r = await fetch(`${FIREBASE_DB_URL}/live_session/active_members/${mKey}.json`);
+              const rec = r.ok ? await r.json() : null;
+              if (rec && rec.deviceId && rec.deviceId !== myDevId && (Date.now() - (rec.lastSeen || 0)) < MEMBER_SESSION_TTL_MS) {
+                adminAuth = null;
+                saveAdminSession();
+                applyAdminUI();
+                renderAll();
+                return;
+              }
+              await fetch(`${FIREBASE_DB_URL}/live_session/active_members/${mKey}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  name: adminAuth.name,
+                  deviceId: myDevId,
+                  deviceLabel: detectDeviceLabel(),
+                  loggedInAt: (rec && rec.loggedInAt) || Date.now(),
+                  lastSeen: Date.now()
+                })
+              });
+              startMemberSessionHeartbeat();
+            } catch (e) {}
+          })();
+        }
+
+        async function renderAdminActiveSessions() {
+          const listEl = document.getElementById('admin-active-sessions-list');
+          if (!listEl || !isAdmin()) return;
+          listEl.innerHTML = '<div class="text-[11px] text-slate-400">جاري فحص المتصلين...</div>';
+          try {
+            const r = await fetch(`${FIREBASE_DB_URL}/live_session/active_members.json`);
+            const data = r.ok ? (await r.json() || {}) : {};
+            const now = Date.now();
+            const entries = Object.entries(data).filter(([, v]) => v && (now - (v.lastSeen || 0)) < MEMBER_SESSION_TTL_MS);
+            if (!entries.length) {
+              listEl.innerHTML = '<div class="text-[11px] text-slate-500">ما كاين حتى منظم متصل حالياً.</div>';
               return;
             }
-            if (pin !== ORGANIZER_PIN) {
-              errEl.textContent = 'الكود السري غالط!';
+            listEl.innerHTML = entries.map(([mKey, v]) => `
+              <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-800">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-white truncate">${escapeHtml(v.name || mKey)}</div>
+                    <div class="text-[10px] text-slate-400">${escapeHtml(v.deviceLabel || 'جهاز')}</div>
+                  </div>
+                </div>
+                <button type="button" data-kick-member="${escapeHtml(mKey)}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-[10px] font-bold">فصل</button>
+              </div>
+            `).join('');
+          } catch (e) {
+            listEl.innerHTML = '<div class="text-[11px] text-rose-400">تعذر جلب الجلسات المتصلة.</div>';
+          }
+        }
+
+        const btnRefreshActiveSessions = document.getElementById('btn-refresh-active-sessions');
+        if (btnRefreshActiveSessions) {
+          btnRefreshActiveSessions.addEventListener('click', renderAdminActiveSessions);
+        }
+        const activeSessionsListEl = document.getElementById('admin-active-sessions-list');
+        if (activeSessionsListEl) {
+          activeSessionsListEl.addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-kick-member]');
+            if (!btn || !isAdmin()) return;
+            const mKey = btn.dataset.kickMember;
+            try {
+              await fetch(`${FIREBASE_DB_URL}/live_session/active_members/${encodeURIComponent(mKey)}.json`, { method: 'DELETE' });
+              showToast('تم فصل جلسة المنظم بنجاح.');
+              renderAdminActiveSessions();
+            } catch (err) {
+              showToast('تعذر فصل الجلسة.');
+            }
+          });
+        }
+
+        if (formMember) {
+          formMember.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('member-auth-error');
+            const submitBtn = document.getElementById('btn-member-submit');
+            const rawName = (document.getElementById('input-member-name').value || '').trim();
+            const pin = (document.getElementById('input-member-pin').value || '').trim();
+            const chosenName = resolveAuthorizedOrganizer(rawName);
+            if (!chosenName || pin !== ORGANIZER_PIN) {
+              errEl.textContent = 'الاسم أو الكود السري غير صحيح!';
               errEl.classList.remove('hidden');
               return;
             }
             errEl.classList.add('hidden');
-            adminAuth = { mode: 'member', name: chosenName, email: chosenName };
-            saveAdminSession();
-            rememberVisitorIdentity(chosenName, 'member');
-            trackSiteVisit(true);
-            applyAdminUI();
-            closeModal('modal-admin-auth');
-            document.getElementById('input-member-pin').value = '';
-            renderAll();
-            showToast(`مرحبا ${chosenName}! دخلتي كمنظم (ضيف).`);
+            if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = 'جاري التحقق من الجلسة...';
+            }
+            try {
+              const mKey = getMemberSessionKey(chosenName);
+              const myDevId = getVisitorId();
+              const checkResp = await fetch(`${FIREBASE_DB_URL}/live_session/active_members/${mKey}.json`);
+              if (checkResp.ok) {
+                const existing = await checkResp.json();
+                if (existing && existing.deviceId && existing.deviceId !== myDevId && (Date.now() - (existing.lastSeen || 0)) < MEMBER_SESSION_TTL_MS) {
+                  errEl.textContent = `حساب «${chosenName}» متصل حالياً من جهاز آخر (${existing.deviceLabel || 'جهاز آخر'}). ما يمكنش يدخل نفس الحساب من جوج أجهزة فنفس الوقت.`;
+                  errEl.classList.remove('hidden');
+                  return;
+                }
+              }
+              await fetch(`${FIREBASE_DB_URL}/live_session/active_members/${mKey}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  name: chosenName,
+                  deviceId: myDevId,
+                  deviceLabel: detectDeviceLabel(),
+                  loggedInAt: Date.now(),
+                  lastSeen: Date.now()
+                })
+              });
+              adminAuth = { mode: 'member', name: chosenName, email: chosenName };
+              saveAdminSession();
+              startMemberSessionHeartbeat();
+              rememberVisitorIdentity(chosenName, 'member');
+              trackSiteVisit(true);
+              applyAdminUI();
+              closeModal('modal-admin-auth');
+              document.getElementById('input-member-name').value = '';
+              document.getElementById('input-member-pin').value = '';
+              renderAll();
+              showToast(`مرحبا ${chosenName}! تم تسجيل الدخول بنجاح.`);
+            } catch (err) {
+              errEl.textContent = 'تعذر التحقق من الاتصال — تأكد من الأنترنت وعاود جرب.';
+              errEl.classList.remove('hidden');
+            } finally {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'تسجيل الدخول';
+              }
+            }
           });
         }
         document.getElementById('btn-admin-mode').addEventListener('click', () => {
           document.getElementById('admin-auth-error').classList.add('hidden');
+          document.getElementById('member-auth-error').classList.add('hidden');
           applyAdminUI();
           openModal('modal-admin-auth');
+          if (isAdmin()) renderAdminActiveSessions();
         });
 
         document.getElementById('btn-sync-now').addEventListener('click', () => {
@@ -7045,12 +7203,17 @@ Return ONLY valid JSON with this exact schema:
           await pushToCloud(true);
         });
 
-        document.getElementById('btn-admin-logout').addEventListener('click', () => {
+        document.getElementById('btn-admin-logout').addEventListener('click', async () => {
+          const prevMemberName = (adminAuth && adminAuth.mode === 'member') ? adminAuth.name : null;
+          stopMemberSessionHeartbeat();
           adminAuth = null;
           saveAdminSession();
           applyAdminUI();
           closeModal('modal-admin-auth');
-          showToast('تم الرجوع لوضع المشاهدة فقط');
+          if (prevMemberName) {
+            await releaseMemberSessionLock(prevMemberName);
+          }
+          showToast('تم تسجيل الخروج بنجاح');
         });
       }
 
