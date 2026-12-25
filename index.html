@@ -344,7 +344,9 @@
       }
     }
       @media (max-width: 767px) {
-      .desktop-header-only { display: none !important; }
+      .desktop-header-only,
+      #btn-toggle-live-mode,
+      #btn-open-quick-match { display: none !important; }
     }
   </style>
 </head>
@@ -1927,14 +1929,14 @@
         const label = document.getElementById('admin-mode-label');
         if (btn && label) {
           if (admin) {
-            btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs border border-emerald-500/40 transition';
-            label.textContent = 'أدمن رئيسي ✓';
+            btn.className = 'inline-flex items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-[11px] sm:text-xs border border-emerald-500/40 transition';
+            label.textContent = 'أدمن ✓';
           } else if (member) {
-            btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-xs border border-sky-500/45 transition';
-            label.textContent = `منظم • ${adminAuth.name}`;
+            btn.className = 'inline-flex items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-[11px] sm:text-xs border border-sky-500/45 transition';
+            label.textContent = adminAuth.name || 'منظم';
           } else {
-            btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition';
-            label.textContent = 'دخول / مشاهدة';
+            btn.className = 'inline-flex items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] sm:text-xs border border-slate-700 transition';
+            label.textContent = 'دخول';
           }
         }
         const loginView = document.getElementById('admin-login-view');
@@ -4613,15 +4615,15 @@
         const liveText = document.getElementById('btn-live-text');
         if (liveBtn && liveDot && liveText) {
           if (state.isLiveMode) {
-            liveBtn.className = 'organizer-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-black text-xs border border-rose-500/45 transition';
+            liveBtn.className = 'organizer-only desktop-header-only hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-black text-xs border border-rose-500/45 transition';
             liveDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-ping';
             liveText.textContent = 'إيقاف لايف';
           } else if (activeTournaments.length > 0) {
-            liveBtn.className = 'admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-bold text-xs border border-rose-500/35 transition';
+            liveBtn.className = 'organizer-only desktop-header-only hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-bold text-xs border border-rose-500/35 transition';
             liveDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-pulse';
             liveText.textContent = 'لايف (بطولة)';
           } else {
-            liveBtn.className = 'organizer-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 font-bold text-xs border border-slate-700/80 transition';
+            liveBtn.className = 'organizer-only desktop-header-only hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 font-bold text-xs border border-slate-700/80 transition';
             liveDot.className = 'w-2 h-2 rounded-full bg-slate-500';
             liveText.textContent = 'تشغيل لايف';
           }
