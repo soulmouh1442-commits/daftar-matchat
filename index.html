@@ -2199,7 +2199,7 @@
         currentActiveController = isControllerRecordActive(rec) ? rec : null;
         renderActiveControllerBadge(currentActiveController);
         if (isMember()) {
-          const myDevId = getVisitorId();
+          const myDevId = getOrCreateVisitorId();
           const kickedByAdmin = Boolean(currentActiveController && currentActiveController.role === 'admin');
           const lostControl = !currentActiveController || currentActiveController.deviceId !== myDevId;
           if (kickedByAdmin || lostControl) {
@@ -7059,12 +7059,12 @@ Return ONLY valid JSON with this exact schema:
         }
 
         async function claimControllerLock(role, displayName) {
-          const myDevId = getVisitorId();
+          const myDevId = getOrCreateVisitorId();
           const payload = {
             role,
             name: displayName,
             deviceId: myDevId,
-            deviceLabel: detectDeviceLabel(),
+            deviceLabel: detectDeviceOS(),
             loggedInAt: Date.now(),
             lastSeen: Date.now()
           };
@@ -7078,7 +7078,7 @@ Return ONLY valid JSON with this exact schema:
         }
 
         async function releaseControllerLock() {
-          const myDevId = getVisitorId();
+          const myDevId = getOrCreateVisitorId();
           try {
             const r = await fetch(`${FIREBASE_DB_URL}/live_session/active_controller.json?t=${Date.now()}`, { cache: 'no-store' });
             if (r.ok) {
@@ -7096,7 +7096,7 @@ Return ONLY valid JSON with this exact schema:
             stopControllerHeartbeat();
             return;
           }
-          const myDevId = getVisitorId();
+          const myDevId = getOrCreateVisitorId();
           try {
             const r = await fetch(`${FIREBASE_DB_URL}/live_session/active_controller.json?t=${Date.now()}`, { cache: 'no-store' });
             const rec = r.ok ? await r.json() : null;
@@ -7124,6 +7124,17 @@ Return ONLY valid JSON with this exact schema:
           controllerHeartbeatTimer = setInterval(pingControllerLock, CONTROLLER_HEARTBEAT_MS);
         }
 
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && (isAdmin() || isMember())) {
+            pingControllerLock();
+          }
+        });
+        window.addEventListener('focus', () => {
+          if (isAdmin() || isMember()) {
+            pingControllerLock();
+          }
+        });
+
         // Resume controller lock & heartbeat on page reload
         if (isAdmin()) {
           (async () => {
@@ -7134,7 +7145,7 @@ Return ONLY valid JSON with this exact schema:
           })();
         } else if (isMember() && adminAuth && adminAuth.name) {
           (async () => {
-            const myDevId = getVisitorId();
+            const myDevId = getOrCreateVisitorId();
             try {
               const r = await fetch(`${FIREBASE_DB_URL}/live_session/active_controller.json?t=${Date.now()}`, { cache: 'no-store' });
               const rec = r.ok ? await r.json() : null;
@@ -7154,7 +7165,11 @@ Return ONLY valid JSON with this exact schema:
           listEl.innerHTML = '<div class="text-[11px] text-slate-400">جاري فحص حالة التسيير...</div>';
           try {
             const r = await fetch(`${FIREBASE_DB_URL}/live_session/active_controller.json?t=${Date.now()}`, { cache: 'no-store' });
-            const rec = r.ok ? await r.json() : null;
+            let rec = r.ok ? await r.json() : null;
+            if (isAdmin() && (!isControllerRecordActive(rec) || rec.role !== 'admin')) {
+              await claimControllerLock('admin', 'الأدمن الرئيسي');
+              rec = currentActiveController;
+            }
             handleActiveControllerUpdate(rec);
             if (!isControllerRecordActive(rec)) {
               listEl.innerHTML = '<div class="text-[11px] text-slate-500">لا يوجد أي متحكم متصل حالياً.</div>';
@@ -7216,7 +7231,7 @@ Return ONLY valid JSON with this exact schema:
               submitBtn.textContent = 'جاري التحقق من الجلسة...';
             }
             try {
-              const myDevId = getVisitorId();
+              const myDevId = getOrCreateVisitorId();
               const checkResp = await fetch(`${FIREBASE_DB_URL}/live_session/active_controller.json?t=${Date.now()}`, { cache: 'no-store' });
               if (checkResp.ok) {
                 const existing = await checkResp.json();
