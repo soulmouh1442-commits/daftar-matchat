@@ -2200,11 +2200,10 @@
         } else if (sub.kind === 'tournament' && p.tournament) {
           state.tournaments.push(p.tournament);
         } else if (sub.kind === 'bracket_result' && p.tournamentId && p.slotKey) {
-          commitBracketResult(p.tournamentId, p.slotKey, Number(p.s1) || 0, Number(p.s2) || 0, p.winnerId, p.decider || null);
-          if (p.earlyStopMinute >= 1 && p.earlyStopMinute <= 45) {
-            const lastM = state.matches[state.matches.length - 1];
-            if (lastM) lastM.earlyStopMinute = p.earlyStopMinute;
-          }
+          commitBracketResult(p.tournamentId, p.slotKey, Number(p.s1) || 0, Number(p.s2) || 0, p.winnerId, p.decider || null, {
+            earlyStopMinute: (p.earlyStopMinute >= 1 && p.earlyStopMinute <= 45) ? p.earlyStopMinute : null,
+            breakdown: p.breakdown || null
+          });
         }
         saveState();
         await deletePendingSubmission(subId);
@@ -3235,6 +3234,25 @@
       }
 
       // ---------- Render Matches Log ----------
+      function readGoalPair(v) {
+        if (Array.isArray(v)) return [Number(v[0]) || 0, Number(v[1]) || 0];
+        if (v && typeof v === 'object') return [Number(v[0] ?? v['0']) || 0, Number(v[1] ?? v['1']) || 0];
+        return [0, 0];
+      }
+
+      function cloneBreakdown(b) {
+        if (!b || typeof b !== 'object') return null;
+        return {
+          h1: readGoalPair(b.h1),
+          h2: readGoalPair(b.h2),
+          et1: readGoalPair(b.et1),
+          et2: readGoalPair(b.et2),
+          hasExtraTime: Boolean(b.hasExtraTime),
+          penGoals: readGoalPair(b.penGoals),
+          events: Array.isArray(b.events) ? b.events.map(ev => ({ side: ev.side, period: ev.period, kind: ev.kind })) : []
+        };
+      }
+
       function ensureLiveBreakdown(lm) {
         if (!lm) return null;
         if (!lm.currentPeriod) lm.currentPeriod = 'h1';
@@ -3250,38 +3268,63 @@
           };
         }
         const b = lm.breakdown;
-        if (!Array.isArray(b.h1)) b.h1 = [0, 0];
-        if (!Array.isArray(b.h2)) b.h2 = [0, 0];
-        if (!Array.isArray(b.et1)) b.et1 = [0, 0];
-        if (!Array.isArray(b.et2)) b.et2 = [0, 0];
-        if (!Array.isArray(b.penGoals)) b.penGoals = [0, 0];
+        b.h1 = readGoalPair(b.h1);
+        b.h2 = readGoalPair(b.h2);
+        b.et1 = readGoalPair(b.et1);
+        b.et2 = readGoalPair(b.et2);
+        b.penGoals = readGoalPair(b.penGoals);
         if (!Array.isArray(b.events)) b.events = [];
         return b;
       }
 
-      function formatMatchBreakdownHtml(m, p1Obj, p2Obj) {
+      function isLiveFirstHalfMercy40(lm) {
+        if (!lm) return false;
+        const s1 = Number(lm.s1) || 0;
+        const s2 = Number(lm.s2) || 0;
+        if (!((s1 === 4 && s2 === 0) || (s2 === 4 && s1 === 0))) return false;
+        const curP = lm.currentPeriod || 'h1';
+        if (curP !== 'h1') return false;
+        const b = lm.breakdown;
+        if (b && typeof b === 'object') {
+          const h1 = readGoalPair(b.h1);
+          const h2 = readGoalPair(b.h2);
+          const et1 = readGoalPair(b.et1);
+          const et2 = readGoalPair(b.et2);
+          if ((h2[0] + h2[1] + et1[0] + et1[1] + et2[0] + et2[1]) > 0) return false;
+          if (!((h1[0] === 4 && h1[1] === 0) || (h1[1] === 4 && h1[0] === 0))) return false;
+        }
+        return true;
+      }
+
+      function formatMatchBreakdownHtml(m, p1Obj, p2Obj, compact = false) {
         const b = m && m.breakdown;
         if (!b || typeof b !== 'object') return '';
-        const h1 = Array.isArray(b.h1) ? b.h1 : [0, 0];
-        const h2 = Array.isArray(b.h2) ? b.h2 : [0, 0];
-        const et1 = Array.isArray(b.et1) ? b.et1 : [0, 0];
-        const et2 = Array.isArray(b.et2) ? b.et2 : [0, 0];
-        const pg = Array.isArray(b.penGoals) ? b.penGoals : [0, 0];
-        const hasPeriodGoals = (h1[0] + h1[1] + h2[0] + h2[1] + et1[0] + et1[1] + et2[0] + et2[1]) > 0;
-        const hasET = Boolean(b.hasExtraTime) || (et1[0] + et1[1] + et2[0] + et2[1]) > 0;
-        const hasPG = (pg[0] + pg[1]) > 0;
-        if (!hasPeriodGoals && !hasET && !hasPG) return '';
+        const h1 = readGoalPair(b.h1);
+        const h2 = readGoalPair(b.h2);
+        const et1 = readGoalPair(b.et1);
+        const et2 = readGoalPair(b.et2);
+        const pg = readGoalPair(b.penGoals);
+        const totalGoals = h1[0] + h1[1] + h2[0] + h2[1] + et1[0] + et1[1] + et2[0] + et2[1];
+        const etTotal = et1[0] + et1[1] + et2[0] + et2[1];
+        const hasET = Boolean(b.hasExtraTime) || etTotal > 0;
+        const totalPG = pg[0] + pg[1];
+        const hasPG = totalPG > 0;
+        if (totalGoals === 0 && !hasET && !hasPG) return '';
 
+        const scorePair = (a, c) => `<strong class="text-white inline-flex items-center gap-0.5"><span>${a}</span><span class="text-slate-500">-</span><span>${c}</span></strong>`;
         const chips = [];
-        if (hasPeriodGoals) {
-          chips.push(`<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">ش1 <strong class="text-white" dir="ltr">${h1[0]}-${h1[1]}</strong></span>`);
-          chips.push(`<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">ش2 <strong class="text-white" dir="ltr">${h2[0]}-${h2[1]}</strong></span>`);
+        if (totalGoals > 0) {
+          chips.push(`<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300 inline-flex items-center gap-1"><span>ش1</span>${scorePair(h1[0], h1[1])}</span>`);
+          if (!m.earlyStopMinute || (h2[0] + h2[1]) > 0) {
+            chips.push(`<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300 inline-flex items-center gap-1"><span>ش2</span>${scorePair(h2[0], h2[1])}</span>`);
+          }
         }
         if (hasET) {
-          const etTxt = (et1[0] + et1[1] + et2[0] + et2[1]) > 0
-            ? `إ1 (${et1[0]}-${et1[1]}) • إ2 (${et2[0]}-${et2[1]})`
-            : 'أشواط إضافية';
-          chips.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">⚡ ${etTxt}</span>`);
+          if (etTotal > 0) {
+            chips.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300 inline-flex items-center gap-1"><span>⚡ إ1</span>${scorePair(et1[0], et1[1])}<span>• إ2</span>${scorePair(et2[0], et2[1])}</span>`);
+          } else {
+            chips.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">⚡ أشواط إضافية</span>`);
+          }
         }
         if (hasPG) {
           const p1Name = p1Obj ? p1Obj.name : '1';
@@ -3289,9 +3332,18 @@
           const parts = [];
           if (pg[0] > 0) parts.push(`${escapeHtml(p1Name)} (${pg[0]})`);
           if (pg[1] > 0) parts.push(`${escapeHtml(p2Name)} (${pg[1]})`);
+          const normalGoals = Math.max(0, totalGoals - totalPG);
           chips.push(`<span class="px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-500/35 text-violet-200">🎯 بلانتي: ${parts.join(' • ')}</span>`);
+          if (!compact && normalGoals > 0) {
+            chips.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">⚽ عادي: ${normalGoals}</span>`);
+          }
+        } else if (!compact && totalGoals > 0) {
+          chips.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">⚽ أهداف عادية</span>`);
         }
-        return `<div class="mt-2 pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold">${chips.join('')}</div>`;
+        const wrapCls = compact
+          ? 'mt-1.5 pt-1.5 border-t border-slate-800/60 flex flex-wrap items-center justify-center gap-1 text-[9px] font-bold'
+          : 'mt-2 pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold';
+        return `<div class="${wrapCls}">${chips.join('')}</div>`;
       }
 
       function renderMatches() {
@@ -3424,6 +3476,7 @@
                 </div>
                 <span class="truncate text-left ${w2 ? 'font-black text-emerald-400' : 'font-semibold text-slate-400'}">${escapeHtml(p2.name)}</span>
               </div>
+              ${formatMatchBreakdownHtml(linkedMatch, p1, p2, true)}
             </div>
           `;
         }
@@ -4534,7 +4587,7 @@
         const typeLabel = lm.type === 'tournament'
           ? `🏆 ${escapeHtml(tourney ? tourney.name : 'مباراة بطولة')}${lm.slotLabel ? ' • ' + escapeHtml(lm.slotLabel) : ''}`
           : '🤝 مباراة ودية';
-        const isMercy40 = (Number(lm.s1) === 4 && Number(lm.s2) === 0) || (Number(lm.s2) === 4 && Number(lm.s1) === 0);
+        const isMercy40 = isLiveFirstHalfMercy40(lm);
         const bd = ensureLiveBreakdown(lm);
         const curP = lm.currentPeriod || 'h1';
         const periodLabels = { h1: 'الشوط 1', h2: 'الشوط 2', et1: 'إضافي 1', et2: 'إضافي 2' };
@@ -5062,10 +5115,10 @@
           const b = m && m.breakdown;
           if (!b || typeof b !== 'object') return;
           const sideIdx = m.p1 === pid ? 0 : 1;
-          const h1 = Array.isArray(b.h1) ? (Number(b.h1[sideIdx]) || 0) : 0;
-          const h2 = Array.isArray(b.h2) ? (Number(b.h2[sideIdx]) || 0) : 0;
-          const et = (Array.isArray(b.et1) ? (Number(b.et1[sideIdx]) || 0) : 0) + (Array.isArray(b.et2) ? (Number(b.et2[sideIdx]) || 0) : 0);
-          const pg = Array.isArray(b.penGoals) ? (Number(b.penGoals[sideIdx]) || 0) : 0;
+          const h1 = readGoalPair(b.h1)[sideIdx];
+          const h2 = readGoalPair(b.h2)[sideIdx];
+          const et = readGoalPair(b.et1)[sideIdx] + readGoalPair(b.et2)[sideIdx];
+          const pg = readGoalPair(b.penGoals)[sideIdx];
           if ((h1 + h2 + et + pg) > 0 || b.hasExtraTime) {
             trackedBreakdownCount++;
             goalsH1 += h1;
@@ -5230,21 +5283,25 @@
                 const penBoxes = (m.penWinner && m.pen1 != null && m.pen2 != null)
                   ? `<div class="flex items-center justify-center gap-1.5 mt-1" title="ضربات الترجيح"><span class="min-w-[18px] h-[16px] px-1 inline-flex items-center justify-center rounded text-[9px] font-black border ${m.penWinner === pid ? 'bg-amber-500/20 border-amber-400/55 text-amber-300' : 'bg-slate-900 border-slate-700/80 text-slate-400'}">${myPen}</span><span class="min-w-[18px] h-[16px] px-1 inline-flex items-center justify-center rounded text-[9px] font-black border ${m.penWinner !== pid ? 'bg-amber-500/20 border-amber-400/55 text-amber-300' : 'bg-slate-900 border-slate-700/80 text-slate-400'}">${oppPen}</span></div>`
                   : '';
+                const bdHtml = formatMatchBreakdownHtml(m, getPlayer(m.p1), getPlayer(m.p2), true);
                 return `
-                  <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-950/75 border border-slate-800/70 text-xs">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span class="form-badge ${badgeCls} shrink-0">${badgeTxt}</span>
-                      <span data-open-profile="${oppId}" class="font-extrabold text-slate-200 hover:text-emerald-300 cursor-pointer truncate">ضد ${escapeHtml(opp ? opp.name : 'لاعب')}</span>
-                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 shrink-0">${m.type === 'tournament' ? '🏆 بطولة' : '🤝 ودي'}</span>
-                      ${m.earlyStopMinute ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-black shrink-0">⚡ د ${m.earlyStopMinute} (${formatRealHalfTime(m.earlyStopMinute)})</span>` : ''}
-                    </div>
-                    <div class="flex items-center gap-2.5 shrink-0">
-                      <div class="flex flex-col items-center">
-                        <span class="min-w-[58px] inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 font-black text-white"><span class="${won ? 'text-emerald-400' : lost ? 'text-rose-400' : 'text-amber-300'}">${myS}</span><span class="text-slate-500">-</span><span>${oppS}</span></span>
-                        ${penBoxes}
+                  <div class="px-2.5 py-2 rounded-xl bg-slate-950/75 border border-slate-800/70 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="form-badge ${badgeCls} shrink-0">${badgeTxt}</span>
+                        <span data-open-profile="${oppId}" class="font-extrabold text-slate-200 hover:text-emerald-300 cursor-pointer truncate">ضد ${escapeHtml(opp ? opp.name : 'لاعب')}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 shrink-0">${m.type === 'tournament' ? '🏆 بطولة' : '🤝 ودي'}</span>
+                        ${m.earlyStopMinute ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-black shrink-0">⚡ د ${m.earlyStopMinute} (${formatRealHalfTime(m.earlyStopMinute)})</span>` : ''}
                       </div>
-                      <span class="text-[10px] text-slate-500 hidden sm:inline" dir="ltr">${escapeHtml(m.date || '')}</span>
+                      <div class="flex items-center gap-2.5 shrink-0">
+                        <div class="flex flex-col items-center">
+                          <span class="min-w-[58px] inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 font-black text-white"><span class="${won ? 'text-emerald-400' : lost ? 'text-rose-400' : 'text-amber-300'}">${myS}</span><span class="text-slate-500">-</span><span>${oppS}</span></span>
+                          ${penBoxes}
+                        </div>
+                        <span class="text-[10px] text-slate-500 hidden sm:inline" dir="ltr">${escapeHtml(m.date || '')}</span>
+                      </div>
                     </div>
+                    ${bdHtml}
                   </div>
                 `;
               }).join('') || '<div class="text-xs text-slate-500 text-center py-3">ما كاين حتى ماتش فهاد الفلتر</div>'}
@@ -5276,7 +5333,7 @@
       }
 
       // ---------- Bracket Commit Logic ----------
-      function commitBracketResult(tid, slotKey, s1, s2, winnerId, deciderInfo = null) {
+      function commitBracketResult(tid, slotKey, s1, s2, winnerId, deciderInfo = null, extraMeta = null) {
         const isDraft = isDraftTournament(tid);
         const t = findAnyTournament(tid);
         if (!t || !t.bracket || !t.bracket[slotKey]) return;
@@ -5315,6 +5372,21 @@
           matchObj.pen1 = deciderInfo.tb1;
           matchObj.pen2 = deciderInfo.tb2;
           matchObj.penWinner = winnerId;
+        }
+        if (extraMeta && extraMeta.earlyStopMinute >= 1 && extraMeta.earlyStopMinute <= 45) {
+          matchObj.earlyStopMinute = extraMeta.earlyStopMinute;
+        }
+        if (extraMeta && extraMeta.breakdown) {
+          matchObj.breakdown = cloneBreakdown(extraMeta.breakdown);
+        }
+        if (deciderInfo && deciderInfo.mode === 'et') {
+          const b = matchObj.breakdown || { h1: [0, 0], h2: [0, 0], et1: [0, 0], et2: [0, 0], hasExtraTime: true, penGoals: [0, 0], events: [] };
+          b.hasExtraTime = true;
+          const curEt = readGoalPair(b.et1)[0] + readGoalPair(b.et1)[1] + readGoalPair(b.et2)[0] + readGoalPair(b.et2)[1];
+          if (curEt === 0 && (deciderInfo.tb1 > 0 || deciderInfo.tb2 > 0)) {
+            b.et1 = [Number(deciderInfo.tb1) || 0, Number(deciderInfo.tb2) || 0];
+          }
+          matchObj.breakdown = b;
         }
         if (isDraft) {
           if (!Array.isArray(t.draftMatches)) t.draftMatches = [];
@@ -5908,6 +5980,7 @@
             const pk = periodBtn.dataset.livePeriod;
             const bd = ensureLiveBreakdown(state.liveMatch);
             state.liveMatch.currentPeriod = pk;
+            if (pk !== 'h1' && state.liveMatch.earlyStopMinute) delete state.liveMatch.earlyStopMinute;
             if (pk === 'et1' || pk === 'et2') bd.hasExtraTime = true;
             if (isAdmin()) saveState();
             else { saveState(true); pushLiveSession(); }
@@ -6038,11 +6111,13 @@
               const s2 = Number(lm.s2) || 0;
               const mercyInput = document.getElementById('live-mercy-minute');
               const mercyMin = mercyInput ? parseInt(mercyInput.value, 10) : NaN;
-              const isMercy40 = (s1 === 4 && s2 === 0) || (s2 === 4 && s1 === 0);
+              const isMercy40 = isLiveFirstHalfMercy40(lm);
+              const mercyValid = (isMercy40 && mercyMin >= 1 && mercyMin <= 45) ? mercyMin : null;
+              const savedBreakdown = cloneBreakdown(lm.breakdown);
 
               if (isMember() && lm.tournamentId && lm.slotKey && isDraftTournament(lm.tournamentId)) {
                 if (s1 === s2) {
-                  pendingTiebreaker = { tid: lm.tournamentId, slotKey: lm.slotKey, s1, s2, p1: lm.p1, p2: lm.p2 };
+                  pendingTiebreaker = { tid: lm.tournamentId, slotKey: lm.slotKey, s1, s2, p1: lm.p1, p2: lm.p2, breakdown: savedBreakdown };
                   document.getElementById('tb-desc').textContent = `الوقت الأصلي سالا بالتعادل (${s1} - ${s2}). اختار كيفاش تحسم الماتش:`;
                   document.getElementById('tb-p1-name').textContent = getPlayer(lm.p1).name;
                   document.getElementById('tb-p2-name').textContent = getPlayer(lm.p2).name;
@@ -6054,14 +6129,7 @@
                   return;
                 }
                 const winnerId = s1 > s2 ? lm.p1 : lm.p2;
-                commitBracketResult(lm.tournamentId, lm.slotKey, s1, s2, winnerId, null);
-                if (state.liveTournament && Array.isArray(state.liveTournament.draftMatches)) {
-                  const lastDM = state.liveTournament.draftMatches[state.liveTournament.draftMatches.length - 1];
-                  if (lastDM) {
-                    if (isMercy40 && mercyMin >= 1 && mercyMin <= 45) lastDM.earlyStopMinute = mercyMin;
-                    if (lm.breakdown) lastDM.breakdown = lm.breakdown;
-                  }
-                }
+                commitBracketResult(lm.tournamentId, lm.slotKey, s1, s2, winnerId, null, { earlyStopMinute: mercyValid, breakdown: savedBreakdown });
                 state.liveMatch = null;
                 saveState(true);
                 pushLiveSession();
@@ -6071,7 +6139,6 @@
               if (isMember()) {
                 const p1Name = getPlayer(lm.p1).name;
                 const p2Name = getPlayer(lm.p2).name;
-                const mercyValid = (isMercy40 && mercyMin >= 1 && mercyMin <= 45) ? mercyMin : null;
                 const mercyTxt = mercyValid ? ` • ⚡ ش1 د ${mercyValid} (${formatRealHalfTime(mercyValid)})` : '';
                 state.liveMatch = null;
                 saveState(true);
@@ -6084,7 +6151,7 @@
                   }
                   const winnerId = s1 > s2 ? lm.p1 : lm.p2;
                   const summary = `${p1Name} ${s1} - ${s2} ${p2Name}${lm.slotLabel ? ' (' + lm.slotLabel + ')' : ''}${mercyTxt}`;
-                  submitPendingItem('bracket_result', summary, { tournamentId: lm.tournamentId, slotKey: lm.slotKey, s1, s2, winnerId, decider: null, earlyStopMinute: mercyValid });
+                  submitPendingItem('bracket_result', summary, { tournamentId: lm.tournamentId, slotKey: lm.slotKey, s1, s2, winnerId, decider: null, earlyStopMinute: mercyValid, breakdown: savedBreakdown });
                 } else {
                   const pendingMatch = {
                     id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -6096,7 +6163,7 @@
                     createdAt: Date.now()
                   };
                   if (mercyValid) pendingMatch.earlyStopMinute = mercyValid;
-                  if (lm.breakdown) pendingMatch.breakdown = lm.breakdown;
+                  if (savedBreakdown) pendingMatch.breakdown = savedBreakdown;
                   const summary = `${p1Name} ${s1} - ${s2} ${p2Name} (${pendingMatch.type === 'tournament' ? 'بطولة' : 'ودي'})${mercyTxt}`;
                   submitPendingItem('match', summary, { match: pendingMatch });
                 }
@@ -6104,7 +6171,7 @@
               }
               if (lm.tournamentId && lm.slotKey) {
                 if (s1 === s2) {
-                  pendingTiebreaker = { tid: lm.tournamentId, slotKey: lm.slotKey, s1, s2, p1: lm.p1, p2: lm.p2 };
+                  pendingTiebreaker = { tid: lm.tournamentId, slotKey: lm.slotKey, s1, s2, p1: lm.p1, p2: lm.p2, breakdown: savedBreakdown };
                   document.getElementById('tb-desc').textContent = `الوقت الأصلي سالا بالتعادل (${s1} - ${s2}). اختار كيفاش تحسم الماتش:`;
                   document.getElementById('tb-p1-name').textContent = getPlayer(lm.p1).name;
                   document.getElementById('tb-p2-name').textContent = getPlayer(lm.p2).name;
@@ -6115,12 +6182,7 @@
                   return;
                 }
                 const winnerId = s1 > s2 ? lm.p1 : lm.p2;
-                commitBracketResult(lm.tournamentId, lm.slotKey, s1, s2, winnerId, null);
-                const lastM = state.matches[state.matches.length - 1];
-                if (lastM) {
-                  if (isMercy40 && mercyMin >= 1 && mercyMin <= 45) lastM.earlyStopMinute = mercyMin;
-                  if (lm.breakdown) lastM.breakdown = lm.breakdown;
-                }
+                commitBracketResult(lm.tournamentId, lm.slotKey, s1, s2, winnerId, null, { earlyStopMinute: mercyValid, breakdown: savedBreakdown });
                 state.liveMatch = null;
                 saveState();
                 renderAll();
@@ -6132,16 +6194,14 @@
                   p2: lm.p2,
                   s1,
                   s2,
-                  breakdown: lm.breakdown || undefined,
                   type: lm.type || 'friendly',
                   tournamentId: lm.tournamentId || null,
                   date: todayISO(),
-                  note: isMercy40 && mercyMin >= 1 && mercyMin <= 45 ? `توقيف الشوط الأول • د ${mercyMin} (${formatRealHalfTime(mercyMin)})` : 'سجلت مباشرة (لايف)',
+                  note: mercyValid ? `توقيف الشوط الأول • د ${mercyValid} (${formatRealHalfTime(mercyValid)})` : 'سجلت مباشرة (لايف)',
                   createdAt: Date.now()
                 };
-                if (isMercy40 && mercyMin >= 1 && mercyMin <= 45) {
-                  newMatch.earlyStopMinute = mercyMin;
-                }
+                if (mercyValid) newMatch.earlyStopMinute = mercyValid;
+                if (savedBreakdown) newMatch.breakdown = savedBreakdown;
                 state.matches.push(newMatch);
                 state.liveMatch = null;
                 saveState();
@@ -6330,11 +6390,11 @@
             return;
           }
           errEl.classList.add('hidden');
-          const { tid, slotKey, s1, s2, p1, p2 } = pendingTiebreaker;
+          const { tid, slotKey, s1, s2, p1, p2, breakdown } = pendingTiebreaker;
           const winnerId = tb1 > tb2 ? p1 : p2;
           pendingTiebreaker = null;
           closeModal('modal-tiebreaker');
-          commitBracketResult(tid, slotKey, s1, s2, winnerId, { mode, tb1, tb2 });
+          commitBracketResult(tid, slotKey, s1, s2, winnerId, { mode, tb1, tb2 }, breakdown ? { breakdown } : null);
         });
 
         // Submit Add Match
