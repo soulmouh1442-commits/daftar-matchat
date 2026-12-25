@@ -881,6 +881,47 @@
           </div>
         </div>
 
+        <!-- Optional Half/Extra-Time & In-Match Penalty Goal Breakdown -->
+        <details id="match-breakdown-details" class="rounded-xl bg-slate-900/75 border border-slate-800 p-3">
+          <summary class="cursor-pointer select-none flex items-center justify-between text-xs font-extrabold text-sky-300">
+            <span>📊 تفاصيل الأشواط والبلانتيات وسط الماتش (اختياري)</span>
+            <span class="text-[10px] text-slate-400 font-bold">ش1 • ش2 • إضافي • 🎯</span>
+          </summary>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 space-y-2.5 text-center">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <input id="match-h1-p1" type="number" min="0" max="99" placeholder="0" class="w-full h-8 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-black text-emerald-300" />
+              <span class="text-[11px] font-bold text-slate-300 px-1.5">الشوط 1</span>
+              <input id="match-h1-p2" type="number" min="0" max="99" placeholder="0" class="w-full h-8 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-black text-sky-300" />
+            </div>
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <input id="match-h2-p1" type="number" min="0" max="99" placeholder="0" class="w-full h-8 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-black text-emerald-300" />
+              <span class="text-[11px] font-bold text-slate-300 px-1.5">الشوط 2</span>
+              <input id="match-h2-p2" type="number" min="0" max="99" placeholder="0" class="w-full h-8 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-black text-sky-300" />
+            </div>
+            <label class="flex items-center justify-center gap-2 text-[11px] font-bold text-amber-300 cursor-pointer pt-1">
+              <input id="match-has-et" type="checkbox" class="accent-amber-500 w-3.5 h-3.5 rounded" />
+              <span>⚡ الماتش دخل للأشواط الإضافية</span>
+            </label>
+            <div id="match-et-inputs" class="hidden space-y-2">
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <input id="match-et1-p1" type="number" min="0" max="99" placeholder="0" class="w-full h-8 bg-slate-950 border border-amber-500/35 rounded-lg text-center text-xs font-black text-amber-200" />
+                <span class="text-[11px] font-bold text-amber-300 px-1.5">إضافي 1</span>
+                <input id="match-et1-p2" type="number" min="0" max="99" placeholder="0" class="w-full h-8 bg-slate-950 border border-amber-500/35 rounded-lg text-center text-xs font-black text-amber-200" />
+              </div>
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <input id="match-et2-p1" type="number" min="0" max="99" placeholder="0" class="w-full h-8 bg-slate-950 border border-amber-500/35 rounded-lg text-center text-xs font-black text-amber-200" />
+                <span class="text-[11px] font-bold text-amber-300 px-1.5">إضافي 2</span>
+                <input id="match-et2-p2" type="number" min="0" max="99" placeholder="0" class="w-full h-8 bg-slate-950 border border-amber-500/35 rounded-lg text-center text-xs font-black text-amber-200" />
+              </div>
+            </div>
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-1 border-t border-slate-800/80">
+              <input id="match-pg1" type="number" min="0" max="99" placeholder="0" class="w-full h-8 bg-slate-950 border border-violet-500/35 rounded-lg text-center text-xs font-black text-violet-300" />
+              <span class="text-[11px] font-bold text-violet-300 px-1">🎯 أهداف بلانتي</span>
+              <input id="match-pg2" type="number" min="0" max="99" placeholder="0" class="w-full h-8 bg-slate-950 border border-violet-500/35 rounded-lg text-center text-xs font-black text-violet-300" />
+            </div>
+          </div>
+        </details>
+
         <!-- Optional Penalties when Draw -->
         <div id="match-penalties-box" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 space-y-2">
           <label class="flex items-center gap-2 text-xs font-bold text-amber-300 cursor-pointer">
@@ -3180,6 +3221,65 @@
       }
 
       // ---------- Render Matches Log ----------
+      function ensureLiveBreakdown(lm) {
+        if (!lm) return null;
+        if (!lm.currentPeriod) lm.currentPeriod = 'h1';
+        if (!lm.breakdown || typeof lm.breakdown !== 'object') {
+          lm.breakdown = {
+            h1: [0, 0],
+            h2: [0, 0],
+            et1: [0, 0],
+            et2: [0, 0],
+            hasExtraTime: false,
+            penGoals: [0, 0],
+            events: []
+          };
+        }
+        const b = lm.breakdown;
+        if (!Array.isArray(b.h1)) b.h1 = [0, 0];
+        if (!Array.isArray(b.h2)) b.h2 = [0, 0];
+        if (!Array.isArray(b.et1)) b.et1 = [0, 0];
+        if (!Array.isArray(b.et2)) b.et2 = [0, 0];
+        if (!Array.isArray(b.penGoals)) b.penGoals = [0, 0];
+        if (!Array.isArray(b.events)) b.events = [];
+        return b;
+      }
+
+      function formatMatchBreakdownHtml(m, p1Obj, p2Obj) {
+        const b = m && m.breakdown;
+        if (!b || typeof b !== 'object') return '';
+        const h1 = Array.isArray(b.h1) ? b.h1 : [0, 0];
+        const h2 = Array.isArray(b.h2) ? b.h2 : [0, 0];
+        const et1 = Array.isArray(b.et1) ? b.et1 : [0, 0];
+        const et2 = Array.isArray(b.et2) ? b.et2 : [0, 0];
+        const pg = Array.isArray(b.penGoals) ? b.penGoals : [0, 0];
+        const hasPeriodGoals = (h1[0] + h1[1] + h2[0] + h2[1] + et1[0] + et1[1] + et2[0] + et2[1]) > 0;
+        const hasET = Boolean(b.hasExtraTime) || (et1[0] + et1[1] + et2[0] + et2[1]) > 0;
+        const hasPG = (pg[0] + pg[1]) > 0;
+        if (!hasPeriodGoals && !hasET && !hasPG) return '';
+
+        const chips = [];
+        if (hasPeriodGoals) {
+          chips.push(`<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">ش1 <strong class="text-white" dir="ltr">${h1[0]}-${h1[1]}</strong></span>`);
+          chips.push(`<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">ش2 <strong class="text-white" dir="ltr">${h2[0]}-${h2[1]}</strong></span>`);
+        }
+        if (hasET) {
+          const etTxt = (et1[0] + et1[1] + et2[0] + et2[1]) > 0
+            ? `إ1 (${et1[0]}-${et1[1]}) • إ2 (${et2[0]}-${et2[1]})`
+            : 'أشواط إضافية';
+          chips.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">⚡ ${etTxt}</span>`);
+        }
+        if (hasPG) {
+          const p1Name = p1Obj ? p1Obj.name : '1';
+          const p2Name = p2Obj ? p2Obj.name : '2';
+          const parts = [];
+          if (pg[0] > 0) parts.push(`${escapeHtml(p1Name)} (${pg[0]})`);
+          if (pg[1] > 0) parts.push(`${escapeHtml(p2Name)} (${pg[1]})`);
+          chips.push(`<span class="px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-500/35 text-violet-200">🎯 بلانتي: ${parts.join(' • ')}</span>`);
+        }
+        return `<div class="mt-2 pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold">${chips.join('')}</div>`;
+      }
+
       function renderMatches() {
         const list = document.getElementById('matches-list');
         let filtered = [...state.matches].sort((a, b) => {
@@ -3262,6 +3362,7 @@
                   <span class="truncate text-sm sm:text-base ${p2Win ? 'font-black text-emerald-400' : 'font-bold text-slate-200'}">${escapeHtml(p2.name)}</span>
                 </div>
               </div>
+              ${formatMatchBreakdownHtml(m, p1, p2)}
             </div>
           `;
         }).join('');
@@ -4420,13 +4521,25 @@
           ? `🏆 ${escapeHtml(tourney ? tourney.name : 'مباراة بطولة')}${lm.slotLabel ? ' • ' + escapeHtml(lm.slotLabel) : ''}`
           : '🤝 مباراة ودية';
         const isMercy40 = (Number(lm.s1) === 4 && Number(lm.s2) === 0) || (Number(lm.s2) === 4 && Number(lm.s1) === 0);
+        const bd = ensureLiveBreakdown(lm);
+        const curP = lm.currentPeriod || 'h1';
+        const periodLabels = { h1: 'الشوط 1', h2: 'الشوط 2', et1: 'إضافي 1', et2: 'إضافي 2' };
+        const periodButtonsHtml = ['h1', 'h2', 'et1', 'et2'].map(pk => {
+          const active = curP === pk;
+          const isET = pk.startsWith('et');
+          const cls = active
+            ? (isET ? 'bg-amber-500/25 border-amber-400/60 text-amber-200' : 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200')
+            : 'bg-slate-900/90 border-slate-700/80 text-slate-400 hover:text-white';
+          return `<button type="button" data-live-period="${pk}" class="px-2.5 py-1 rounded-lg border text-[11px] font-black transition ${cls}">${periodLabels[pk]}</button>`;
+        }).join('');
+        const liveBreakdownStrip = formatMatchBreakdownHtml(lm, p1, p2);
 
         el.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-200 text-xs font-black">
                 <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
-                <span>مباراة في طور اللعب • LIVE</span>
+                <span>مباشر • ${periodLabels[curP] || 'الشوط 1'}</span>
               </span>
               <span class="text-xs font-bold text-slate-300">${typeLabel}</span>
             </div>
@@ -4439,34 +4552,48 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4">
-            <div class="flex flex-col items-center sm:flex-row sm:justify-end gap-2 min-w-0">
-              <span class="font-black text-sm sm:text-lg text-white truncate">${escapeHtml(p1.name)}</span>
-              <span class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black text-white shrink-0 shadow-md" style="background:${p1.color}">${escapeHtml(p1.name.charAt(0))}</span>
-            </div>
+          <div class="organizer-only flex flex-wrap items-center justify-center gap-1.5 bg-slate-950/70 border border-slate-800/80 rounded-xl px-2.5 py-2">
+            <span class="text-[10px] font-bold text-slate-400 ml-1">الشوط الحالي:</span>
+            ${periodButtonsHtml}
+          </div>
 
-            <div class="flex flex-col items-center gap-2">
-              <div class="flex items-center gap-2 sm:gap-3">
-                <div class="organizer-only flex flex-col gap-1">
-                  <button type="button" data-live-score="s1:1" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/45 text-emerald-300 font-black text-sm">+</button>
-                  <button type="button" data-live-score="s1:-1" class="w-7 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-black text-xs">-</button>
-                </div>
-                <div class="min-w-[96px] px-4 py-2 rounded-2xl bg-slate-900 border border-rose-500/40 font-black text-2xl sm:text-3xl text-white inline-flex items-center justify-center gap-3 shadow-inner">
-                  <span class="text-emerald-300">${lm.s1}</span>
-                  <span class="text-slate-500 text-xl">-</span>
-                  <span class="text-sky-300">${lm.s2}</span>
-                </div>
-                <div class="organizer-only flex flex-col gap-1">
-                  <button type="button" data-live-score="s2:1" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/45 text-emerald-300 font-black text-sm">+</button>
-                  <button type="button" data-live-score="s2:-1" class="w-7 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-black text-xs">-</button>
+          <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+              <div class="flex flex-col items-center sm:flex-row sm:justify-end gap-2 min-w-0">
+                <span class="font-black text-sm sm:text-lg text-white truncate">${escapeHtml(p1.name)}</span>
+                <span class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black text-white shrink-0 shadow-md" style="background:${p1.color}">${escapeHtml(p1.name.charAt(0))}</span>
+              </div>
+
+              <div class="flex flex-col items-center gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-3">
+                  <div class="organizer-only flex flex-col gap-1">
+                    <div class="flex items-center gap-1">
+                      <button type="button" data-live-score="s1:1:normal" title="هدف عادي" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/45 text-emerald-300 font-black text-sm">+</button>
+                      <button type="button" data-live-score="s1:1:penalty" title="هدف بضربة جزاء (بلانتي)" class="w-7 h-7 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-500/45 text-violet-200 font-black text-xs">🎯</button>
+                    </div>
+                    <button type="button" data-live-score="s1:-1:undo" title="تراجع عن هدف" class="w-full h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-black text-xs">-</button>
+                  </div>
+                  <div class="min-w-[84px] sm:min-w-[96px] px-3 sm:px-4 py-2 rounded-2xl bg-slate-900 border border-rose-500/40 font-black text-2xl sm:text-3xl text-white inline-flex items-center justify-center gap-2.5 shadow-inner">
+                    <span class="text-emerald-300">${lm.s1}</span>
+                    <span class="text-slate-500 text-xl">-</span>
+                    <span class="text-sky-300">${lm.s2}</span>
+                  </div>
+                  <div class="organizer-only flex flex-col gap-1">
+                    <div class="flex items-center gap-1">
+                      <button type="button" data-live-score="s2:1:normal" title="هدف عادي" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/45 text-emerald-300 font-black text-sm">+</button>
+                      <button type="button" data-live-score="s2:1:penalty" title="هدف بضربة جزاء (بلانتي)" class="w-7 h-7 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-500/45 text-violet-200 font-black text-xs">🎯</button>
+                    </div>
+                    <button type="button" data-live-score="s2:-1:undo" title="تراجع عن هدف" class="w-full h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-black text-xs">-</button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div class="flex flex-col-reverse items-center sm:flex-row sm:justify-start gap-2 min-w-0">
-              <span class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black text-white shrink-0 shadow-md" style="background:${p2.color}">${escapeHtml(p2.name.charAt(0))}</span>
-              <span class="font-black text-sm sm:text-lg text-white truncate">${escapeHtml(p2.name)}</span>
+              <div class="flex flex-col-reverse items-center sm:flex-row sm:justify-start gap-2 min-w-0">
+                <span class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black text-white shrink-0 shadow-md" style="background:${p2.color}">${escapeHtml(p2.name.charAt(0))}</span>
+                <span class="font-black text-sm sm:text-lg text-white truncate">${escapeHtml(p2.name)}</span>
+              </div>
             </div>
+            ${liveBreakdownStrip}
           </div>
 
           <div class="px-1">${renderAiOddsBarHtml(p1, p2, false, { s1: lm.s1, s2: lm.s2 })}</div>
@@ -4915,6 +5042,51 @@
           { label: 'حسم النهائيات', val: finalsPlayed.length > 0 ? `${finalsWon}/${finalsPlayed.length} (${finalsRate}%)` : '—', pct: finalsRate, color: 'bg-violet-400' }
         ];
 
+        // Goal Period & Penalty Breakdown Stats
+        let goalsH1 = 0, goalsH2 = 0, goalsET = 0, penGoalsTotal = 0, trackedBreakdownCount = 0;
+        playerMatches.forEach(m => {
+          const b = m && m.breakdown;
+          if (!b || typeof b !== 'object') return;
+          const sideIdx = m.p1 === pid ? 0 : 1;
+          const h1 = Array.isArray(b.h1) ? (Number(b.h1[sideIdx]) || 0) : 0;
+          const h2 = Array.isArray(b.h2) ? (Number(b.h2[sideIdx]) || 0) : 0;
+          const et = (Array.isArray(b.et1) ? (Number(b.et1[sideIdx]) || 0) : 0) + (Array.isArray(b.et2) ? (Number(b.et2[sideIdx]) || 0) : 0);
+          const pg = Array.isArray(b.penGoals) ? (Number(b.penGoals[sideIdx]) || 0) : 0;
+          if ((h1 + h2 + et + pg) > 0 || b.hasExtraTime) {
+            trackedBreakdownCount++;
+            goalsH1 += h1;
+            goalsH2 += h2;
+            goalsET += et;
+            penGoalsTotal += pg;
+          }
+        });
+        const breakdownProfileCardHtml = trackedBreakdownCount > 0 ? `
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-white">📊 توزيع الأهداف حسب الأشواط والبلانتيات</span>
+              <span class="text-[10px] text-slate-400 font-bold">من ${trackedBreakdownCount} ماتش مفصّل</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="rounded-xl bg-slate-950 border border-slate-800 p-2">
+                <div class="text-[10px] text-slate-400 font-bold">الشوط 1</div>
+                <div class="text-base font-black text-emerald-300">${goalsH1}</div>
+              </div>
+              <div class="rounded-xl bg-slate-950 border border-slate-800 p-2">
+                <div class="text-[10px] text-slate-400 font-bold">الشوط 2</div>
+                <div class="text-base font-black text-sky-300">${goalsH2}</div>
+              </div>
+              <div class="rounded-xl bg-slate-950 border border-amber-500/25 p-2">
+                <div class="text-[10px] text-amber-300/80 font-bold">إضافي</div>
+                <div class="text-base font-black text-amber-300">${goalsET}</div>
+              </div>
+              <div class="rounded-xl bg-slate-950 border border-violet-500/25 p-2">
+                <div class="text-[10px] text-violet-300/80 font-bold">🎯 بلانتي</div>
+                <div class="text-base font-black text-violet-300">${penGoalsTotal}</div>
+              </div>
+            </div>
+          </div>
+        ` : '';
+
         // Build Body HTML
         bodyEl.innerHTML = `
           <!-- Quick Summary Strip -->
@@ -4969,6 +5141,8 @@
               `).join('')}
             </div>
           </div>
+
+          ${breakdownProfileCardHtml}
 
           <!-- Favorite Victim vs Nemesis -->
           ${(favoriteVictim || nemesis) ? `
@@ -5714,12 +5888,58 @@
             return;
           }
 
+          const periodBtn = e.target.closest('[data-live-period]');
+          if (periodBtn && state.liveMatch) {
+            if (!canOrganize()) return;
+            const pk = periodBtn.dataset.livePeriod;
+            const bd = ensureLiveBreakdown(state.liveMatch);
+            state.liveMatch.currentPeriod = pk;
+            if (pk === 'et1' || pk === 'et2') bd.hasExtraTime = true;
+            if (isAdmin()) saveState();
+            else { saveState(true); pushLiveSession(); }
+            renderLiveMatchBanner();
+            return;
+          }
+
           const scoreBtn = e.target.closest('[data-live-score]');
           if (scoreBtn && state.liveMatch) {
             if (!canOrganize()) return;
-            const [key, deltaStr] = scoreBtn.dataset.liveScore.split(':');
-            const delta = parseInt(deltaStr, 10) || 0;
-            state.liveMatch[key] = Math.max(0, (Number(state.liveMatch[key]) || 0) + delta);
+            const parts = scoreBtn.dataset.liveScore.split(':');
+            const key = parts[0];
+            const delta = parseInt(parts[1], 10) || 0;
+            const kind = parts[2] || 'normal';
+            const sideIdx = key === 's1' ? 0 : 1;
+            const sideName = key === 's1' ? 'p1' : 'p2';
+            const bd = ensureLiveBreakdown(state.liveMatch);
+            const curP = state.liveMatch.currentPeriod || 'h1';
+
+            if (delta > 0) {
+              state.liveMatch[key] = (Number(state.liveMatch[key]) || 0) + 1;
+              bd[curP][sideIdx] = (Number(bd[curP][sideIdx]) || 0) + 1;
+              if (curP === 'et1' || curP === 'et2') bd.hasExtraTime = true;
+              if (kind === 'penalty') {
+                bd.penGoals[sideIdx] = (Number(bd.penGoals[sideIdx]) || 0) + 1;
+              }
+              bd.events.push({ side: sideName, period: curP, kind });
+            } else if (delta < 0 && (Number(state.liveMatch[key]) || 0) > 0) {
+              state.liveMatch[key] = Math.max(0, (Number(state.liveMatch[key]) || 0) - 1);
+              let popped = null;
+              for (let i = bd.events.length - 1; i >= 0; i--) {
+                if (bd.events[i] && bd.events[i].side === sideName) {
+                  popped = bd.events.splice(i, 1)[0];
+                  break;
+                }
+              }
+              if (popped) {
+                const pp = popped.period || curP;
+                if (bd[pp]) bd[pp][sideIdx] = Math.max(0, (Number(bd[pp][sideIdx]) || 0) - 1);
+                if (popped.kind === 'penalty') {
+                  bd.penGoals[sideIdx] = Math.max(0, (Number(bd.penGoals[sideIdx]) || 0) - 1);
+                }
+              } else if (bd[curP] && bd[curP][sideIdx] > 0) {
+                bd[curP][sideIdx] = Math.max(0, bd[curP][sideIdx] - 1);
+              }
+            }
             if (isAdmin()) saveState();
             else { saveState(true); pushLiveSession(); }
             renderLiveMatchBanner();
@@ -5821,9 +6041,12 @@
                 }
                 const winnerId = s1 > s2 ? lm.p1 : lm.p2;
                 commitBracketResult(lm.tournamentId, lm.slotKey, s1, s2, winnerId, null);
-                if (isMercy40 && mercyMin >= 1 && mercyMin <= 45 && state.liveTournament && Array.isArray(state.liveTournament.draftMatches)) {
+                if (state.liveTournament && Array.isArray(state.liveTournament.draftMatches)) {
                   const lastDM = state.liveTournament.draftMatches[state.liveTournament.draftMatches.length - 1];
-                  if (lastDM) lastDM.earlyStopMinute = mercyMin;
+                  if (lastDM) {
+                    if (isMercy40 && mercyMin >= 1 && mercyMin <= 45) lastDM.earlyStopMinute = mercyMin;
+                    if (lm.breakdown) lastDM.breakdown = lm.breakdown;
+                  }
                 }
                 state.liveMatch = null;
                 saveState(true);
@@ -5859,6 +6082,7 @@
                     createdAt: Date.now()
                   };
                   if (mercyValid) pendingMatch.earlyStopMinute = mercyValid;
+                  if (lm.breakdown) pendingMatch.breakdown = lm.breakdown;
                   const summary = `${p1Name} ${s1} - ${s2} ${p2Name} (${pendingMatch.type === 'tournament' ? 'بطولة' : 'ودي'})${mercyTxt}`;
                   submitPendingItem('match', summary, { match: pendingMatch });
                 }
@@ -5878,9 +6102,10 @@
                 }
                 const winnerId = s1 > s2 ? lm.p1 : lm.p2;
                 commitBracketResult(lm.tournamentId, lm.slotKey, s1, s2, winnerId, null);
-                if (isMercy40 && mercyMin >= 1 && mercyMin <= 45) {
-                  const lastM = state.matches[state.matches.length - 1];
-                  if (lastM) lastM.earlyStopMinute = mercyMin;
+                const lastM = state.matches[state.matches.length - 1];
+                if (lastM) {
+                  if (isMercy40 && mercyMin >= 1 && mercyMin <= 45) lastM.earlyStopMinute = mercyMin;
+                  if (lm.breakdown) lastM.breakdown = lm.breakdown;
                 }
                 state.liveMatch = null;
                 saveState();
@@ -5893,6 +6118,7 @@
                   p2: lm.p2,
                   s1,
                   s2,
+                  breakdown: lm.breakdown || undefined,
                   type: lm.type || 'friendly',
                   tournamentId: lm.tournamentId || null,
                   date: todayISO(),
@@ -6035,6 +6261,13 @@
           });
         });
         document.getElementById('match-s1').addEventListener('input', syncMatchPenaltiesVisibility);
+        const matchHasEtChk = document.getElementById('match-has-et');
+        if (matchHasEtChk) {
+          matchHasEtChk.addEventListener('change', () => {
+            const etWrap = document.getElementById('match-et-inputs');
+            if (etWrap) etWrap.classList.toggle('hidden', !matchHasEtChk.checked);
+          });
+        }
         document.getElementById('match-s2').addEventListener('input', syncMatchPenaltiesVisibility);
         document.getElementById('match-has-penalties').addEventListener('change', (e) => {
           document.getElementById('match-penalties-inputs').classList.toggle('hidden', !e.target.checked);
@@ -6144,6 +6377,34 @@
             newMatch.pen2 = pen2Val;
             newMatch.penWinner = penWinnerVal;
           }
+          const getNumOrZero = (id) => Math.max(0, parseInt((document.getElementById(id) && document.getElementById(id).value) || '0', 10) || 0);
+          const h1p1 = getNumOrZero('match-h1-p1'), h1p2 = getNumOrZero('match-h1-p2');
+          const h2p1 = getNumOrZero('match-h2-p1'), h2p2 = getNumOrZero('match-h2-p2');
+          const hasET = Boolean(document.getElementById('match-has-et') && document.getElementById('match-has-et').checked);
+          const et1p1 = hasET ? getNumOrZero('match-et1-p1') : 0, et1p2 = hasET ? getNumOrZero('match-et1-p2') : 0;
+          const et2p1 = hasET ? getNumOrZero('match-et2-p1') : 0, et2p2 = hasET ? getNumOrZero('match-et2-p2') : 0;
+          const pg1 = getNumOrZero('match-pg1'), pg2 = getNumOrZero('match-pg2');
+          if ((h1p1 + h1p2 + h2p1 + h2p2 + et1p1 + et1p2 + et2p1 + et2p2 + pg1 + pg2) > 0 || hasET) {
+            newMatch.breakdown = {
+              h1: [h1p1, h1p2],
+              h2: [h2p1, h2p2],
+              et1: [et1p1, et1p2],
+              et2: [et2p1, et2p2],
+              hasExtraTime: hasET,
+              penGoals: [pg1, pg2],
+              events: []
+            };
+          }
+          ['match-h1-p1','match-h1-p2','match-h2-p1','match-h2-p2','match-et1-p1','match-et1-p2','match-et2-p1','match-et2-p2','match-pg1','match-pg2'].forEach(fid => {
+            const elF = document.getElementById(fid);
+            if (elF) elF.value = '';
+          });
+          const etChkReset = document.getElementById('match-has-et');
+          if (etChkReset) etChkReset.checked = false;
+          const etWrapReset = document.getElementById('match-et-inputs');
+          if (etWrapReset) etWrapReset.classList.add('hidden');
+          const bdDet = document.getElementById('match-breakdown-details');
+          if (bdDet) bdDet.open = false;
           const isMercy40 = (s1Val === 4 && s2Val === 0) || (s2Val === 4 && s1Val === 0);
           const mercyChecked = document.getElementById('match-is-early-stop') && document.getElementById('match-is-early-stop').checked;
           if (isMercy40 && mercyChecked) {
