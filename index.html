@@ -1340,29 +1340,43 @@
       <div id="admin-login-view" class="space-y-3.5">
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
           <button id="btn-auth-tab-member" type="button" class="py-2 rounded-lg bg-sky-500/20 border border-sky-500/45 text-sky-200 font-black text-xs transition">
-            👤 دخول الدراري (كود)
+            👤 دخول المنظمين
           </button>
           <button id="btn-auth-tab-admin" type="button" class="py-2 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition">
             🛡️ الأدمن الرئيسي
           </button>
         </div>
 
-        <!-- Member / Organizer PIN Login (Private Name + PIN + Single-Device Lock) -->
+        <!-- Member / Organizer Quick Tap Login (Name Button + Enter Button + Single-Controller Lock) -->
         <form id="form-member-login" class="space-y-3">
           <p class="text-xs text-slate-400 leading-relaxed">
-            كتب اسمك والكود السري باش تدير <strong class="text-emerald-400">لايف</strong> وتنظم بطولات وترسل النتائج لموافقة الأدمن. كل حساب كيخدم فجهاز واحد فقط فنفس الوقت.
+            اختار اسمك واضغط على الزر لتحت باش تشد التسيير وتدير <strong class="text-emerald-400">لايف</strong> وتنظم البطولات. (كيتكونيكطا منظم واحد فقط فنفس الوقت)
           </p>
+          <input id="input-member-name" type="hidden" value="" />
           <div>
-            <label for="input-member-name" class="block text-xs font-bold text-slate-300 mb-1">اسم المنظم</label>
-            <input id="input-member-name" type="text" autocomplete="off" required placeholder="اكتب اسمك..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label for="input-member-pin" class="block text-xs font-bold text-slate-400 mb-1">الكود السري</label>
-            <input id="input-member-pin" type="password" inputmode="numeric" maxlength="8" required placeholder="••••" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-center text-base tracking-[0.35em] font-black text-emerald-300 focus:outline-none focus:border-emerald-500" />
+            <span class="block text-xs font-bold text-slate-300 mb-2">اختار اسمك:</span>
+            <div id="member-picker-grid" class="grid grid-cols-2 gap-2">
+              <button type="button" data-member-pick="صبار" class="member-pick-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/90 hover:border-cyan-400/60 text-white font-black text-sm transition">
+                <span class="flex items-center gap-2"><span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black text-white shrink-0" style="background:#06b6d4">ص</span><span>صبار</span></span>
+                <span class="member-pick-check hidden text-emerald-400 text-sm font-black">✓</span>
+              </button>
+              <button type="button" data-member-pick="هشام" class="member-pick-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/90 hover:border-emerald-400/60 text-white font-black text-sm transition">
+                <span class="flex items-center gap-2"><span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black text-white shrink-0" style="background:#10b981">هـ</span><span>هشام</span></span>
+                <span class="member-pick-check hidden text-emerald-400 text-sm font-black">✓</span>
+              </button>
+              <button type="button" data-member-pick="البشير" class="member-pick-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/90 hover:border-violet-400/60 text-white font-black text-sm transition">
+                <span class="flex items-center gap-2"><span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black text-white shrink-0" style="background:#8b5cf6">ب</span><span>البشير</span></span>
+                <span class="member-pick-check hidden text-emerald-400 text-sm font-black">✓</span>
+              </button>
+              <button type="button" data-member-pick="يوسف" class="member-pick-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/90 hover:border-amber-400/60 text-white font-black text-sm transition">
+                <span class="flex items-center gap-2"><span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black text-white shrink-0" style="background:#f59e0b">ي</span><span>يوسف</span></span>
+                <span class="member-pick-check hidden text-emerald-400 text-sm font-black">✓</span>
+              </button>
+            </div>
           </div>
           <div id="member-auth-error" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-500/35 rounded-xl px-3 py-2"></div>
-          <button id="btn-member-submit" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm transition">
-            تسجيل الدخول
+          <button id="btn-member-submit" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-black text-sm shadow-lg shadow-emerald-950/40 transition">
+            👆 اضغط هنا للدخول
           </button>
         </form>
 
@@ -7475,16 +7489,46 @@ Return ONLY valid JSON with this exact schema:
           });
         }
 
+        function selectMemberPicker(name) {
+          const hiddenInput = document.getElementById('input-member-name');
+          const submitBtn = document.getElementById('btn-member-submit');
+          const errEl = document.getElementById('member-auth-error');
+          if (hiddenInput) hiddenInput.value = name || '';
+          document.querySelectorAll('#member-picker-grid [data-member-pick]').forEach((btn) => {
+            const isSel = !!name && btn.getAttribute('data-member-pick') === name;
+            btn.classList.toggle('border-emerald-400', isSel);
+            btn.classList.toggle('bg-emerald-500/20', isSel);
+            btn.classList.toggle('ring-2', isSel);
+            btn.classList.toggle('ring-emerald-400/40', isSel);
+            btn.classList.toggle('border-slate-700/90', !isSel);
+            btn.classList.toggle('bg-slate-900/90', !isSel);
+            const chk = btn.querySelector('.member-pick-check');
+            if (chk) chk.classList.toggle('hidden', !isSel);
+          });
+          if (errEl && name) errEl.classList.add('hidden');
+          if (submitBtn && !submitBtn.disabled) {
+            submitBtn.textContent = name ? `🚀 اضغط هنا للدخول — ${name}` : '👆 اضغط هنا للدخول';
+          }
+        }
+
+        const memberPickerGrid = document.getElementById('member-picker-grid');
+        if (memberPickerGrid) {
+          memberPickerGrid.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-member-pick]');
+            if (!btn) return;
+            selectMemberPicker(btn.getAttribute('data-member-pick') || '');
+          });
+        }
+
         if (formMember) {
           formMember.addEventListener('submit', async (e) => {
             e.preventDefault();
             const errEl = document.getElementById('member-auth-error');
             const submitBtn = document.getElementById('btn-member-submit');
             const rawName = (document.getElementById('input-member-name').value || '').trim();
-            const pin = (document.getElementById('input-member-pin').value || '').trim();
             const chosenName = resolveAuthorizedOrganizer(rawName);
-            if (!chosenName || pin !== ORGANIZER_PIN) {
-              errEl.textContent = 'الاسم أو الكود السري غير صحيح!';
+            if (!chosenName) {
+              errEl.textContent = 'اختار اسمك أولاً من اللائحة الفوق.';
               errEl.classList.remove('hidden');
               return;
             }
@@ -7516,8 +7560,7 @@ Return ONLY valid JSON with this exact schema:
               trackSiteVisit(true);
               applyAdminUI();
               closeModal('modal-admin-auth');
-              document.getElementById('input-member-name').value = '';
-              document.getElementById('input-member-pin').value = '';
+              selectMemberPicker('');
               renderAll();
               showToast(`مرحبا ${chosenName}! نتا دابا لي شاد التسيير.`);
             } catch (err) {
@@ -7526,7 +7569,8 @@ Return ONLY valid JSON with this exact schema:
             } finally {
               if (submitBtn) {
                 submitBtn.disabled = false;
-                submitBtn.textContent = 'تسجيل الدخول';
+                const curName = (document.getElementById('input-member-name').value || '').trim();
+                submitBtn.textContent = curName ? `🚀 اضغط هنا للدخول — ${curName}` : '👆 اضغط هنا للدخول';
               }
             }
           });
@@ -7534,6 +7578,7 @@ Return ONLY valid JSON with this exact schema:
         document.getElementById('btn-admin-mode').addEventListener('click', () => {
           document.getElementById('admin-auth-error').classList.add('hidden');
           document.getElementById('member-auth-error').classList.add('hidden');
+          selectMemberPicker('');
           applyAdminUI();
           openModal('modal-admin-auth');
           if (isAdmin()) renderAdminActiveSessions();
