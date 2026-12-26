@@ -1805,6 +1805,29 @@
           });
         } catch (e) {}
       }
+      const PLAYER_GOAL_SOUNDS = {
+        p_elbachir: './sound.m4a'
+      };
+      let activeGoalAudio = null;
+      let lastGoalSoundAt = 0;
+      function playPlayerGoalSound(playerId) {
+        const src = PLAYER_GOAL_SOUNDS[playerId];
+        if (!src) return;
+        const now = Date.now();
+        if (now - lastGoalSoundAt < 900) return;
+        lastGoalSoundAt = now;
+        try {
+          if (activeGoalAudio) {
+            activeGoalAudio.pause();
+            activeGoalAudio.currentTime = 0;
+          }
+          const a = new Audio(src);
+          a.volume = 1.0;
+          activeGoalAudio = a;
+          const p = a.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+      }
       const GUEST_MIN_MATCHES = 7;
 
       const EMPTY_PLAYERS = [
@@ -2450,11 +2473,16 @@
         };
         const liveHash = JSON.stringify(nextLiveState);
         if (liveHash === lastLiveSessionHash) return;
-        const hadLiveMatch = Boolean(state.liveMatch);
+        const prevLm = state.liveMatch;
+        const hadLiveMatch = Boolean(prevLm);
         const hadLiveTourney = Boolean(state.liveTournament);
         lastLiveSessionHash = liveHash;
         state.isLiveMode = nextLiveState.isLiveMode;
         state.liveMatch = nextLiveState.liveMatch;
+        if (prevLm && state.liveMatch && prevLm.p1 === state.liveMatch.p1 && prevLm.p2 === state.liveMatch.p2) {
+          if ((Number(state.liveMatch.s1) || 0) > (Number(prevLm.s1) || 0)) playPlayerGoalSound(state.liveMatch.p1);
+          if ((Number(state.liveMatch.s2) || 0) > (Number(prevLm.s2) || 0)) playPlayerGoalSound(state.liveMatch.p2);
+        }
         state.liveTournament = nextLiveState.liveTournament;
         saveState(true);
         renderLiveMatchBanner();
@@ -6343,6 +6371,8 @@
                 bd.penGoals[sideIdx] = (Number(bd.penGoals[sideIdx]) || 0) + 1;
               }
               bd.events.push({ side: sideName, period: curP, kind });
+              const scorerId = state.liveMatch[sideName];
+              if (scorerId) playPlayerGoalSound(scorerId);
             } else if (delta < 0 && (Number(state.liveMatch[key]) || 0) > 0) {
               state.liveMatch[key] = Math.max(0, (Number(state.liveMatch[key]) || 0) - 1);
               let popped = null;
