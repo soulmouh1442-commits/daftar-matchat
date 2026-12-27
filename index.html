@@ -2160,6 +2160,9 @@
       let isSyncing = false;
       let isPushing = false;
       let lastLocalMutationAt = 0;
+      let lastLocalLiveMutationAt = 0;
+      let livePushInFlight = false;
+      let livePushQueued = false;
       let pendingSubmissions = [];
 
       function isAdmin() {
@@ -2314,32 +2317,48 @@
 
       async function pushLiveSession() {
         if (!canOrganize()) return false;
+        const nowTs = Date.now();
+        lastLocalMutationAt = nowTs;
+        lastLocalLiveMutationAt = nowTs;
+        if (livePushInFlight) {
+          livePushQueued = true;
+          return true;
+        }
+        livePushInFlight = true;
         isPushing = true;
-        lastLocalMutationAt = Date.now();
+        let lastOk = false;
         try {
-          let authQuery = '';
-          if (isAdmin()) {
-            const token = await ensureFreshIdToken();
-            if (!token) return false;
-            authQuery = `?auth=${encodeURIComponent(token)}`;
-          }
-          const livePayload = {
-            isLiveMode: Boolean(state.isLiveMode),
-            liveMatch: state.liveMatch || null,
-            liveTournament: state.liveTournament || null,
-            liveBroadcast: state.liveBroadcast || null,
-            updatedBy: isAdmin() ? SUPER_ADMIN_EMAIL : (adminAuth.name || 'منظم'),
-            updatedAt: Date.now()
-          };
-          const resp = await fetch(`${FIREBASE_DB_URL}/live_session.json${authQuery}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(livePayload)
-          });
-          return resp.ok;
+          do {
+            livePushQueued = false;
+            let authQuery = '';
+            if (isAdmin()) {
+              const token = await ensureFreshIdToken();
+              if (!token) return false;
+              authQuery = `?auth=${encodeURIComponent(token)}`;
+            }
+            const sendTs = Date.now();
+            lastLocalMutationAt = sendTs;
+            lastLocalLiveMutationAt = sendTs;
+            const livePayload = {
+              isLiveMode: Boolean(state.isLiveMode),
+              liveMatch: state.liveMatch || null,
+              liveTournament: state.liveTournament || null,
+              liveBroadcast: state.liveBroadcast || null,
+              updatedBy: isAdmin() ? SUPER_ADMIN_EMAIL : (adminAuth.name || 'منظم'),
+              updatedAt: sendTs
+            };
+            const resp = await fetch(`${FIREBASE_DB_URL}/live_session.json${authQuery}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(livePayload)
+            });
+            lastOk = resp.ok;
+          } while (livePushQueued);
+          return lastOk;
         } catch (e) {
           return false;
         } finally {
+          livePushInFlight = false;
           isPushing = false;
         }
       }
@@ -2503,6 +2522,12 @@
 
       function applyLiveRemoteObject(liveRemote) {
         if (!liveRemote || typeof liveRemote !== 'object') return;
+        if (livePushInFlight || livePushQueued) return;
+        const remoteTs = Number(liveRemote.updatedAt) || 0;
+        const isWatcherUpdate = liveRemote.updatedBy === 'PS5 Auto-OCR';
+        if (canOrganize() && !isWatcherUpdate && remoteTs > 0 && remoteTs < (lastLocalLiveMutationAt - 300)) {
+          return;
+        }
         if (Object.prototype.hasOwnProperty.call(liveRemote, 'active_controller')) {
           handleActiveControllerUpdate(liveRemote.active_controller || null);
         } else {
@@ -2547,7 +2572,7 @@
       }
 
       async function pullLiveOnly() {
-        if (isLivePulling || isSyncing || isPushing) return;
+        if (isLivePulling || isSyncing || isPushing || livePushInFlight || livePushQueued) return;
         if (canOrganize() && (Date.now() - lastLocalMutationAt < 2500)) return;
         isLivePulling = true;
         try {
@@ -4985,7 +5010,7 @@
 
 
       // ---------- Live Video Broadcast (PS5 / VDO.Ninja / YouTube / Twitch) ----------
-      const DEFAULT_LIVE_BROADCAST_URL = 'https://vdo.ninja/?view=QLikTTc';
+      const DEFAULT_LIVE_BROADCAST_URL = 'https://vdo.ninja/?view=ghadanfarps5';
       let broadcastUiCollapsed = false;
       let broadcastUiMuted = false;
       let broadcastUiPseudoFs = false;
@@ -6796,8 +6821,9 @@
             state.liveMatch.currentPeriod = pk;
             if (pk !== 'h1' && state.liveMatch.earlyStopMinute) delete state.liveMatch.earlyStopMinute;
             if (pk === 'et1' || pk === 'et2') bd.hasExtraTime = true;
-            if (isAdmin()) saveState();
-            else { saveState(true); pushLiveSession(); }
+            lastLocalLiveMutationAt = Date.now();
+            saveState(true);
+            pushLiveSession();
             renderLiveMatchBanner();
             return;
           }
@@ -6843,8 +6869,9 @@
                 bd[curP][sideIdx] = Math.max(0, bd[curP][sideIdx] - 1);
               }
             }
-            if (isAdmin()) saveState();
-            else { saveState(true); pushLiveSession(); }
+            lastLocalLiveMutationAt = Date.now();
+            saveState(true);
+            pushLiveSession();
             renderLiveMatchBanner();
             renderLiveTicker(computeStats('all'));
             return;
