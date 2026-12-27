@@ -390,7 +390,33 @@
       pointer-events: none;
       transform: rotate(8deg);
     }
-  </style>
+  
+      /* Live Broadcast Fullscreen + Mobile Auto-Rotate Fallback */
+      #live-broadcast-video-wrap:fullscreen,
+      #live-broadcast-video-wrap:-webkit-full-screen {
+        width: 100vw !important;
+        height: 100vh !important;
+        aspect-ratio: auto !important;
+        background: #000 !important;
+      }
+      #live-broadcast-video-wrap.broadcast-pseudo-fs {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        aspect-ratio: auto !important;
+        z-index: 9999 !important;
+        background: #000 !important;
+      }
+      #live-broadcast-video-wrap .broadcast-fs-controls {
+        display: none;
+      }
+      #live-broadcast-video-wrap:fullscreen .broadcast-fs-controls,
+      #live-broadcast-video-wrap:-webkit-full-screen .broadcast-fs-controls,
+      #live-broadcast-video-wrap.broadcast-pseudo-fs .broadcast-fs-controls {
+        display: flex !important;
+      }
+    </style>
 </head>
 <body class="min-h-screen pitch-glow antialiased relative">
   <div class="ambient-orb-1" aria-hidden="true"></div>
@@ -4961,6 +4987,8 @@
       // ---------- Live Video Broadcast (PS5 / VDO.Ninja / YouTube / Twitch) ----------
       const DEFAULT_LIVE_BROADCAST_URL = 'https://vdo.ninja/?view=QLikTTc';
       let broadcastUiCollapsed = false;
+      let broadcastUiMuted = false;
+      let broadcastUiPseudoFs = false;
       let activeBroadcastIframeSrc = '';
 
       function normalizeLiveBroadcastState(raw) {
@@ -4984,6 +5012,11 @@
           if (host === 'vdo.ninja' || host.endsWith('.vdo.ninja')) {
             if (!parsed.searchParams.has('autoplay')) parsed.searchParams.set('autoplay', '1');
             if (!parsed.searchParams.has('cleanoutput')) parsed.searchParams.set('cleanoutput', '1');
+            if (!parsed.searchParams.has('noheader')) parsed.searchParams.set('noheader', '1');
+            if (!parsed.searchParams.has('proaudio')) parsed.searchParams.set('proaudio', '1');
+            if (!parsed.searchParams.has('bitrate') && !parsed.searchParams.has('maxbitrate')) {
+              parsed.searchParams.set('bitrate', '1200');
+            }
             return parsed.toString();
           }
           if (host.includes('youtube.com') || host === 'youtu.be') {
@@ -4997,7 +5030,7 @@
             } else {
               vid = parsed.searchParams.get('v') || '';
             }
-            if (vid) return `https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&mute=1&playsinline=1&rel=0`;
+            if (vid) return `https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1`;
           }
           if (host.includes('twitch.tv')) {
             const ch = parsed.pathname.replace(/^\//, '').split('/')[0];
@@ -5085,6 +5118,88 @@
         }
       }
 
+      function syncBroadcastControlButtons() {
+        const muteBtns = [
+          document.getElementById('btn-mute-broadcast'),
+          document.getElementById('btn-fs-mute-broadcast')
+        ];
+        muteBtns.forEach((btn) => {
+          if (!btn) return;
+          btn.textContent = broadcastUiMuted ? '🔇 مكتوم' : '🔊 صوت';
+          btn.classList.toggle('bg-rose-600/35', broadcastUiMuted);
+          btn.classList.toggle('text-rose-200', broadcastUiMuted);
+          btn.classList.toggle('border-rose-400/60', broadcastUiMuted);
+          btn.classList.toggle('bg-slate-800/90', !broadcastUiMuted);
+          btn.classList.toggle('text-slate-200', !broadcastUiMuted);
+          btn.classList.toggle('border-slate-700', !broadcastUiMuted);
+        });
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement || broadcastUiPseudoFs);
+        const fsBtn = document.getElementById('btn-fullscreen-broadcast');
+        if (fsBtn) fsBtn.textContent = isFs ? '✕ تصغير' : '⛶ ملء الشاشة';
+      }
+
+      function applyBroadcastMuteState(muted) {
+        broadcastUiMuted = Boolean(muted);
+        const ifr = document.getElementById('live-broadcast-iframe');
+        if (ifr && ifr.contentWindow) {
+          try {
+            // VDO.Ninja official IFRAME API
+            ifr.contentWindow.postMessage({ mute: broadcastUiMuted }, '*');
+            ifr.contentWindow.postMessage({ speaker: !broadcastUiMuted }, '*');
+            // YouTube IFRAME API fallback
+            ifr.contentWindow.postMessage(JSON.stringify({
+              event: 'command',
+              func: broadcastUiMuted ? 'mute' : 'unMute',
+              args: []
+            }), '*');
+          } catch (e) {}
+        }
+        syncBroadcastControlButtons();
+      }
+
+      async function toggleBroadcastFullscreen() {
+        const wrap = document.getElementById('live-broadcast-video-wrap');
+        if (!wrap) return;
+        if (broadcastUiCollapsed) {
+          broadcastUiCollapsed = false;
+          wrap.classList.remove('hidden');
+        }
+        const nativeFsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (nativeFsEl) {
+          try {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (e) {}
+          try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+          syncBroadcastControlButtons();
+          return;
+        }
+        if (broadcastUiPseudoFs) {
+          broadcastUiPseudoFs = false;
+          wrap.classList.remove('broadcast-pseudo-fs');
+          try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+          syncBroadcastControlButtons();
+          return;
+        }
+        const reqFs = wrap.requestFullscreen || wrap.webkitRequestFullscreen || wrap.mozRequestFullScreen || wrap.msRequestFullscreen;
+        if (typeof reqFs === 'function') {
+          try {
+            await reqFs.call(wrap);
+            try {
+              if (screen.orientation && screen.orientation.lock) {
+                await screen.orientation.lock('landscape');
+              }
+            } catch (e) {}
+            syncBroadcastControlButtons();
+            return;
+          } catch (e) {}
+        }
+        // Fallback for iOS Safari / browsers without div requestFullscreen
+        broadcastUiPseudoFs = true;
+        wrap.classList.add('broadcast-pseudo-fs');
+        syncBroadcastControlButtons();
+      }
+
       function renderLiveBroadcastBox() {
         syncAdminBroadcastControls();
         const box = document.getElementById('live-broadcast-box');
@@ -5124,10 +5239,13 @@
           if (subEl) subEl.textContent = info.sub;
           if (existingWrap) existingWrap.classList.toggle('hidden', broadcastUiCollapsed);
           if (colBtn) colBtn.textContent = broadcastUiCollapsed ? 'إظهار الفيديو' : 'إخفاء الفيديو';
+          syncBroadcastControlButtons();
           return;
         }
 
         activeBroadcastIframeSrc = embedUrl;
+        broadcastUiMuted = false;
+        broadcastUiPseudoFs = false;
         box.innerHTML = `
           <div class="px-3.5 py-2.5 bg-gradient-to-r from-rose-950/70 via-slate-900/95 to-slate-950 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
@@ -5138,7 +5256,9 @@
               <span id="broadcast-banner-text" class="text-xs sm:text-sm font-black text-white truncate">${escapeHtml(info.text)}</span>
               <span id="broadcast-banner-sub" class="text-[11px] font-bold text-slate-400 hidden sm:inline">${escapeHtml(info.sub)}</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button id="btn-mute-broadcast" type="button" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-700 transition">🔊 صوت</button>
+              <button id="btn-fullscreen-broadcast" type="button" class="px-2 py-1 rounded-lg bg-indigo-600/35 hover:bg-indigo-500/50 text-indigo-100 text-[11px] font-black border border-indigo-400/50 transition">⛶ ملء الشاشة</button>
               <button id="btn-reload-broadcast" type="button" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-700 transition">تحديث</button>
               <button id="btn-collapse-broadcast" type="button" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-700 transition">${broadcastUiCollapsed ? 'إظهار الفيديو' : 'إخفاء الفيديو'}</button>
               <button id="btn-stop-broadcast-quick" type="button" class="organizer-only px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-[11px] font-black border border-rose-500/45 transition">إيقاف</button>
@@ -5146,8 +5266,13 @@
           </div>
           <div id="live-broadcast-video-wrap" class="${broadcastUiCollapsed ? 'hidden' : ''} relative w-full bg-black" style="aspect-ratio:16/9;">
             <iframe id="live-broadcast-iframe" src="${escapeHtml(embedUrl)}" class="w-full h-full border-0" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen playsinline></iframe>
+            <div class="broadcast-fs-controls absolute top-3 left-3 z-20 items-center gap-2">
+              <button id="btn-fs-mute-broadcast" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 text-slate-100 text-xs font-black border border-slate-600/80 backdrop-blur-md shadow-lg transition">🔊 صوت</button>
+              <button id="btn-fs-exit-broadcast" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600/85 hover:bg-rose-500 text-white text-xs font-black border border-rose-400/60 backdrop-blur-md shadow-lg transition">✕ تصغير</button>
+            </div>
           </div>
         `;
+        syncBroadcastControlButtons();
       }
 
       async function setLiveBroadcastConfig(enabled, customUrl) {
@@ -8469,6 +8594,14 @@ Return ONLY valid JSON with this exact schema:
           setLiveBroadcastConfig(curOn, inp ? inp.value : undefined);
         });
         document.getElementById('live-broadcast-box')?.addEventListener('click', (e) => {
+          if (e.target.closest('#btn-mute-broadcast') || e.target.closest('#btn-fs-mute-broadcast')) {
+            applyBroadcastMuteState(!broadcastUiMuted);
+            return;
+          }
+          if (e.target.closest('#btn-fullscreen-broadcast') || e.target.closest('#btn-fs-exit-broadcast')) {
+            toggleBroadcastFullscreen();
+            return;
+          }
           if (e.target.closest('#btn-collapse-broadcast')) {
             broadcastUiCollapsed = !broadcastUiCollapsed;
             renderLiveBroadcastBox();
@@ -8477,9 +8610,10 @@ Return ONLY valid JSON with this exact schema:
           if (e.target.closest('#btn-reload-broadcast')) {
             const ifr = document.getElementById('live-broadcast-iframe');
             if (ifr && ifr.src) {
+              broadcastUiMuted = false;
               const cur = ifr.src;
               ifr.src = 'about:blank';
-              setTimeout(() => { ifr.src = cur; }, 80);
+              setTimeout(() => { ifr.src = cur; syncBroadcastControlButtons(); }, 80);
             }
             return;
           }
@@ -8487,6 +8621,18 @@ Return ONLY valid JSON with this exact schema:
             setLiveBroadcastConfig(false);
             return;
           }
+        });
+        document.addEventListener('fullscreenchange', () => {
+          if (!document.fullscreenElement) {
+            try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+          }
+          syncBroadcastControlButtons();
+        });
+        document.addEventListener('webkitfullscreenchange', () => {
+          if (!document.webkitFullscreenElement) {
+            try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+          }
+          syncBroadcastControlButtons();
         });
         document.getElementById('btn-admin-logout').addEventListener('click', async () => {
           stopControllerHeartbeat();
