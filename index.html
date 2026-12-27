@@ -2346,6 +2346,7 @@
               liveMatch: state.liveMatch || null,
               liveTournament: state.liveTournament || null,
               liveBroadcast: state.liveBroadcast || null,
+              auto_match_proposal: state.liveMatch ? null : undefined,
               updatedBy: isAdmin() ? SUPER_ADMIN_EMAIL : (adminAuth.name || 'منظم'),
               updatedAt: sendTs
             };
@@ -2544,7 +2545,8 @@
           liveMatch: (liveRemote.liveMatch && liveRemote.liveMatch.p1 && liveRemote.liveMatch.p2) ? liveRemote.liveMatch : null,
           liveTournament: (liveRemote.liveTournament && liveRemote.liveTournament.id) ? liveRemote.liveTournament : null,
           liveBroadcast: normalizeLiveBroadcastState(liveRemote.liveBroadcast),
-          liveMatchStats: (liveRemote.last_match_stats && liveRemote.last_match_stats.stats && typeof liveRemote.last_match_stats.stats === 'object') ? liveRemote.last_match_stats : null
+          liveMatchStats: (liveRemote.last_match_stats && liveRemote.last_match_stats.stats && typeof liveRemote.last_match_stats.stats === 'object') ? liveRemote.last_match_stats : null,
+          autoMatchProposal: (liveRemote.auto_match_proposal && liveRemote.auto_match_proposal.p1 && liveRemote.auto_match_proposal.p2) ? liveRemote.auto_match_proposal : null
         };
         const liveHash = JSON.stringify(nextLiveState);
         if (liveHash === lastLiveSessionHash) return;
