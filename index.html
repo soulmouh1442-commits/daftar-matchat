@@ -2578,15 +2578,21 @@
         if (typeof lucide !== 'undefined') lucide.createIcons();
       }
 
-      async function pullLiveOnly() {
-        if (isLivePulling || isSyncing || isPushing || livePushInFlight || livePushQueued) return;
-        if (canOrganize() && (Date.now() - lastLocalMutationAt < 2500)) return;
+      let lastLiveRemoteObj = {};
+      let sseReconnectTimer = null;
+
+      async function pullLiveOnly(force) {
+        if (isLivePulling || isSyncing || livePushInFlight || livePushQueued) return;
+        if (!force && canOrganize() && (Date.now() - lastLocalMutationAt < 1800)) return;
         isLivePulling = true;
         try {
           const resp = await fetch(`${FIREBASE_DB_URL}/live_session.json?t=${Date.now()}`, { cache: 'no-store' });
           if (!resp.ok) return;
           const liveRemote = await resp.json().catch(() => null);
-          applyLiveRemoteObject(liveRemote);
+          if (liveRemote && typeof liveRemote === 'object') {
+            lastLiveRemoteObj = liveRemote;
+            applyLiveRemoteObject(liveRemote);
+          }
         } catch (e) {
         } finally {
           isLivePulling = false;
@@ -2594,6 +2600,7 @@
       }
 
       function stopLiveSSEStream() {
+        if (sseReconnectTimer) { clearTimeout(sseReconnectTimer); sseReconnectTimer = null; }
         if (liveStreamSource) {
           try { liveStreamSource.close(); } catch (e) {}
           liveStreamSource = null;
@@ -2604,7 +2611,9 @@
       function startLiveSSEStream() {
         if (typeof window.EventSource !== 'function') return;
         if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
-        if (liveStreamSource || document.hidden) return;
+        if (document.hidden) return;
+        if (liveStreamSource && liveStreamSource.readyState !== 2) return;
+        stopLiveSSEStream();
         try {
           const es = new window.EventSource(`${FIREBASE_DB_URL}/live_session.json`);
           liveStreamSource = es;
@@ -2635,20 +2644,56 @@
                 }
                 return;
               }
-              if (canOrganize() && (Date.now() - lastLocalMutationAt < 2000)) return;
-              if (p === '/' && payload.data && typeof payload.data === 'object' && ev.type === 'put') {
-                applyLiveRemoteObject(payload.data);
-              } else {
-                pullLiveOnly();
+              const isWatcherEvt = Boolean(
+                (payload.data && typeof payload.data === 'object' && (payload.data.updatedBy === 'PS5 Auto-OCR' || payload.data.auto_match_proposal)) ||
+                p.startsWith('/auto_match_proposal') ||
+                p.startsWith('/last_match_stats')
+              );
+              if (!isWatcherEvt && canOrganize() && (Date.now() - lastLocalMutationAt < 1500)) return;
+              if (p === '/') {
+                if (ev.type === 'put') {
+                  lastLiveRemoteObj = (payload.data && typeof payload.data === 'object') ? payload.data : {};
+                  applyLiveRemoteObject(lastLiveRemoteObj);
+                  return;
+                }
+                if (ev.type === 'patch' && payload.data && typeof payload.data === 'object') {
+                  lastLiveRemoteObj = Object.assign({}, lastLiveRemoteObj, payload.data);
+                  applyLiveRemoteObject(lastLiveRemoteObj);
+                  return;
+                }
               }
+              const seg = p.replace(/^\/+/, '').split('/')[0];
+              if (seg && ['liveMatch', 'auto_match_proposal', 'last_match_stats', 'liveBroadcast', 'liveTournament', 'isLiveMode'].includes(seg)) {
+                if (p === '/' + seg && ev.type === 'put') {
+                  lastLiveRemoteObj = Object.assign({}, lastLiveRemoteObj, { [seg]: payload.data, updatedBy: isWatcherEvt ? 'PS5 Auto-OCR' : lastLiveRemoteObj.updatedBy });
+                  applyLiveRemoteObject(lastLiveRemoteObj);
+                  return;
+                }
+                if (p === '/' + seg && ev.type === 'patch' && payload.data && typeof payload.data === 'object') {
+                  const merged = Object.assign({}, (lastLiveRemoteObj[seg] && typeof lastLiveRemoteObj[seg] === 'object') ? lastLiveRemoteObj[seg] : {}, payload.data);
+                  lastLiveRemoteObj = Object.assign({}, lastLiveRemoteObj, { [seg]: merged, updatedBy: isWatcherEvt ? 'PS5 Auto-OCR' : lastLiveRemoteObj.updatedBy });
+                  applyLiveRemoteObject(lastLiveRemoteObj);
+                  return;
+                }
+              }
+              pullLiveOnly(true);
             } catch (err) {
-              pullLiveOnly();
+              pullLiveOnly(true);
             }
           };
           es.addEventListener('put', handleStreamEvent);
           es.addEventListener('patch', handleStreamEvent);
           es.onerror = () => {
             liveStreamConnected = false;
+            try { es.close(); } catch (e) {}
+            if (liveStreamSource === es) liveStreamSource = null;
+            if (!document.hidden && !sseReconnectTimer) {
+              sseReconnectTimer = setTimeout(() => {
+                sseReconnectTimer = null;
+                startLiveSSEStream();
+                pullLiveOnly(true);
+              }, 2000);
+            }
           };
         } catch (e) {
           liveStreamConnected = false;
@@ -8966,12 +9011,12 @@ Return ONLY valid JSON with this exact schema:
       // Start Firebase Real-Time SSE Stream (~200-400ms instant live updates)
       startLiveSSEStream();
 
-      // Fallback 3-second live poll ONLY if SSE stream is not connected
+      // Always-on 1.5-second live sync alongside SSE so mobile browsers NEVER need manual refresh
       setInterval(() => {
-        if (!document.hidden && !liveStreamConnected) {
-          pullLiveOnly();
+        if (!document.hidden) {
+          pullLiveOnly(true);
         }
-      }, 3000);
+      }, 1500);
 
       // Full standings & archive sync every 10 seconds (only re-renders when remote data actually changed)
       setInterval(() => {
