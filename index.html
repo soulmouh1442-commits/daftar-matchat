@@ -564,7 +564,6 @@
     <section id="live-broadcast-box" class="hidden rounded-2xl overflow-hidden border border-rose-500/45 bg-gradient-to-b from-slate-900/95 via-slate-950 to-black shadow-[0_18px_48px_-14px_rgba(244,63,94,0.35)]"></section>
 
     <!-- Active Live Match Center (في طور اللعب) -->
-    <section id="auto-match-proposal-box" class="hidden rounded-2xl p-3.5 sm:p-4 border border-amber-400/50 bg-gradient-to-r from-amber-950/60 via-slate-900/95 to-slate-950 shadow-xl shadow-black/40"></section>
 
     <section id="live-match-banner" class="hidden rounded-2xl p-4 sm:p-5 border border-rose-500/45 bg-gradient-to-br from-rose-950/50 via-slate-900/95 to-slate-950/95 shadow-[0_16px_44px_-12px_rgba(244,63,94,0.3)] space-y-3.5"></section>
 
@@ -2347,7 +2346,6 @@
               liveMatch: state.liveMatch || null,
               liveTournament: state.liveTournament || null,
               liveBroadcast: state.liveBroadcast || null,
-              auto_match_proposal: state.liveMatch ? null : undefined,
               updatedBy: isAdmin() ? SUPER_ADMIN_EMAIL : (adminAuth.name || 'منظم'),
               updatedAt: sendTs
             };
@@ -2528,8 +2526,7 @@
         if (!liveRemote || typeof liveRemote !== 'object') return;
         if (livePushInFlight || livePushQueued) return;
         const remoteTs = Number(liveRemote.updatedAt) || 0;
-        const isWatcherUpdate = liveRemote.updatedBy === 'PS5 Auto-OCR';
-        if (canOrganize() && !isWatcherUpdate && remoteTs > 0 && remoteTs < (lastLocalLiveMutationAt - 300)) {
+        if (canOrganize() && remoteTs > 0 && remoteTs < (lastLocalLiveMutationAt - 300)) {
           return;
         }
         if (Object.prototype.hasOwnProperty.call(liveRemote, 'active_controller')) {
@@ -2546,8 +2543,7 @@
           liveMatch: (liveRemote.liveMatch && liveRemote.liveMatch.p1 && liveRemote.liveMatch.p2) ? liveRemote.liveMatch : null,
           liveTournament: (liveRemote.liveTournament && liveRemote.liveTournament.id) ? liveRemote.liveTournament : null,
           liveBroadcast: normalizeLiveBroadcastState(liveRemote.liveBroadcast),
-          liveMatchStats: (liveRemote.last_match_stats && liveRemote.last_match_stats.stats && typeof liveRemote.last_match_stats.stats === 'object') ? liveRemote.last_match_stats : null,
-          autoMatchProposal: (liveRemote.auto_match_proposal && liveRemote.auto_match_proposal.p1 && liveRemote.auto_match_proposal.p2) ? liveRemote.auto_match_proposal : null
+          liveMatchStats: (liveRemote.last_match_stats && liveRemote.last_match_stats.stats && typeof liveRemote.last_match_stats.stats === 'object') ? liveRemote.last_match_stats : null
         };
         const liveHash = JSON.stringify(nextLiveState);
         if (liveHash === lastLiveSessionHash) return;
@@ -2564,10 +2560,8 @@
         state.liveTournament = nextLiveState.liveTournament;
         state.liveBroadcast = nextLiveState.liveBroadcast;
         state.liveMatchStats = nextLiveState.liveMatchStats;
-        autoMatchProposal = (liveRemote.auto_match_proposal && liveRemote.auto_match_proposal.p1 && liveRemote.auto_match_proposal.p2) ? liveRemote.auto_match_proposal : null;
         saveState(true);
         renderLiveBroadcastBox();
-        renderAutoMatchProposalBox();
         renderLiveMatchBanner();
         try { renderLiveTicker(computeStats('all')); } catch (_) {}
         if (ui.activeTab === 'tournaments' || hadLiveTourney !== Boolean(state.liveTournament)) {
@@ -2645,12 +2639,7 @@
                 }
                 return;
               }
-              const isWatcherEvt = Boolean(
-                (payload.data && typeof payload.data === 'object' && (payload.data.updatedBy === 'PS5 Auto-OCR' || payload.data.auto_match_proposal)) ||
-                p.startsWith('/auto_match_proposal') ||
-                p.startsWith('/last_match_stats')
-              );
-              if (!isWatcherEvt && canOrganize() && (Date.now() - lastLocalMutationAt < 1500)) return;
+              if (canOrganize() && (Date.now() - lastLocalMutationAt < 1800)) return;
               if (p === '/') {
                 if (ev.type === 'put') {
                   lastLiveRemoteObj = (payload.data && typeof payload.data === 'object') ? payload.data : {};
@@ -2664,15 +2653,15 @@
                 }
               }
               const seg = p.replace(/^\/+/, '').split('/')[0];
-              if (seg && ['liveMatch', 'auto_match_proposal', 'last_match_stats', 'liveBroadcast', 'liveTournament', 'isLiveMode'].includes(seg)) {
+              if (seg && ['liveMatch', 'last_match_stats', 'liveBroadcast', 'liveTournament', 'isLiveMode'].includes(seg)) {
                 if (p === '/' + seg && ev.type === 'put') {
-                  lastLiveRemoteObj = Object.assign({}, lastLiveRemoteObj, { [seg]: payload.data, updatedBy: isWatcherEvt ? 'PS5 Auto-OCR' : lastLiveRemoteObj.updatedBy });
+                  lastLiveRemoteObj = Object.assign({}, lastLiveRemoteObj, { [seg]: payload.data, updatedBy: lastLiveRemoteObj.updatedBy });
                   applyLiveRemoteObject(lastLiveRemoteObj);
                   return;
                 }
                 if (p === '/' + seg && ev.type === 'patch' && payload.data && typeof payload.data === 'object') {
                   const merged = Object.assign({}, (lastLiveRemoteObj[seg] && typeof lastLiveRemoteObj[seg] === 'object') ? lastLiveRemoteObj[seg] : {}, payload.data);
-                  lastLiveRemoteObj = Object.assign({}, lastLiveRemoteObj, { [seg]: merged, updatedBy: isWatcherEvt ? 'PS5 Auto-OCR' : lastLiveRemoteObj.updatedBy });
+                  lastLiveRemoteObj = Object.assign({}, lastLiveRemoteObj, { [seg]: merged, updatedBy: lastLiveRemoteObj.updatedBy });
                   applyLiveRemoteObject(lastLiveRemoteObj);
                   return;
                 }
@@ -2745,14 +2734,12 @@
               state.liveMatch = (remote.liveMatch && remote.liveMatch.p1 && remote.liveMatch.p2) ? remote.liveMatch : null;
               state.liveBroadcast = normalizeLiveBroadcastState(state.liveBroadcast);
             }
-            autoMatchProposal = (liveRemote && liveRemote.auto_match_proposal && liveRemote.auto_match_proposal.p1 && liveRemote.auto_match_proposal.p2) ? liveRemote.auto_match_proposal : null;
             const nextLiveHash = JSON.stringify({
               isLiveMode: state.isLiveMode,
               liveMatch: state.liveMatch,
               liveTournament: state.liveTournament,
               liveBroadcast: state.liveBroadcast,
-              liveMatchStats: state.liveMatchStats || null,
-              autoMatchProposal: autoMatchProposal
+              liveMatchStats: state.liveMatchStats || null
             });
             const nextCloudHash = JSON.stringify({
               p: state.players.length,
@@ -5069,8 +5056,6 @@
       let broadcastUiCollapsed = false;
       let broadcastUiMuted = false;
       let broadcastUiPseudoFs = false;
-      let autoMatchProposal = null;
-      let dismissedProposalAt = 0;
       let activeBroadcastIframeSrc = '';
 
       function normalizeLiveBroadcastState(raw) {
@@ -5384,47 +5369,6 @@
         } else {
           showToast(enabled ? 'تم تشغيل البث محلياً (تحقق من الاتصال).' : 'تم إيقاف البث محلياً.');
         }
-      }
-
-      function renderAutoMatchProposalBox() {
-        const box = document.getElementById('auto-match-proposal-box');
-        if (!box) return;
-        const prop = autoMatchProposal;
-        if (!canOrganize() || state.liveMatch || !prop || !prop.p1 || !prop.p2 || Number(prop.detectedAt || 0) <= dismissedProposalAt) {
-          box.classList.add('hidden');
-          box.innerHTML = '';
-          return;
-        }
-        const p1 = getPlayer(prop.p1);
-        const p2 = getPlayer(prop.p2);
-        if (!p1 || !p2) {
-          box.classList.add('hidden');
-          return;
-        }
-        const fcgSwitchHtml = prop.ambiguousFcg ? `
-          <div class="flex items-center gap-1.5 text-[11px]">
-            <span class="text-slate-400 font-bold">صاحب FCG:</span>
-            <button type="button" data-prop-fcg="p_mouhssine" class="px-2 py-0.5 rounded-lg font-extrabold border transition ${(prop[prop.fcgSide] === 'p_mouhssine') ? 'bg-rose-600 text-white border-rose-400' : 'bg-slate-800 text-slate-300 border-slate-700'}">محسن</button>
-            <button type="button" data-prop-fcg="p_elbachir" class="px-2 py-0.5 rounded-lg font-extrabold border transition ${(prop[prop.fcgSide] === 'p_elbachir') ? 'bg-pink-600 text-white border-pink-400' : 'bg-slate-800 text-slate-300 border-slate-700'}">البشير</button>
-          </div>` : '';
-        box.classList.remove('hidden');
-        box.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1.5 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] font-black">📡 رصد تلقائي من PS5</span>
-                <span class="text-xs sm:text-sm font-black text-white">${escapeHtml(p1.name)} (${escapeHtml(prop.leftTag || '')}) × ${escapeHtml(p2.name)} (${escapeHtml(prop.rightTag || '')})</span>
-              </div>
-              <div class="text-[11px] font-bold text-slate-300">واش هاد الماتش ودي ولا ديال بطولة؟</div>
-              ${fcgSwitchHtml}
-            </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button id="btn-accept-auto-friendly" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg shadow-emerald-950/50 transition">🤝 ماتش ودي (تشغيل)</button>
-              <button id="btn-accept-auto-tourney" type="button" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 text-xs font-black transition">🏆 ماتش بطولة</button>
-              <button id="btn-dismiss-auto-prop" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">✕</button>
-            </div>
-          </div>
-        `;
       }
 
       // ---------- Render Active Live Match Center (في طور اللعب) ----------
@@ -8731,56 +8675,6 @@ Return ONLY valid JSON with this exact schema:
           const curOn = Boolean(state.liveBroadcast && state.liveBroadcast.enabled);
           setLiveBroadcastConfig(curOn, inp ? inp.value : undefined);
         });
-        document.getElementById('auto-match-proposal-box')?.addEventListener('click', (e) => {
-          const fcgBtn = e.target.closest('[data-prop-fcg]');
-          if (fcgBtn && autoMatchProposal && autoMatchProposal.fcgSide) {
-            autoMatchProposal[autoMatchProposal.fcgSide] = fcgBtn.dataset.propFcg;
-            renderAutoMatchProposalBox();
-            return;
-          }
-          if (e.target.closest('#btn-accept-auto-friendly') && autoMatchProposal && canOrganize()) {
-            const prop = autoMatchProposal;
-            dismissedProposalAt = Number(prop.detectedAt || Date.now());
-            const s1Init = Math.max(0, Number(prop.s1) || 0);
-            const s2Init = Math.max(0, Number(prop.s2) || 0);
-            const per = prop.period || 'h1';
-            state.liveMatch = {
-              p1: prop.p1,
-              p2: prop.p2,
-              s1: s1Init,
-              s2: s2Init,
-              type: 'friendly',
-              tournamentId: null,
-              slotKey: null,
-              slotLabel: '',
-              currentPeriod: per,
-              startedAt: Date.now(),
-              breakdown: { h1: [per === 'h1' ? s1Init : 0, per === 'h1' ? s2Init : 0], h2: [per === 'h2' ? s1Init : 0, per === 'h2' ? s2Init : 0], et1: [0, 0], et2: [0, 0], hasExtraTime: false, penGoals: [0, 0], events: [] }
-            };
-            state.isLiveMode = true;
-            autoMatchProposal = null;
-            saveState(true);
-            pushLiveSession();
-            renderAutoMatchProposalBox();
-            renderAll();
-            showToast('🔴 تم تشغيل الماتش الودي وتفعيل اللايف!');
-            return;
-          }
-          if (e.target.closest('#btn-accept-auto-tourney') && autoMatchProposal) {
-            dismissedProposalAt = Number(autoMatchProposal.detectedAt || Date.now());
-            autoMatchProposal = null;
-            renderAutoMatchProposalBox();
-            if (typeof switchTab === 'function') switchTab('tournaments');
-            showToast('🏆 اختار الماتش من شجرة البطولة لتشغيله لايف.');
-            return;
-          }
-          if (e.target.closest('#btn-dismiss-auto-prop') && autoMatchProposal) {
-            dismissedProposalAt = Number(autoMatchProposal.detectedAt || Date.now());
-            autoMatchProposal = null;
-            renderAutoMatchProposalBox();
-            return;
-          }
-        });
         document.getElementById('live-match-banner')?.addEventListener('change', (e) => {
           const sel = e.target.closest('[data-live-swap]');
           if (!sel || !state.liveMatch || !canOrganize()) return;
@@ -9044,12 +8938,12 @@ Return ONLY valid JSON with this exact schema:
       // Start Firebase Real-Time SSE Stream (~200-400ms instant live updates)
       startLiveSSEStream();
 
-      // Always-on 1.5-second live sync alongside SSE so mobile browsers NEVER need manual refresh
+      // Calm 3-second fallback poll when SSE stream is disconnected
       setInterval(() => {
-        if (!document.hidden) {
-          pullLiveOnly(true);
+        if (!document.hidden && !liveStreamConnected) {
+          pullLiveOnly();
         }
-      }, 1500);
+      }, 3000);
 
       // Full standings & archive sync every 10 seconds (only re-renders when remote data actually changed)
       setInterval(() => {
