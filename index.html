@@ -3099,10 +3099,11 @@
         if (list.length === 6) {
           return {
             prelim: null,
-            qf1: mkSlot(list[2], list[3]),
-            qf2: mkSlot(list[4], list[5]),
-            sf1: mkSlot(list[0], null),
-            sf2: mkSlot(list[1], null),
+            qf1: mkSlot(list[0], list[1]),
+            qf2: mkSlot(list[2], list[3]),
+            qf3: mkSlot(list[4], list[5]),
+            sf1: mkSlot(null, null),
+            sf2: null,
             final: mkSlot(null, null)
           };
         }
@@ -4092,10 +4093,9 @@
             singleRow('اللاعب الخامس (كيتسنى الفائز من التمهيدي)', 'text-sky-300', 2);
         } else if (selectedIds.length === 6) {
           box.innerHTML =
-            pairRow('ربع النهائي 1', 'text-amber-300', 2, 3) +
-            pairRow('ربع النهائي 2', 'text-amber-300', 4, 5) +
-            singleRow('متأهل مباشرة لنصف النهائي 1 (ينتظر فائز ربع 1)', 'text-emerald-300', 0) +
-            singleRow('متأهل مباشرة لنصف النهائي 2 (ينتظر فائز ربع 2)', 'text-sky-300', 1);
+            pairRow('الماتش 1 (الفائز لنصف النهائي)', 'text-emerald-300', 0, 1) +
+            pairRow('الماتش 2 (الفائز لنصف النهائي)', 'text-sky-300', 2, 3) +
+            pairRow('الماتش 3 (الفائز نيشان للفينال 🏆)', 'text-amber-300', 4, 5);
         } else if (selectedIds.length === 7) {
           box.innerHTML =
             pairRow('ربع النهائي 1', 'text-amber-300', 1, 2) +
@@ -4165,11 +4165,8 @@
             ltBody = `
               <div class="mt-3 space-y-3">
                 ${lt.bracket.prelim ? `<div class="max-w-sm mx-auto">${renderBracketSlot(lt, 'prelim', 'الدور التمهيدي (5 لاعبين)')}</div>` : ''}
-                ${ltQfs.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${ltQfs.map((k, idx) => renderBracketSlot(lt, k, `ربع النهائي ${idx + 1}`)).join('')}</div>` : ''}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  ${renderBracketSlot(lt, 'sf1', 'نصف النهائي 1')}
-                  ${renderBracketSlot(lt, 'sf2', 'نصف النهائي 2')}
-                </div>
+                ${ltQfs.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${ltQfs.map((k, idx) => renderBracketSlot(lt, k, !lt.bracket.sf2 ? (idx === 2 ? 'الماتش 3 (نيشان للفينال 🏆)' : `الماتش ${idx + 1} (لنصف النهائي)`) : `ربع النهائي ${idx + 1}`)).join('')}</div>` : ''}
+                ${lt.bracket.sf2 ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${renderBracketSlot(lt, 'sf1', 'نصف النهائي 1')}${renderBracketSlot(lt, 'sf2', 'نصف النهائي 2')}</div>` : `<div class="max-w-sm mx-auto">${renderBracketSlot(lt, 'sf1', 'نصف النهائي (فائز 1 × فائز 2)')}</div>`}
                 <div class="bracket-connector pt-2 max-w-md mx-auto">
                   ${renderBracketSlot(lt, 'final', '🏆 النهائي')}
                 </div>
@@ -4272,13 +4269,19 @@
                 ` : ''}
                 ${qfKeys.length ? `
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    ${qfKeys.map((k, idx) => renderBracketSlot(t, k, `ربع النهائي ${idx + 1}`)).join('')}
+                    ${qfKeys.map((k, idx) => renderBracketSlot(t, k, !t.bracket.sf2 ? (idx === 2 ? 'الماتش 3 (نيشان للفينال 🏆)' : `الماتش ${idx + 1} (لنصف النهائي)`) : `ربع النهائي ${idx + 1}`)).join('')}
                   </div>
                 ` : ''}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  ${renderBracketSlot(t, 'sf1', 'نصف النهائي 1')}
-                  ${renderBracketSlot(t, 'sf2', 'نصف النهائي 2')}
-                </div>
+                ${t.bracket.sf2 ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${renderBracketSlot(t, 'sf1', 'نصف النهائي 1')}
+                    ${renderBracketSlot(t, 'sf2', 'نصف النهائي 2')}
+                  </div>
+                ` : `
+                  <div class="max-w-sm mx-auto">
+                    ${renderBracketSlot(t, 'sf1', 'نصف النهائي (فائز 1 × فائز 2)')}
+                  </div>
+                `}
                 <div class="bracket-connector pt-2 max-w-md mx-auto">
                   ${renderBracketSlot(t, 'final', '🏆 النهائي')}
                 </div>
@@ -6313,7 +6316,8 @@
           if (t.bracket.qf3) t.bracket.sf1.p2 = winnerId;
           else t.bracket.sf2.p2 = winnerId;
         } else if (slotKey === 'qf3') {
-          if (t.bracket.qf4) t.bracket.sf2.p1 = winnerId;
+          if (!t.bracket.sf2) t.bracket.final.p2 = winnerId;
+          else if (t.bracket.qf4) t.bracket.sf2.p1 = winnerId;
           else t.bracket.sf2.p2 = winnerId;
         } else if (slotKey === 'qf4') {
           t.bracket.sf2.p2 = winnerId;
