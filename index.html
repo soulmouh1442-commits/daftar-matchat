@@ -417,6 +417,92 @@
       #live-broadcast-video-wrap.broadcast-pseudo-fs .broadcast-fs-controls {
         display: flex !important;
       }
+
+      /* ---------- Special Clasico Card (Hicham vs Sabbar) ---------- */
+      .clasico-arena {
+        position: relative;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.22), transparent 44%),
+          radial-gradient(circle at 88% 20%, rgba(79, 70, 229, 0.26), transparent 46%),
+          linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(9, 14, 28, 0.98) 55%, rgba(17, 24, 48, 0.96) 100%);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        box-shadow: 0 18px 46px -16px rgba(6, 182, 212, 0.35), 0 0 0 1px rgba(79, 70, 229, 0.2) inset;
+      }
+      .clasico-arena:hover {
+        border-color: rgba(56, 189, 248, 0.65);
+        transform: translateY(-2px);
+        box-shadow: 0 22px 52px -14px rgba(79, 70, 229, 0.45), 0 0 0 1px rgba(6, 182, 212, 0.35) inset;
+      }
+      .clasico-arena::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.05) 50%, transparent 65%);
+        transform: translateX(-100%);
+        transition: transform 0.8s ease;
+        pointer-events: none;
+      }
+      .clasico-arena:hover::after {
+        transform: translateX(100%);
+      }
+
+      /* ---------- 3D Rotating Kit Showcase ---------- */
+      .kit-stage-3d {
+        perspective: 1100px;
+        user-select: none;
+        touch-action: none;
+        cursor: grab;
+      }
+      .kit-stage-3d:active {
+        cursor: grabbing;
+      }
+      .kit-pivot-3d {
+        position: relative;
+        width: 220px;
+        height: 270px;
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+      .kit-pivot-3d.full-kit-mode {
+        width: 230px;
+        height: 340px;
+      }
+      .kit-face {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 22px;
+        overflow: hidden;
+      }
+      .kit-face-back {
+        transform: rotateY(180deg);
+      }
+      .kit-spotlight-floor {
+        width: 190px;
+        height: 26px;
+        border-radius: 999px;
+        filter: blur(10px);
+        opacity: 0.65;
+        transition: background 0.3s ease;
+      }
+      .kit-sheen-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(125deg, rgba(255,255,255,0.22) 0%, transparent 42%, rgba(0,0,0,0.28) 100%);
+        mix-blend-mode: overlay;
+      }
+      .kpi-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .kpi-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(148, 163, 184, 0.45);
+      }
     </style>
 </head>
 <body class="min-h-screen pitch-glow antialiased relative">
@@ -475,8 +561,8 @@
         <button id="btn-crest-celebrate" type="button" title="شعار غضنفر الأبطال" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl brand-crest p-0.5 flex items-center justify-center shrink-0 cursor-pointer hover:scale-105 transition overflow-hidden">
           <img src="data:image/jpeg;base64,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" alt="غضنفر الأبطال" class="w-full h-full object-cover rounded-[10px] sm:rounded-[14px]" />
         </button>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-lg font-black tracking-tight bg-gradient-to-l from-white via-amber-100 to-emerald-300 bg-clip-text text-transparent leading-tight truncate">غضنفر الأبطال</h1>
+        <div data-nav-action="home" title="العودة للترتيب العام" class="min-w-0 cursor-pointer group">
+          <h1 class="text-sm sm:text-lg font-black tracking-tight bg-gradient-to-l from-white via-amber-100 to-emerald-300 bg-clip-text text-transparent leading-tight truncate group-hover:brightness-110 transition">غضنفر الأبطال</h1>
           <p class="text-[9.5px] sm:text-[11px] text-slate-400 font-semibold leading-tight truncate">تحدي 25 بطولة • إقصائيات • دوري • بث حي</p>
         </div>
       </div>
@@ -502,6 +588,10 @@
         <button id="btn-admin-mode" type="button" title="وضع الأدمن / المشاهدة" class="inline-flex items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 font-bold text-[10.5px] sm:text-xs border border-amber-500/30 transition">
           <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
           <span id="admin-mode-label" class="max-w-[56px] sm:max-w-none truncate">مشاهدة</span>
+        </button>
+        <button id="btn-open-kit-room" type="button" data-open-kit-3d="p_sabbar" title="غرفة عرض الأقمصة 3D" class="inline-flex items-center gap-1 p-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 font-bold text-xs border border-violet-400/35 transition">
+          <i data-lucide="shirt" class="w-3.5 h-3.5"></i>
+          <span class="hidden lg:inline">الأقمصة 3D</span>
         </button>
         <button id="btn-open-tools-menu" type="button" title="قائمة الأدوات والإعدادات" class="p-1.5 sm:p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition">
           <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
@@ -547,7 +637,7 @@
   <!-- Live Broadcast Ticker -->
   <div class="relative z-20 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-3">
-      <span id="ticker-status-badge" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-slate-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide">
+      <span id="ticker-status-badge" data-nav-action="matches" title="الانتقال لسجل الماتشات" class="cursor-pointer hover:border-emerald-500/50 hover:text-white transition shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-slate-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide">
         <span>آخر التحديثات</span>
       </span>
       <div class="ticker-wrap flex-1 min-w-0">
@@ -570,6 +660,9 @@
     <!-- Pending Member Submissions (Admin Approval Queue) -->
     <section id="pending-approvals-banner" class="hidden rounded-2xl p-4 sm:p-5 border border-amber-500/45 bg-gradient-to-br from-amber-950/35 via-slate-900/95 to-slate-950/95 shadow-[0_14px_40px_-14px_rgba(245,158,11,0.28)] space-y-3"></section>
 
+    <!-- Special Isolated Clasico Card: Hicham vs Sabbar (Direct H2H + Legacy Archive) -->
+    <section id="clasico-hicham-sabbar-card" data-open-clasico="1" title="اضغط لفتح ملف المواجهات المباشرة بين صبار وهشام" class="clasico-arena rounded-2xl p-4 sm:p-5 cursor-pointer transition"></section>
+
     <!-- Matchday Hero Spotlight (Leader vs Challenger) -->
     <section id="hero-spotlight" class="hero-arena rounded-2xl p-4 sm:p-5"></section>
 
@@ -582,13 +675,13 @@
       <div id="race-25-section" class="glass-card-gold rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
           <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
+            <span data-nav-action="tournaments" title="الانتقال لتبويب البطولات" class="cursor-pointer hover:scale-105 transition w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
               <i data-lucide="flag" class="w-4 h-4"></i>
             </span>
             <div>
               <div class="flex items-center gap-2">
-                <h2 class="text-sm sm:text-base font-extrabold text-amber-300">السباق نحو 25 بطولة 🏆</h2>
-                <span id="season-number-badge" class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-black">الموسم 1</span>
+                <h2 data-nav-action="tournaments" class="cursor-pointer hover:text-amber-200 transition text-sm sm:text-base font-extrabold text-amber-300">السباق نحو 25 بطولة 🏆</h2>
+                <span id="season-number-badge" data-nav-action="seasons" title="عرض المواسم والأرشيف" class="cursor-pointer hover:bg-amber-500/30 transition px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-black">الموسم 1</span>
               </div>
               <p class="text-[11px] text-slate-400">معمر ببيانات الدفتر ديالكم — أول واحد كيوصل لـ 25 كيربح التحدي وكيبدا موسم جديد</p>
             </div>
@@ -1115,6 +1208,104 @@
       <div id="profile-modal-body" class="p-4 sm:p-5 overflow-y-auto scrollbar-thin space-y-4"></div>
       <div class="px-4 sm:px-5 py-2.5 border-t border-slate-800/80 bg-slate-950/80 flex justify-end shrink-0">
         <button type="button" data-close-modal="modal-player-profile" class="px-5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-xs transition">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SPECIAL CLASICO HICHAM VS SABBAR -->
+  <div id="modal-hicham-sabbar-clasico" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
+    <div class="glass-card rounded-3xl w-full max-w-2xl border border-cyan-500/40 overflow-hidden my-auto max-h-[92vh] flex flex-col shadow-2xl">
+      <div class="relative p-4 sm:p-5 border-b border-slate-800/90 bg-gradient-to-l from-indigo-950/70 via-slate-950 to-cyan-950/60 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400/25 to-indigo-500/30 border border-cyan-400/45 flex items-center justify-center text-cyan-300 shrink-0">
+            <i data-lucide="swords" class="w-5 h-5"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-black text-white truncate">الكلاسيكو الخاص: صبار (نور الدين) × هشام</h3>
+            <p class="text-[11px] text-slate-400 font-semibold truncate">المواجهات المباشرة الشاملة (الأرشيف التاريخي + سجل الدفتر)</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="modal-hicham-sabbar-clasico" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="px-4 sm:px-5 pt-3 pb-2 border-b border-slate-800/70 bg-slate-950/65 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 text-[11px] sm:text-xs">
+          <button type="button" data-clasico-filter="all_with_legacy" class="clasico-filter-btn px-2.5 py-1 rounded-lg font-extrabold bg-cyan-500 text-slate-950 transition">الكل + الأرشيف</button>
+          <button type="button" data-clasico-filter="app_all" class="clasico-filter-btn px-2.5 py-1 rounded-lg font-bold text-slate-400 hover:text-white transition">الدفتر فقط</button>
+          <button type="button" data-clasico-filter="tournament" class="clasico-filter-btn px-2.5 py-1 rounded-lg font-bold text-slate-400 hover:text-white transition">البطولات</button>
+          <button type="button" data-clasico-filter="friendly" class="clasico-filter-btn px-2.5 py-1 rounded-lg font-bold text-slate-400 hover:text-white transition">الوديات</button>
+        </div>
+        <button type="button" data-clasico-new-match="1" class="organizer-only inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold transition">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <span>سجل مواجهة جديدة</span>
+        </button>
+      </div>
+      <div id="clasico-modal-body" class="p-4 sm:p-5 overflow-y-auto scrollbar-thin space-y-4"></div>
+      <div class="px-4 sm:px-5 py-2.5 border-t border-slate-800/80 bg-slate-950/80 flex items-center justify-between shrink-0">
+        <span class="text-[10.5px] text-slate-400 font-semibold">ورّك على أي قميص باش تدورو بـ 3D</span>
+        <button type="button" data-close-modal="modal-hicham-sabbar-clasico" class="px-5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-xs transition">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 3D INTERACTIVE KIT SHOWCASE -->
+  <div id="modal-kit-3d" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/88 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
+    <div class="glass-card rounded-3xl w-full max-w-lg border border-violet-500/40 overflow-hidden my-auto max-h-[94vh] flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-slate-800/90 bg-gradient-to-l from-violet-950/60 via-slate-950 to-slate-900 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-400/45 flex items-center justify-center text-violet-300 shrink-0">
+            <i data-lucide="shirt" class="w-5 h-5"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 id="kit-3d-title" class="text-sm sm:text-base font-black text-white truncate">غرفة عرض الأقمصة 3D</h3>
+            <p id="kit-3d-subtitle" class="text-[11px] text-slate-400 font-semibold truncate">حرّك القميص بصباعك أو بالماوس باش تدورو 360°</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="modal-kit-3d" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto scrollbar-thin space-y-4 flex flex-col items-center">
+        <!-- 3D Stage -->
+        <div id="kit-3d-stage" class="kit-stage-3d w-full rounded-2xl bg-gradient-to-b from-slate-900/90 via-slate-950 to-black border border-slate-800/90 py-6 px-3 flex flex-col items-center justify-center relative overflow-hidden">
+          <div id="kit-3d-ambient" class="pointer-events-none absolute inset-0 opacity-25 transition-all duration-300"></div>
+          <div id="kit-3d-pivot" class="kit-pivot-3d">
+            <div id="kit-3d-front" class="kit-face shadow-2xl border border-white/15 bg-slate-950 flex flex-col items-center justify-center"></div>
+            <div id="kit-3d-back" class="kit-face kit-face-back shadow-2xl border border-white/15 bg-slate-950 flex flex-col items-center justify-center"></div>
+          </div>
+          <div id="kit-3d-floor" class="kit-spotlight-floor mt-4"></div>
+          <div id="kit-3d-angle-pill" class="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-slate-900/85 border border-slate-700/80 text-[10px] font-black text-slate-300" dir="ltr">0° • FRONT</div>
+        </div>
+
+        <!-- Controls -->
+        <div class="w-full grid grid-cols-3 gap-2">
+          <button id="btn-kit-3d-spin" type="button" class="px-2.5 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/45 text-violet-200 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+            <span id="kit-3d-spin-label">دوران 360°</span>
+          </button>
+          <button id="btn-kit-3d-flip" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="repeat-2" class="w-3.5 h-3.5"></i>
+            <span>قلب أمام/خلف</span>
+          </button>
+          <button id="btn-kit-3d-full" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+            <span id="kit-3d-full-label">توني كامل</span>
+          </button>
+        </div>
+
+        <!-- Player Kit Switcher -->
+        <div class="w-full space-y-2">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 font-bold">
+            <span>اختر توني لاعب آخر:</span>
+            <button id="btn-kit-3d-open-profile" type="button" class="text-emerald-400 hover:text-emerald-300 font-extrabold inline-flex items-center gap-1">
+              <span>فتح البروفايل</span>
+              <i data-lucide="arrow-left" class="w-3 h-3"></i>
+            </button>
+          </div>
+          <div id="kit-3d-switcher" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -3296,7 +3487,9 @@
             iconAnim: 'anim-crown',
             color: 'text-emerald-300',
             bg: 'bg-emerald-500/15 border-emerald-400/35 shadow-lg shadow-emerald-500/15',
-            bar: 'from-emerald-400 via-teal-400 to-transparent'
+            bar: 'from-emerald-400 via-teal-400 to-transparent',
+            action: leader ? `profile:${leader.id}` : 'tab:standings',
+            tip: leader ? `عرض بروفايل ${leader.name}` : 'الترتيب العام'
           },
           {
             label: 'الهداف',
@@ -3306,7 +3499,9 @@
             iconAnim: 'anim-flame',
             color: 'text-orange-300',
             bg: 'bg-orange-500/15 border-orange-400/35 shadow-lg shadow-orange-500/15',
-            bar: 'from-orange-400 via-rose-400 to-transparent'
+            bar: 'from-orange-400 via-rose-400 to-transparent',
+            action: topScorer ? `sort:gf:${topScorer.id}` : 'tab:stats',
+            tip: 'ترتيب الهدافين وعرض إحصائيات الأهداف'
           },
           {
             label: 'الأقرب لـ 25 بطولة',
@@ -3318,7 +3513,9 @@
             iconAnim: 'anim-float',
             color: 'text-amber-300',
             bg: 'bg-amber-500/15 border-amber-400/40 shadow-lg shadow-amber-500/20',
-            bar: 'from-amber-300 via-amber-500 to-transparent'
+            bar: 'from-amber-300 via-amber-500 to-transparent',
+            action: 'tab:tournaments',
+            tip: 'الانتقال لسباق البطولات (تحدي 25)'
           },
           {
             label: 'أعلى نسبة فوز',
@@ -3328,18 +3525,23 @@
             iconAnim: '',
             color: 'text-cyan-300',
             bg: 'bg-cyan-500/15 border-cyan-400/35 shadow-lg shadow-cyan-500/15',
-            bar: 'from-cyan-400 via-sky-400 to-transparent'
+            bar: 'from-cyan-400 via-sky-400 to-transparent',
+            action: 'tab:stats',
+            tip: 'فتح الإحصائيات والرسوم البيانية'
           }
         ];
 
         document.getElementById('kpi-strip').innerHTML = kpis.map(k => `
-          <div class="glass-card kpi-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
+          <div data-kpi-action="${k.action}" title="${escapeHtml(k.tip)}" class="glass-card kpi-card cursor-pointer rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 group">
             <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-l ${k.bar}"></div>
-            <div class="w-11 h-11 rounded-2xl border ${k.bg} flex items-center justify-center shrink-0 ${k.color}">
+            <div class="w-11 h-11 rounded-2xl border ${k.bg} flex items-center justify-center shrink-0 ${k.color} group-hover:scale-105 transition">
               <i data-lucide="${k.icon}" class="w-5 h-5 ${k.iconAnim || ''}"></i>
             </div>
-            <div class="min-w-0">
-              <div class="text-[11px] text-slate-400 font-bold">${k.label}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] text-slate-400 font-bold flex items-center justify-between gap-1">
+                <span>${k.label}</span>
+                <i data-lucide="chevron-left" class="w-3 h-3 text-slate-500 group-hover:text-white transition shrink-0"></i>
+              </div>
               <div class="text-base sm:text-lg font-black text-white truncate tracking-tight">${escapeHtml(k.value)}</div>
               <div class="text-[11px] text-slate-400 truncate font-semibold">${escapeHtml(k.sub)}</div>
             </div>
@@ -3595,6 +3797,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
+                ${getPlayerKitSrc(r.id) ? `<button type="button" data-open-kit-3d="${r.id}" title="عرض وتدوير توني ${escapeHtml(r.name)} بـ 3D" class="p-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/30 border border-violet-400/40 text-violet-300 transition"><i data-lucide="shirt" class="w-3.5 h-3.5"></i></button>` : ''}
                 <button type="button" data-toggle-guest="${r.id}" title="${r.isGuest ? 'ترقية للاعب أساسي' : 'تحويل لضيف'}" class="admin-only px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold ${r.isGuest ? 'text-emerald-400' : 'text-slate-400 hover:text-white'} transition">
                   ${r.isGuest ? 'أساسي +' : 'ضيف'}
                 </button>
@@ -4481,7 +4684,7 @@
           <div class="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 sm:p-5 space-y-4">
             <div class="grid grid-cols-3 text-center items-center gap-2">
               <div class="flex flex-col items-center gap-1">
-                ${getPlayerKitSrc(p1.id) ? `<img src="${getPlayerKitSrc(p1.id)}" alt="${escapeHtml(p1.name)}" class="w-16 h-20 sm:w-20 sm:h-24 rounded-xl object-cover border border-white/15 shadow-lg" />` : renderPlayerAvatarHtml(p1, 'w-12 h-12', 'rounded-2xl')}
+                ${getPlayerKitSrc(p1.id) ? `<img data-open-kit-3d="${p1.id}" title="عرض وتدوير توني ${escapeHtml(p1.name)} بـ 3D" src="${getPlayerKitSrc(p1.id)}" alt="${escapeHtml(p1.name)}" class="w-16 h-20 sm:w-20 sm:h-24 rounded-xl object-cover border border-white/15 shadow-lg cursor-pointer hover:scale-105 hover:border-violet-400/70 transition" />` : renderPlayerAvatarHtml(p1, 'w-12 h-12', 'rounded-2xl')}
                 <div class="text-2xl sm:text-3xl font-black text-emerald-400 leading-none mt-1">${p1Wins}</div>
                 <div class="flex items-center justify-center gap-1">${renderPlayerAvatarHtml(p1, 'w-5 h-5', 'rounded-md')}<span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(p1.name)}</span></div>
                 ${renderPlayerNickHtml(p1.id, true)}
@@ -4494,7 +4697,7 @@
                 <div class="text-[11px] text-slate-500">${total} ماتش</div>
               </div>
               <div class="flex flex-col items-center gap-1">
-                ${getPlayerKitSrc(p2.id) ? `<img src="${getPlayerKitSrc(p2.id)}" alt="${escapeHtml(p2.name)}" class="w-16 h-20 sm:w-20 sm:h-24 rounded-xl object-cover border border-white/15 shadow-lg" />` : renderPlayerAvatarHtml(p2, 'w-12 h-12', 'rounded-2xl')}
+                ${getPlayerKitSrc(p2.id) ? `<img data-open-kit-3d="${p2.id}" title="عرض وتدوير توني ${escapeHtml(p2.name)} بـ 3D" src="${getPlayerKitSrc(p2.id)}" alt="${escapeHtml(p2.name)}" class="w-16 h-20 sm:w-20 sm:h-24 rounded-xl object-cover border border-white/15 shadow-lg cursor-pointer hover:scale-105 hover:border-violet-400/70 transition" />` : renderPlayerAvatarHtml(p2, 'w-12 h-12', 'rounded-2xl')}
                 <div class="text-2xl sm:text-3xl font-black text-sky-400 leading-none mt-1">${p2Wins}</div>
                 <div class="flex items-center justify-center gap-1">${renderPlayerAvatarHtml(p2, 'w-5 h-5', 'rounded-md')}<span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(p2.name)}</span></div>
                 ${renderPlayerNickHtml(p2.id, true)}
@@ -5750,7 +5953,7 @@
           </svg>
           <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="text-center md:text-right space-y-1">
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-black">
+              <div data-nav-action="tournaments" title="فتح تبويب البطولات" class="cursor-pointer hover:bg-amber-500/25 transition inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-black">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5 anim-float"></i>
                 <span>قمة السباق نحو 25 بطولة • الموسم ${state.currentSeason || 1}</span>
               </div>
@@ -5770,7 +5973,7 @@
                 </div>
               </div>
 
-              <div class="vs-spark w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-black text-slate-950 shrink-0" dir="ltr">VS</div>
+              <button type="button" data-jump-h2h="${c1.id}:${c2.id}" title="مقارنة المواجهات المباشرة بين ${escapeHtml(c1.name)} و ${escapeHtml(c2.name)}" class="vs-spark w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-black text-slate-950 shrink-0 cursor-pointer hover:scale-110 transition" dir="ltr">VS</button>
 
               <div data-open-profile="${c2.id}" class="flex items-center gap-2.5 cursor-pointer hover:opacity-90 transition" title="عرض بروفايل ${escapeHtml(c2.name)}">
                 <div class="text-left">
@@ -6040,16 +6243,16 @@
               <button type="button" data-download-pes-card="${pid}" class="px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 text-[11px] font-black transition shrink-0">📥 تحميل البطاقة</button>
             </div>
             <div class="grid grid-cols-[110px_1fr] sm:grid-cols-[132px_1fr] gap-3 items-center relative z-10">
-              <div class="relative rounded-xl overflow-hidden border border-white/15 bg-slate-950/80 aspect-[4/5] flex items-center justify-center shadow-lg">
-                ${pKit ? `<img src="${pKit}" alt="${escapeHtml(player.name)}" class="w-full h-full object-cover" />` : renderPlayerAvatarHtml(player, 'w-16 h-16', 'rounded-2xl')}
+              <div ${pKit ? `data-open-kit-3d="${pid}" title="اضغط لعرض وتدوير القميص بـ 3D"` : ''} class="relative rounded-xl overflow-hidden border border-white/15 bg-slate-950/80 aspect-[4/5] flex items-center justify-center shadow-lg ${pKit ? 'cursor-pointer group hover:border-violet-400/70 transition' : ''}">
+                ${pKit ? `<img src="${pKit}" alt="${escapeHtml(player.name)}" class="w-full h-full object-cover group-hover:scale-105 transition" /><span class="absolute bottom-1.5 inset-x-1.5 text-center px-1.5 py-0.5 rounded-lg bg-slate-950/85 border border-violet-400/45 text-[9px] font-black text-violet-200">🔄 عرض 3D</span>` : renderPlayerAvatarHtml(player, 'w-16 h-16', 'rounded-2xl')}
               </div>
               <div class="grid grid-cols-3 gap-1.5 text-center" dir="ltr">
-                <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-amber-300">${atkStat}</div><div class="text-[9px] font-extrabold text-slate-400">ATK هجوم</div></div>
-                <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-cyan-300">${defStat}</div><div class="text-[9px] font-extrabold text-slate-400">DEF دفاع</div></div>
-                <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-violet-300">${cluStat}</div><div class="text-[9px] font-extrabold text-slate-400">CLU نهائي</div></div>
-                <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-emerald-300">${winStat}</div><div class="text-[9px] font-extrabold text-slate-400">WIN فوز</div></div>
-                <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-orange-300">${strStat}</div><div class="text-[9px] font-extrabold text-slate-400">STR سلسلة</div></div>
-                <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-pink-300">${penStat}</div><div class="text-[9px] font-extrabold text-slate-400">PEN حسم</div></div>
+                <div data-stat-explain="قوة الهجوم (ATK ${atkStat}): مبنية على معدل ${stat.avgGf} هدف/ماتش" class="cursor-pointer hover:border-amber-400/50 transition rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-amber-300">${atkStat}</div><div class="text-[9px] font-extrabold text-slate-400">ATK هجوم</div></div>
+                <div data-stat-explain="صلابة الدفاع (DEF ${defStat}): مبنية على معدل استقبال ${avgGa} هدف/ماتش" class="cursor-pointer hover:border-cyan-400/50 transition rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-cyan-300">${defStat}</div><div class="text-[9px] font-extrabold text-slate-400">DEF دفاع</div></div>
+                <div data-stat-explain="حسم النهائيات (CLU ${cluStat}): نسبة النجاح فالنهائيات ${finalsRate}%" class="cursor-pointer hover:border-violet-400/50 transition rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-violet-300">${cluStat}</div><div class="text-[9px] font-extrabold text-slate-400">CLU نهائي</div></div>
+                <div data-stat-explain="فعالية الفوز (WIN ${winStat}): نسبة الانتصارات العامة ${stat.winRate}%" class="cursor-pointer hover:border-emerald-400/50 transition rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-emerald-300">${winStat}</div><div class="text-[9px] font-extrabold text-slate-400">WIN فوز</div></div>
+                <div data-stat-explain="قوة السلسلة (STR ${strStat}): أطول سلسلة انتصارات متتالية (${stat.bestWinStreak || 0})" class="cursor-pointer hover:border-orange-400/50 transition rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-orange-300">${strStat}</div><div class="text-[9px] font-extrabold text-slate-400">STR سلسلة</div></div>
+                <div data-stat-explain="أعصاب الحسم (PEN ${penStat}): ضربات الجزاء والبطولات (${stat.trophies} بطولة)" class="cursor-pointer hover:border-pink-400/50 transition rounded-xl bg-slate-950/80 border border-slate-800/90 py-2 px-1"><div class="text-base font-black text-pink-300">${penStat}</div><div class="text-[9px] font-extrabold text-slate-400">PEN حسم</div></div>
               </div>
             </div>
           </div>
@@ -6213,6 +6416,628 @@
         `;
       }
 
+
+      // =========================================================================
+      // SPECIAL CLASICO ENGINE: SABBAR (NOUREDDINE) vs HICHAM
+      // Legacy Archive: Sabbar 16 + 3 = 19 | Hicham 13 + 4 = 17 (+ All App Matches)
+      // =========================================================================
+      const CLASICO_LEGACY = {
+        sabbarBase: 16,
+        hichamBase: 13,
+        sabbarExtra: 3,
+        hichamExtra: 4
+      };
+      let uiClasicoFilter = 'all_with_legacy';
+
+      function computeClasicoHichamSabbar(filterMode = 'all_with_legacy') {
+        const sabbar = getPlayer('p_sabbar') || { id: 'p_sabbar', name: 'صبار', color: '#06b6d4' };
+        const hicham = getPlayer('p_hicham') || { id: 'p_hicham', name: 'هشام', color: '#4f46e5' };
+
+        const allDirect = (state.matches || []).filter(m =>
+          (m.p1 === 'p_sabbar' && m.p2 === 'p_hicham') ||
+          (m.p1 === 'p_hicham' && m.p2 === 'p_sabbar')
+        ).sort((a, b) => {
+          if ((a.date || '') !== (b.date || '')) return (b.date || '').localeCompare(a.date || '');
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        const filtered = allDirect.filter(m => {
+          if (filterMode === 'tournament') return m.type === 'tournament';
+          if (filterMode === 'friendly') return m.type !== 'tournament';
+          return true;
+        });
+
+        let appSabbarWins = 0, appHichamWins = 0, draws = 0;
+        let sabbarGoals = 0, hichamGoals = 0;
+        let sabbarCS = 0, hichamCS = 0;
+        let sabbarMercy = 0, hichamMercy = 0;
+        let sabbarTourneyWins = 0, hichamTourneyWins = 0;
+        let sabbarFriendlyWins = 0, hichamFriendlyWins = 0;
+        let sabbarBiggest = null, hichamBiggest = null;
+        let sabbarBestStreak = 0, hichamBestStreak = 0;
+        let curSab = 0, curHic = 0;
+
+        // Chronological for streaks
+        const chrono = [...filtered].reverse();
+        chrono.forEach(m => {
+          const isSabP1 = m.p1 === 'p_sabbar';
+          const sSab = Number(isSabP1 ? m.s1 : m.s2) || 0;
+          const sHic = Number(isSabP1 ? m.s2 : m.s1) || 0;
+          sabbarGoals += sSab;
+          hichamGoals += sHic;
+          if (sHic === 0) sabbarCS++;
+          if (sSab === 0) hichamCS++;
+
+          const sabWon = sSab > sHic || (sSab === sHic && m.penWinner === 'p_sabbar');
+          const hicWon = sHic > sSab || (sSab === sHic && m.penWinner === 'p_hicham');
+
+          if (sabWon) {
+            appSabbarWins++;
+            curSab++; curHic = 0;
+            if (curSab > sabbarBestStreak) sabbarBestStreak = curSab;
+            if (m.type === 'tournament') sabbarTourneyWins++; else sabbarFriendlyWins++;
+            if (m.earlyStopMinute) sabbarMercy++;
+            const diff = sSab - sHic;
+            if (!sabbarBiggest || diff > sabbarBiggest.diff || (diff === sabbarBiggest.diff && sSab > sabbarBiggest.sSab)) {
+              sabbarBiggest = { diff, sSab, sHic, date: m.date || '' };
+            }
+          } else if (hicWon) {
+            appHichamWins++;
+            curHic++; curSab = 0;
+            if (curHic > hichamBestStreak) hichamBestStreak = curHic;
+            if (m.type === 'tournament') hichamTourneyWins++; else hichamFriendlyWins++;
+            if (m.earlyStopMinute) hichamMercy++;
+            const diff = sHic - sSab;
+            if (!hichamBiggest || diff > hichamBiggest.diff || (diff === hichamBiggest.diff && sHic > hichamBiggest.sHic)) {
+              hichamBiggest = { diff, sHic, sSab, date: m.date || '' };
+            }
+          } else {
+            draws++;
+            curSab = 0; curHic = 0;
+          }
+        });
+
+        const includeLegacy = filterMode === 'all_with_legacy';
+        const sabbarLegacy = CLASICO_LEGACY.sabbarBase + CLASICO_LEGACY.sabbarExtra; // 16 + 3 = 19
+        const hichamLegacy = CLASICO_LEGACY.hichamBase + CLASICO_LEGACY.hichamExtra; // 13 + 4 = 17
+        const legacyMatches = sabbarLegacy + hichamLegacy; // 36
+
+        const sabbarWins = appSabbarWins + (includeLegacy ? sabbarLegacy : 0);
+        const hichamWins = appHichamWins + (includeLegacy ? hichamLegacy : 0);
+        const totalMatches = filtered.length + (includeLegacy ? legacyMatches : 0);
+
+        const sabbarPct = totalMatches > 0 ? Math.round((sabbarWins / totalMatches) * 100) : 0;
+        const drawPct = totalMatches > 0 ? Math.round((draws / totalMatches) * 100) : 0;
+        const hichamPct = totalMatches > 0 ? Math.max(0, 100 - sabbarPct - drawPct) : 0;
+
+        const last5 = filtered.slice(0, 5).map(m => {
+          const isSabP1 = m.p1 === 'p_sabbar';
+          const sSab = Number(isSabP1 ? m.s1 : m.s2) || 0;
+          const sHic = Number(isSabP1 ? m.s2 : m.s1) || 0;
+          const winner = (sSab > sHic || (sSab === sHic && m.penWinner === 'p_sabbar'))
+            ? 'sabbar'
+            : ((sHic > sSab || (sSab === sHic && m.penWinner === 'p_hicham')) ? 'hicham' : 'draw');
+          return { winner, sSab, sHic, date: m.date || '' };
+        });
+
+        return {
+          sabbar, hicham, filtered, includeLegacy,
+          sabbarLegacy, hichamLegacy, legacyMatches,
+          appSabbarWins, appHichamWins,
+          sabbarWins, hichamWins, draws, totalMatches,
+          sabbarPct, drawPct, hichamPct,
+          sabbarGoals, hichamGoals,
+          avgSabbarGoals: filtered.length ? (sabbarGoals / filtered.length).toFixed(2) : '0.00',
+          avgHichamGoals: filtered.length ? (hichamGoals / filtered.length).toFixed(2) : '0.00',
+          sabbarCS, hichamCS, sabbarMercy, hichamMercy,
+          sabbarTourneyWins, hichamTourneyWins, sabbarFriendlyWins, hichamFriendlyWins,
+          sabbarBiggest, hichamBiggest, sabbarBestStreak, hichamBestStreak,
+          last5
+        };
+      }
+
+      function renderClasicoHichamSabbarCard() {
+        const el = document.getElementById('clasico-hicham-sabbar-card');
+        if (!el) return;
+        const d = computeClasicoHichamSabbar('all_with_legacy');
+        const diff = Math.abs(d.sabbarWins - d.hichamWins);
+        const leadText = d.sabbarWins > d.hichamWins
+          ? `صبار (نور الدين) متقدم بـ ${diff} ${diff === 1 ? 'انتصار' : 'انتصارات'}`
+          : (d.hichamWins > d.sabbarWins
+            ? `هشام متقدم بـ ${diff} ${diff === 1 ? 'انتصار' : 'انتصارات'}`
+            : 'تعادل ناري فالمواجهات المباشرة!');
+
+        const sabKit = getPlayerKitSrc('p_sabbar');
+        const hicKit = getPlayerKitSrc('p_hicham');
+
+        el.innerHTML = `
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-[11px] font-black">
+                <i data-lucide="swords" class="w-3.5 h-3.5 text-cyan-300"></i>
+                <span>الكلاسيكو الخاص • صبار (نور الدين) × هشام</span>
+              </div>
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-200 bg-indigo-500/15 border border-indigo-400/35 px-2.5 py-0.5 rounded-full">
+                <span>تفاصيل المواجهة</span>
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4 bg-slate-950/75 border border-slate-800/90 rounded-2xl px-3 sm:px-5 py-3 shadow-inner">
+              <!-- Sabbar Side -->
+              <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                ${sabKit
+                  ? `<img data-open-kit-3d="p_sabbar" title="عرض توني صبار 3D" src="${sabKit}" alt="صبار" class="w-11 h-14 sm:w-14 sm:h-16 rounded-xl object-cover border border-cyan-400/50 shadow-md shrink-0 hover:scale-105 transition" />`
+                  : renderPlayerAvatarHtml(d.sabbar, 'w-11 h-11', 'rounded-xl')}
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-black text-white truncate">صبار <span class="text-[10px] text-cyan-300/90 font-bold">(نور الدين)</span></div>
+                  <div class="text-[10px] text-slate-400 font-bold truncate">أرشيف 16+3 • دفتر ${d.appSabbarWins}</div>
+                </div>
+              </div>
+
+              <!-- Score Center -->
+              <div class="text-center px-1 sm:px-3">
+                <div class="flex items-center justify-center gap-2 sm:gap-3">
+                  <span class="text-2xl sm:text-4xl font-black text-cyan-300 leading-none drop-shadow">${d.sabbarWins}</span>
+                  <span class="text-xs sm:text-sm font-black text-slate-500">-</span>
+                  <span class="text-2xl sm:text-4xl font-black text-indigo-300 leading-none drop-shadow">${d.hichamWins}</span>
+                </div>
+                <div class="text-[10px] font-extrabold text-slate-400 mt-1">${d.totalMatches} مواجهة • ${d.draws} تعادل</div>
+              </div>
+
+              <!-- Hicham Side -->
+              <div class="flex items-center justify-end gap-2 sm:gap-3 min-w-0 text-left">
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-black text-white truncate">هشام <span class="text-[10px] text-indigo-300/90 font-bold">(فريميجة)</span></div>
+                  <div class="text-[10px] text-slate-400 font-bold truncate">أرشيف 13+4 • دفتر ${d.appHichamWins}</div>
+                </div>
+                ${hicKit
+                  ? `<img data-open-kit-3d="p_hicham" title="عرض توني هشام 3D" src="${hicKit}" alt="هشام" class="w-11 h-14 sm:w-14 sm:h-16 rounded-xl object-cover border border-indigo-400/50 shadow-md shrink-0 hover:scale-105 transition" />`
+                  : renderPlayerAvatarHtml(d.hicham, 'w-11 h-11', 'rounded-xl')}
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden flex border border-slate-700/60">
+                <div class="h-full bg-gradient-to-l from-cyan-400 to-teal-400 transition-all" style="width:${d.sabbarPct}%"></div>
+                <div class="h-full bg-amber-400/90 transition-all" style="width:${d.drawPct}%"></div>
+                <div class="h-full bg-gradient-to-r from-indigo-400 to-violet-500 transition-all" style="width:${d.hichamPct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[10.5px] font-bold text-slate-400">
+                <span class="text-cyan-300">صبار ${d.sabbarPct}%</span>
+                <span class="text-slate-300">${leadText}</span>
+                <span class="text-indigo-300">هشام ${d.hichamPct}%</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function openClasicoModal(skipHistory = false) {
+        renderClasicoModal();
+        openModal('modal-hicham-sabbar-clasico', true);
+        if (!skipHistory) {
+          pushNavState({ tab: ui.activeTab, modal: 'modal-hicham-sabbar-clasico' });
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      function renderClasicoModal() {
+        const body = document.getElementById('clasico-modal-body');
+        if (!body) return;
+
+        document.querySelectorAll('.clasico-filter-btn').forEach(btn => {
+          const active = btn.dataset.clasicoFilter === uiClasicoFilter;
+          btn.className = `clasico-filter-btn px-2.5 py-1 rounded-lg transition ${active ? 'font-extrabold bg-cyan-500 text-slate-950' : 'font-bold text-slate-400 hover:text-white'}`;
+        });
+
+        const d = computeClasicoHichamSabbar(uiClasicoFilter);
+        const sabKit = getPlayerKitSrc('p_sabbar');
+        const hicKit = getPlayerKitSrc('p_hicham');
+
+        const formBadgesHtml = d.last5.length > 0
+          ? d.last5.map(item => {
+              if (item.winner === 'sabbar') return `<span class="px-2 py-0.5 rounded-lg bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 text-[10px] font-black" title="${escapeHtml(item.date)}">صبار ${item.sSab}-${item.sHic}</span>`;
+              if (item.winner === 'hicham') return `<span class="px-2 py-0.5 rounded-lg bg-indigo-500/20 border border-indigo-400/45 text-indigo-200 text-[10px] font-black" title="${escapeHtml(item.date)}">هشام ${item.sHic}-${item.sSab}</span>`;
+              return `<span class="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[10px] font-black" title="${escapeHtml(item.date)}">تعادل ${item.sSab}-${item.sHic}</span>`;
+            }).join('')
+          : `<span class="text-xs text-slate-500">مازال ما كاين حتى ماتش مسجل فهاد الفلتر.</span>`;
+
+        body.innerHTML = `
+          <!-- Main Confrontation Banner -->
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-4">
+            <div class="grid grid-cols-3 text-center items-center gap-2">
+              <div class="flex flex-col items-center gap-1.5">
+                ${sabKit
+                  ? `<img data-open-kit-3d="p_sabbar" title="عرض وتدوير توني صبار 3D" src="${sabKit}" alt="صبار" class="w-16 h-20 sm:w-20 sm:h-24 rounded-xl object-cover border border-cyan-400/50 shadow-lg cursor-pointer hover:scale-105 transition" />`
+                  : renderPlayerAvatarHtml(d.sabbar, 'w-14 h-14', 'rounded-2xl')}
+                <div class="text-3xl font-black text-cyan-300 leading-none">${d.sabbarWins}</div>
+                <button type="button" data-open-profile="p_sabbar" class="text-xs sm:text-sm font-black text-white hover:text-cyan-300 transition">صبار (نور الدين)</button>
+                <div class="text-[10.5px] text-slate-400 font-bold">${d.sabbarPct}% سيطرة</div>
+              </div>
+
+              <div class="space-y-1">
+                <div class="vs-spark w-10 h-10 mx-auto rounded-full flex items-center justify-center text-xs font-black text-slate-950" dir="ltr">VS</div>
+                <div class="text-xl font-black text-amber-400">${d.draws}</div>
+                <div class="text-[11px] font-bold text-slate-400">تعادل</div>
+                <div class="text-[10.5px] font-extrabold text-slate-300">${d.totalMatches} ماتش</div>
+              </div>
+
+              <div class="flex flex-col items-center gap-1.5">
+                ${hicKit
+                  ? `<img data-open-kit-3d="p_hicham" title="عرض وتدوير توني هشام 3D" src="${hicKit}" alt="هشام" class="w-16 h-20 sm:w-20 sm:h-24 rounded-xl object-cover border border-indigo-400/50 shadow-lg cursor-pointer hover:scale-105 transition" />`
+                  : renderPlayerAvatarHtml(d.hicham, 'w-14 h-14', 'rounded-2xl')}
+                <div class="text-3xl font-black text-indigo-300 leading-none">${d.hichamWins}</div>
+                <button type="button" data-open-profile="p_hicham" class="text-xs sm:text-sm font-black text-white hover:text-indigo-300 transition">هشام (فريميجة)</button>
+                <div class="text-[10.5px] text-slate-400 font-bold">${d.hichamPct}% سيطرة</div>
+              </div>
+            </div>
+
+            <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden flex">
+              <div class="h-full bg-cyan-400 transition-all" style="width:${d.sabbarPct}%"></div>
+              <div class="h-full bg-amber-400 transition-all" style="width:${d.drawPct}%"></div>
+              <div class="h-full bg-indigo-500 transition-all" style="width:${d.hichamPct}%"></div>
+            </div>
+          </div>
+
+          <!-- Transparent Calculation Breakdown -->
+          <div class="rounded-2xl bg-slate-950/85 border border-cyan-500/25 p-3.5 space-y-2">
+            <div class="text-xs font-black text-cyan-200 flex items-center gap-1.5">
+              <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+              <span>تفصيل الحساب الكامل (الأرشيف + الدفتر)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
+              <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
+                <div class="text-[10px] text-slate-400 font-bold">الرصيد التاريخي (16-13) + (3-4)</div>
+                <div class="font-black text-white mt-1">
+                  <span class="text-cyan-300">صبار: ${CLASICO_LEGACY.sabbarBase}+${CLASICO_LEGACY.sabbarExtra} = ${d.sabbarLegacy}</span>
+                  <span class="text-slate-500 mx-1">|</span>
+                  <span class="text-indigo-300">هشام: ${CLASICO_LEGACY.hichamBase}+${CLASICO_LEGACY.hichamExtra} = ${d.hichamLegacy}</span>
+                </div>
+              </div>
+              <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
+                <div class="text-[10px] text-slate-400 font-bold">ماتشات الدفتر (${d.filtered.length} ماتش)</div>
+                <div class="font-black text-white mt-1">
+                  <span class="text-cyan-300">صبار: ${d.appSabbarWins}</span>
+                  <span class="text-slate-500 mx-1">|</span>
+                  <span class="text-indigo-300">هشام: ${d.appHichamWins}</span>
+                </div>
+              </div>
+              <div class="rounded-xl bg-slate-900/90 border border-cyan-500/35 p-2.5">
+                <div class="text-[10px] text-cyan-300 font-bold">المجموع المعتمد</div>
+                <div class="font-black text-white mt-1">
+                  <span class="text-cyan-300">${d.sabbarWins}</span>
+                  <span class="text-slate-500 mx-1.5">-</span>
+                  <span class="text-indigo-300">${d.hichamWins}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Direct Stats Grid (Goals, Clean Sheets, Mercy 4-0, Streaks) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+              <div class="text-[10px] text-slate-400 font-bold">⚽ الأهداف (الدفتر)</div>
+              <div class="text-base font-black text-white mt-1"><span class="text-cyan-300">${d.sabbarGoals}</span> - <span class="text-indigo-300">${d.hichamGoals}</span></div>
+              <div class="text-[10px] text-slate-500 font-semibold">${d.avgSabbarGoals} / ${d.avgHichamGoals} للماتش</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+              <div class="text-[10px] text-slate-400 font-bold">🏆 فوز بالبطولات</div>
+              <div class="text-base font-black text-white mt-1"><span class="text-cyan-300">${d.sabbarTourneyWins}</span> - <span class="text-indigo-300">${d.hichamTourneyWins}</span></div>
+              <div class="text-[10px] text-slate-500 font-semibold">ودي: ${d.sabbarFriendlyWins} - ${d.hichamFriendlyWins}</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+              <div class="text-[10px] text-slate-400 font-bold">🧤 شباك نظيفة / 4-0</div>
+              <div class="text-base font-black text-white mt-1"><span class="text-cyan-300">${d.sabbarCS}</span> - <span class="text-indigo-300">${d.hichamCS}</span></div>
+              <div class="text-[10px] text-rose-300 font-semibold">صالاماس: ${d.sabbarMercy} - ${d.hichamMercy}</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+              <div class="text-[10px] text-slate-400 font-bold">🔥 أطول سلسلة / أكبر فوز</div>
+              <div class="text-base font-black text-white mt-1"><span class="text-cyan-300">${d.sabbarBestStreak}</span> - <span class="text-indigo-300">${d.hichamBestStreak}</span></div>
+              <div class="text-[10px] text-slate-400 font-semibold">${d.sabbarBiggest ? `${d.sabbarBiggest.sSab}-${d.sabbarBiggest.sHic}` : '—'} | ${d.hichamBiggest ? `${d.hichamBiggest.sHic}-${d.hichamBiggest.sSab}` : '—'}</div>
+            </div>
+          </div>
+
+          <!-- Last 5 Direct Form -->
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 p-3 space-y-2">
+            <div class="text-xs font-extrabold text-slate-300">آخر 5 مواجهات مسجلة بالدفتر:</div>
+            <div class="flex flex-wrap items-center gap-1.5">${formBadgesHtml}</div>
+          </div>
+
+          <!-- Match History List -->
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold text-slate-300">سجل المواجهات المباشرة (${d.filtered.length}):</div>
+            ${d.filtered.length === 0
+              ? `<p class="text-center text-xs text-slate-500 py-4 bg-slate-950/60 rounded-xl border border-slate-800">مازال ما كاين حتى ماتش مسجل بين صبار وهشام فهاد الفلتر.</p>`
+              : `<div class="space-y-1.5 max-h-64 overflow-y-auto scrollbar-thin pl-1">
+                  ${d.filtered.map(m => {
+                    const isSabP1 = m.p1 === 'p_sabbar';
+                    const sSab = Number(isSabP1 ? m.s1 : m.s2) || 0;
+                    const sHic = Number(isSabP1 ? m.s2 : m.s1) || 0;
+                    const sabWon = sSab > sHic || (sSab === sHic && m.penWinner === 'p_sabbar');
+                    const hicWon = sHic > sSab || (sSab === sHic && m.penWinner === 'p_hicham');
+                    const penTxt = (m.penWinner && m.pen1 != null && m.pen2 != null)
+                      ? `<span class="text-[9px] text-amber-300 font-black">(${isSabP1 ? m.pen1 : m.pen2}-${isSabP1 ? m.pen2 : m.pen1} بلانتي)</span>`
+                      : '';
+                    return `
+                      <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800/80 rounded-xl px-3 py-2 text-xs">
+                        <span class="text-slate-400 font-semibold">${escapeHtml(m.date || '')} • ${m.type === 'tournament' ? '🏆 بطولة' : 'ودي'}</span>
+                        <div class="flex items-center gap-2 font-black">
+                          <span class="${sabWon ? 'text-cyan-300' : 'text-slate-300'}">صبار</span>
+                          <span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-white" dir="ltr">${sSab} - ${sHic}</span>
+                          <span class="${hicWon ? 'text-indigo-300' : 'text-slate-300'}">هشام</span>
+                          ${penTxt}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>`
+            }
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 3D INTERACTIVE ROTATING KIT SHOWCASE ENGINE
+      // =========================================================================
+      const KIT_3D_META = {
+        p_sabbar:    { primary: '#0f172a', secondary: '#06b6d4', trim: '#a855f7', shorts: '#0f172a', socks: '#06b6d4', num: '9',  backName: 'LGHORILA',  sponsor: 'ELECTRO NOUREDDINE' },
+        p_hicham:    { primary: '#312e81', secondary: '#ffffff', trim: '#fbbf24', shorts: '#1e1b4b', socks: '#4f46e5', num: '10', backName: 'FRIMIJA',   sponsor: 'AFROUAL' },
+        p_mouhssine: { primary: '#881337', secondary: '#fbbf24', trim: '#fde68a', shorts: '#4c0519', socks: '#9f1239', num: '7',  backName: 'BULLDOZER', sponsor: 'FC LGRINTA' },
+        p_elbachir:  { primary: '#db2777', secondary: '#ffffff', trim: '#fbcfe8', shorts: '#ffffff', socks: '#ec4899', num: '11', backName: 'LHALABLAB', sponsor: 'FC LGRINTA' },
+        p_youssef:   { primary: '#ea580c', secondary: '#0f172a', trim: '#38bdf8', shorts: '#0f172a', socks: '#f97316', num: '8',  backName: 'LBERNAN',   sponsor: 'ATELIER LBERNAN' }
+      };
+
+      const kit3DState = {
+        pid: 'p_sabbar',
+        rotY: 0,
+        rotX: 0,
+        autoSpin: true,
+        fullKit: false,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        rafId: null
+      };
+
+      function buildKitBackSvg(pid, trophiesCount) {
+        const m = KIT_3D_META[pid] || { primary: '#1e293b', secondary: '#10b981', trim: '#fbbf24', shorts: '#0f172a', socks: '#10b981', num: '10', backName: 'CHAMPION', sponsor: 'GHADANFAR' };
+        const stars = Math.min(5, Math.max(1, Math.floor((trophiesCount || 0) / 5) + (trophiesCount > 0 ? 1 : 0)));
+        const starsStr = '★'.repeat(stars);
+        return `
+          <svg viewBox="0 0 240 290" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bg_${pid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${m.primary}"/>
+                <stop offset="100%" stop-color="#020617"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="290" fill="url(#bg_${pid})"/>
+            <!-- Subtle Fabric Stripes -->
+            <g opacity="0.12" fill="${m.secondary}">
+              <rect x="28" y="0" width="14" height="290"/>
+              <rect x="64" y="0" width="14" height="290"/>
+              <rect x="100" y="0" width="14" height="290"/>
+              <rect x="136" y="0" width="14" height="290"/>
+              <rect x="172" y="0" width="14" height="290"/>
+              <rect x="208" y="0" width="14" height="290"/>
+            </g>
+            <!-- Jersey Silhouette -->
+            <path d="M72 28 L94 22 Q120 38 146 22 L168 28 L216 74 L192 108 L172 90 L172 264 L68 264 L68 90 L48 108 L24 74 Z"
+                  fill="${m.primary}" stroke="${m.trim}" stroke-width="3.5" stroke-linejoin="round"/>
+            <!-- Collar Trim -->
+            <path d="M94 22 Q120 42 146 22" fill="none" stroke="${m.secondary}" stroke-width="5" stroke-linecap="round"/>
+            <!-- Sleeve Cuffs -->
+            <line x1="26" y1="76" x2="48" y2="106" stroke="${m.secondary}" stroke-width="6"/>
+            <line x1="214" y1="76" x2="192" y2="106" stroke="${m.secondary}" stroke-width="6"/>
+            <!-- Stars -->
+            <text x="120" y="58" text-anchor="middle" fill="${m.trim}" font-size="13" font-weight="900" letter-spacing="3">${starsStr}</text>
+            <!-- Player Back Name -->
+            <text x="120" y="92" text-anchor="middle" fill="${m.secondary}" font-family="Cairo, sans-serif" font-size="18" font-weight="900" letter-spacing="2">${m.backName}</text>
+            <!-- Iconic Number -->
+            <text x="120" y="192" text-anchor="middle" fill="${m.secondary}" stroke="${m.trim}" stroke-width="2" font-family="Cairo, sans-serif" font-size="94" font-weight="900">${m.num}</text>
+            <!-- Lower Back Sponsor -->
+            <text x="120" y="242" text-anchor="middle" fill="${m.trim}" opacity="0.92" font-family="Cairo, sans-serif" font-size="10.5" font-weight="800" letter-spacing="1.2">${m.sponsor}</text>
+          </svg>
+        `;
+      }
+
+      function buildFullKitLowerHtml(pid) {
+        const m = KIT_3D_META[pid] || { primary: '#1e293b', secondary: '#10b981', trim: '#fbbf24', shorts: '#0f172a', socks: '#10b981' };
+        return `
+          <div class="w-full h-[78px] bg-slate-950/95 border-t border-white/10 flex items-center justify-center py-1 shrink-0">
+            <svg viewBox="0 0 180 70" class="w-40 h-full" xmlns="http://www.w3.org/2000/svg">
+              <!-- Shorts -->
+              <path d="M52 4 L128 4 L136 38 L100 38 L90 22 L80 38 L44 38 Z" fill="${m.shorts}" stroke="${m.trim}" stroke-width="2"/>
+              <line x1="50" y1="34" x2="80" y2="34" stroke="${m.secondary}" stroke-width="2.5"/>
+              <line x1="100" y1="34" x2="130" y2="34" stroke="${m.secondary}" stroke-width="2.5"/>
+              <!-- Socks -->
+              <rect x="58" y="42" width="14" height="24" rx="4" fill="${m.socks}" stroke="${m.trim}" stroke-width="1.5"/>
+              <rect x="108" y="42" width="14" height="24" rx="4" fill="${m.socks}" stroke="${m.trim}" stroke-width="1.5"/>
+              <line x1="58" y1="49" x2="72" y2="49" stroke="${m.secondary}" stroke-width="2.5"/>
+              <line x1="108" y1="49" x2="122" y2="49" stroke="${m.secondary}" stroke-width="2.5"/>
+            </svg>
+          </div>
+        `;
+      }
+
+      function updateKit3DTransform() {
+        const pivot = document.getElementById('kit-3d-pivot');
+        const pill = document.getElementById('kit-3d-angle-pill');
+        if (!pivot) return;
+        pivot.style.transform = `rotateX(${kit3DState.rotX.toFixed(1)}deg) rotateY(${kit3DState.rotY.toFixed(1)}deg)`;
+        const norm = ((Math.round(kit3DState.rotY) % 360) + 360) % 360;
+        const side = (norm > 90 && norm < 270) ? 'BACK' : 'FRONT';
+        if (pill) pill.textContent = `${norm}° • ${side}`;
+      }
+
+      function stopKit3DLoop() {
+        if (kit3DState.rafId) {
+          cancelAnimationFrame(kit3DState.rafId);
+          kit3DState.rafId = null;
+        }
+      }
+
+      function startKit3DLoop() {
+        stopKit3DLoop();
+        const modal = document.getElementById('modal-kit-3d');
+        function tick() {
+          if (!modal || modal.classList.contains('hidden')) {
+            kit3DState.rafId = null;
+            return;
+          }
+          if (kit3DState.autoSpin && !kit3DState.dragging) {
+            kit3DState.rotY = (kit3DState.rotY + 0.75) % 360;
+            updateKit3DTransform();
+          }
+          kit3DState.rafId = requestAnimationFrame(tick);
+        }
+        kit3DState.rafId = requestAnimationFrame(tick);
+      }
+
+      function renderKit3DStage() {
+        const pid = kit3DState.pid;
+        const player = getPlayer(pid) || { id: pid, name: 'اللاعب', color: '#8b5cf6' };
+        const ident = getPlayerIdentity(pid);
+        const kitSrc = getPlayerKitSrc(pid);
+        const crestSrc = getPlayerCrestSrc(pid);
+        const allStats = computeStats('all');
+        const pStat = allStats.find(r => r.id === pid);
+        const trophies = pStat ? pStat.trophies : 0;
+        const accent = (ident && ident.accent) || player.color || '#8b5cf6';
+
+        const titleEl = document.getElementById('kit-3d-title');
+        const subEl = document.getElementById('kit-3d-subtitle');
+        const pivot = document.getElementById('kit-3d-pivot');
+        const frontEl = document.getElementById('kit-3d-front');
+        const backEl = document.getElementById('kit-3d-back');
+        const floorEl = document.getElementById('kit-3d-floor');
+        const ambientEl = document.getElementById('kit-3d-ambient');
+        const switcherEl = document.getElementById('kit-3d-switcher');
+
+        if (titleEl) titleEl.textContent = `توني ${player.name} ${ident ? `(${ident.club})` : ''} • 3D`;
+        if (subEl) subEl.textContent = `حرّك بصباعك لتدوير القميص 360° • 🏆 ${trophies} بطولة`;
+        if (pivot) pivot.classList.toggle('full-kit-mode', kit3DState.fullKit);
+        if (floorEl) floorEl.style.background = `radial-gradient(circle, ${accent}, transparent 72%)`;
+        if (ambientEl) ambientEl.style.background = `radial-gradient(circle at 50% 45%, ${accent}, transparent 68%)`;
+
+        const lowerHtml = kit3DState.fullKit ? buildFullKitLowerHtml(pid) : '';
+        if (frontEl) {
+          frontEl.innerHTML = `
+            <div class="relative w-full flex-1 overflow-hidden bg-slate-950 flex items-center justify-center">
+              ${kitSrc ? `<img src="${kitSrc}" alt="${escapeHtml(player.name)}" class="w-full h-full object-cover" draggable="false" />` : renderPlayerAvatarHtml(player, 'w-20 h-20', 'rounded-2xl')}
+              ${crestSrc ? `<img src="${crestSrc}" alt="crest" class="absolute top-2.5 right-2.5 w-9 h-9 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" draggable="false" />` : ''}
+              <div class="kit-sheen-layer"></div>
+            </div>
+            ${lowerHtml}
+          `;
+        }
+        if (backEl) {
+          backEl.innerHTML = `
+            <div class="relative w-full flex-1 overflow-hidden bg-slate-950 flex items-center justify-center">
+              ${buildKitBackSvg(pid, trophies)}
+              <div class="kit-sheen-layer"></div>
+            </div>
+            ${lowerHtml}
+          `;
+        }
+
+        const spinLabel = document.getElementById('kit-3d-spin-label');
+        if (spinLabel) spinLabel.textContent = kit3DState.autoSpin ? 'إيقاف الدوران' : 'دوران 360°';
+        const fullLabel = document.getElementById('kit-3d-full-label');
+        if (fullLabel) fullLabel.textContent = kit3DState.fullKit ? 'القميص فقط' : 'توني كامل';
+
+        if (switcherEl) {
+          const kitPlayers = ['p_sabbar', 'p_hicham', 'p_mouhssine', 'p_elbachir', 'p_youssef'];
+          switcherEl.innerHTML = kitPlayers.map(id => {
+            const p = getPlayer(id);
+            const c = getPlayerCrestSrc(id);
+            const active = id === pid;
+            return `
+              <button type="button" data-kit-switch="${id}" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border transition ${active ? 'bg-violet-500/20 border-violet-400 text-white shadow-md' : 'bg-slate-900/90 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'}">
+                ${c ? `<img src="${c}" alt="${escapeHtml(p ? p.name : id)}" class="w-7 h-7 object-contain" />` : `<span class="text-xs font-black">${escapeHtml(p ? p.name.charAt(0) : '?')}</span>`}
+                <span class="text-[10px] font-extrabold truncate max-w-full">${escapeHtml(p ? p.name : id)}</span>
+              </button>
+            `;
+          }).join('');
+        }
+        updateKit3DTransform();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      function openKit3DModal(playerId = 'p_sabbar') {
+        kit3DState.pid = getPlayerKitSrc(playerId) ? playerId : 'p_sabbar';
+        kit3DState.rotY = 0;
+        kit3DState.rotX = 0;
+        kit3DState.autoSpin = true;
+        renderKit3DStage();
+        openModal('modal-kit-3d', true);
+        startKit3DLoop();
+      }
+
+      function initKit3DInteractions() {
+        const stage = document.getElementById('kit-3d-stage');
+        if (stage && !stage.dataset.bound3d) {
+          stage.dataset.bound3d = '1';
+          stage.addEventListener('pointerdown', (e) => {
+            kit3DState.dragging = true;
+            kit3DState.lastX = e.clientX;
+            kit3DState.lastY = e.clientY;
+            try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+          });
+          stage.addEventListener('pointermove', (e) => {
+            if (!kit3DState.dragging) return;
+            const dx = e.clientX - kit3DState.lastX;
+            const dy = e.clientY - kit3DState.lastY;
+            kit3DState.lastX = e.clientX;
+            kit3DState.lastY = e.clientY;
+            kit3DState.rotY += dx * 0.9;
+            kit3DState.rotX = Math.max(-18, Math.min(18, kit3DState.rotX - dy * 0.35));
+            updateKit3DTransform();
+          });
+          const endDrag = () => { kit3DState.dragging = false; };
+          stage.addEventListener('pointerup', endDrag);
+          stage.addEventListener('pointercancel', endDrag);
+        }
+
+        const spinBtn = document.getElementById('btn-kit-3d-spin');
+        if (spinBtn && !spinBtn.dataset.bound) {
+          spinBtn.dataset.bound = '1';
+          spinBtn.addEventListener('click', () => {
+            kit3DState.autoSpin = !kit3DState.autoSpin;
+            renderKit3DStage();
+          });
+        }
+        const flipBtn = document.getElementById('btn-kit-3d-flip');
+        if (flipBtn && !flipBtn.dataset.bound) {
+          flipBtn.dataset.bound = '1';
+          flipBtn.addEventListener('click', () => {
+            kit3DState.autoSpin = false;
+            const norm = ((Math.round(kit3DState.rotY) % 360) + 360) % 360;
+            kit3DState.rotY = (norm > 90 && norm < 270) ? 0 : 180;
+            kit3DState.rotX = 0;
+            renderKit3DStage();
+          });
+        }
+        const fullBtn = document.getElementById('btn-kit-3d-full');
+        if (fullBtn && !fullBtn.dataset.bound) {
+          fullBtn.dataset.bound = '1';
+          fullBtn.addEventListener('click', () => {
+            kit3DState.fullKit = !kit3DState.fullKit;
+            renderKit3DStage();
+          });
+        }
+        const profBtn = document.getElementById('btn-kit-3d-open-profile');
+        if (profBtn && !profBtn.dataset.bound) {
+          profBtn.dataset.bound = '1';
+          profBtn.addEventListener('click', () => {
+            stopKit3DLoop();
+            closeModal('modal-kit-3d');
+            openPlayerProfile(kit3DState.pid);
+          });
+        }
+      }
+
       function renderAll() {
         populateSelects();
         const allStats = computeStats('all');
@@ -6220,6 +7045,7 @@
         renderLiveBroadcastBox();
         renderLiveMatchBanner();
         renderPendingApprovalsBanner();
+        renderClasicoHichamSabbarCard();
         renderHeroSpotlight(allStats);
         renderKPIs(allStats);
         renderRaceTo25(allStats);
@@ -6746,13 +7572,108 @@
           // Always handle dynamic [data-close-modal] buttons via delegation
           const closeBtn = e.target.closest('[data-close-modal]');
           if (closeBtn) {
+            if (closeBtn.dataset.closeModal === 'modal-kit-3d') stopKit3DLoop();
             closeModal(closeBtn.dataset.closeModal);
             return;
           }
 
-          // Close profile modal if tapping the dark backdrop outside the card
+          // Close modals if tapping dark backdrop
           if (e.target && e.target.id === 'modal-player-profile') {
             closeModal('modal-player-profile');
+            return;
+          }
+          if (e.target && e.target.id === 'modal-hicham-sabbar-clasico') {
+            closeModal('modal-hicham-sabbar-clasico');
+            return;
+          }
+          if (e.target && e.target.id === 'modal-kit-3d') {
+            stopKit3DLoop();
+            closeModal('modal-kit-3d');
+            return;
+          }
+
+          // 3D Kit Showcase trigger (priority over parent card clicks!)
+          const kitTrigger = e.target.closest('[data-open-kit-3d]');
+          if (kitTrigger) {
+            e.stopPropagation();
+            initKit3DInteractions();
+            openKit3DModal(kitTrigger.dataset.openKit3d);
+            return;
+          }
+
+          // 3D Kit player switcher
+          const kitSwitchBtn = e.target.closest('[data-kit-switch]');
+          if (kitSwitchBtn) {
+            kit3DState.pid = kitSwitchBtn.dataset.kitSwitch;
+            kit3DState.rotY = 0;
+            kit3DState.rotX = 0;
+            renderKit3DStage();
+            return;
+          }
+
+          // Special Clasico Hicham vs Sabbar triggers
+          const clasicoFilterBtn = e.target.closest('[data-clasico-filter]');
+          if (clasicoFilterBtn) {
+            uiClasicoFilter = clasicoFilterBtn.dataset.clasicoFilter;
+            renderClasicoModal();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            return;
+          }
+          const clasicoNewMatchBtn = e.target.closest('[data-clasico-new-match]');
+          if (clasicoNewMatchBtn) {
+            closeModal('modal-hicham-sabbar-clasico');
+            openMatchModal();
+            const sel1 = document.getElementById('match-p1');
+            const sel2 = document.getElementById('match-p2');
+            if (sel1) sel1.value = 'p_sabbar';
+            if (sel2) sel2.value = 'p_hicham';
+            if (typeof updateMatchModalAiPredict === 'function') updateMatchModalAiPredict();
+            return;
+          }
+          const clasicoTrigger = e.target.closest('[data-open-clasico]');
+          if (clasicoTrigger) {
+            openClasicoModal();
+            return;
+          }
+
+          // Interactive KPI cards
+          const kpiTrigger = e.target.closest('[data-kpi-action]');
+          if (kpiTrigger) {
+            const act = kpiTrigger.dataset.kpiAction || '';
+            if (act.startsWith('profile:')) {
+              openPlayerProfile(act.split(':')[1]);
+            } else if (act.startsWith('sort:gf:')) {
+              const sortSel = document.getElementById('standings-sort');
+              if (sortSel) {
+                sortSel.value = 'gf';
+                ui.standingsSort = 'gf';
+                renderStandings();
+              }
+              switchTab('standings');
+              openPlayerProfile(act.split(':')[2]);
+            } else if (act.startsWith('tab:')) {
+              switchTab(act.split(':')[1]);
+            }
+            return;
+          }
+
+          // Generic interactive icon navigation actions
+          const navTrigger = e.target.closest('[data-nav-action]');
+          if (navTrigger) {
+            const dest = navTrigger.dataset.navAction;
+            if (dest === 'home') {
+              switchTab('standings');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (dest) {
+              switchTab(dest);
+            }
+            return;
+          }
+
+          // Explainable stat cards in player profile
+          const statExp = e.target.closest('[data-stat-explain]');
+          if (statExp) {
+            if (typeof showToast === 'function') showToast(statExp.dataset.statExplain, 'info');
             return;
           }
 
