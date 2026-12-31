@@ -159,8 +159,19 @@
     <div class="card">
       <h1>🛟 استرجاع بيانات دفتر الماتشات</h1>
       <p class="sub">
-        هاد الصفحة <strong>آمنة 100%</strong>: ما كتتصلش بـ Firebase نهائياً وما كتمسح والو — غير كتقرا النسخة القديمة المخزّنة فهاد المتصفح.
+        هاد الصفحة <strong>آمنة 100%</strong>: ما كتتصلش بـ Firebase نهائياً وما كتمسح والو.
       </p>
+    </div>
+
+    <div class="card" style="border-color: rgba(16,185,129,.55); background: linear-gradient(180deg, rgba(16,185,129,.12), #0f172a 75%);">
+      <div class="badge badge-ok">✅ النسخة الكاملة الجاهزة للتحميل (حتى 30/12/2026)</div>
+      <div style="font-weight:900; font-size:1.05rem; margin-bottom:4px;">183 ماتش • 26 بطولة • 6 لاعبين</div>
+      <p class="sub">حمّل الملف دابا لتلفونك (غادي ينزل فـ Downloads باسم <code style="color:#6ee7b7;direction:ltr;display:inline-block;">daftar-matchat-183m.json</code>) أو انسخ الكود مباشرة ولصقو فالإعدادات.</p>
+      <div class="btns">
+        <button id="btn-dl-verified" class="btn-green" type="button">📥 تحميل ملف النسخة الكاملة (daftar-matchat-183m.json)</button>
+        <button id="btn-copy-verified" class="btn-amber" type="button">📋 نسخ كود البيانات كامل (بلا ملف)</button>
+        <a href="./index.html" style="display:block; text-align:center; text-decoration:none; border-radius:12px; padding:12px 16px; font-size:0.95rem; font-weight:800; background:#0284c7; color:#fff;">🚀 فتح موقع دفتر الماتشات</a>
+      </div>
     </div>
 
     <div class="card" id="status-card">
@@ -360,6 +371,63 @@
           } catch (e) {
             showToast('حدد النص فالمربع وانسخو يدوياً.');
           }
+        }
+      });
+
+      let verifiedCache = '';
+      async function loadVerifiedBackupText() {
+        if (verifiedCache) return verifiedCache;
+        const resp = await fetch('./daftar-matchat-backup-183m.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        verifiedCache = await resp.text();
+        return verifiedCache;
+      }
+
+      document.getElementById('btn-dl-verified').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-dl-verified');
+        btn.disabled = true;
+        try {
+          const text = await loadVerifiedBackupText();
+          const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'daftar-matchat-183m.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('تم تحميل daftar-matchat-183m.json فـ Downloads!');
+        } catch (e) {
+          showToast('تعذر التحميل، عاود جرّب بعد لحظة.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('btn-copy-verified').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-copy-verified');
+        btn.disabled = true;
+        try {
+          const text = await loadVerifiedBackupText();
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast('تم نسخ الكود كامل! دابا افتح الموقع ← الإعدادات ← لصق.');
+        } catch (e) {
+          showToast('تعذر النسخ، جرّب زر التحميل.');
+        } finally {
+          btn.disabled = false;
         }
       });
 
