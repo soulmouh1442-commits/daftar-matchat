@@ -1791,17 +1791,7 @@
       </div>
 
       <div class="border-t border-slate-800 pt-3">
-        <p class="text-xs text-rose-400 font-bold mb-2">منطقة التصفير</p>
-        <button id="btn-reset-all" type="button" class="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs transition">
-          مسح كل الماتشات والبطولات والرجوع للصفر
-        </button>
-        <div id="reset-confirm-box" class="hidden mt-2 p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 space-y-2">
-          <p class="text-xs text-rose-200 font-semibold">متأكد بغيتي تمسح كلشي وتبدا من الصفر؟ اللاعبين الخمسة غيبقاو.</p>
-          <div class="flex gap-2">
-            <button id="btn-confirm-reset" type="button" class="flex-1 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">نعم، مسح كلشي</button>
-            <button id="btn-cancel-reset" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">إلغاء</button>
-          </div>
-        </div>
+        <p class="text-[11px] text-emerald-400/90 font-bold text-center">🛡️ حماية البيانات مفعّلة: تم إلغاء أزرار التصفير ومسح الكل نهائياً لمنع أي فقدان للبيانات بالخطأ.</p>
       </div>
     </div>
   </div>
@@ -1835,10 +1825,6 @@
         <button id="btn-open-settings" type="button" title="الإعدادات والنسخ الاحتياطي" class="admin-only flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition">
           <i data-lucide="settings" class="w-5 h-5 text-slate-300"></i>
           <span>البيانات والنسخ</span>
-        </button>
-        <button id="btn-load-demo" type="button" title="إرجاع بيانات الدفتر الأصلية من الصور" class="admin-only flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-slate-700 transition">
-          <i data-lucide="book-open" class="w-5 h-5 text-amber-400"></i>
-          <span>بيانات الدفتر</span>
         </button>
         <button id="btn-replay-intro" type="button" title="إعادة لقطة البداية وصوت الجمهور" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-bold text-xs border border-amber-500/30 transition">
           <i data-lucide="volume-2" class="w-5 h-5"></i>
@@ -1928,6 +1914,8 @@
   <script>
     (function () {
       const STORAGE_KEY = 'daftar_matchat_v6';
+      const SAFE_BACKUP_KEY = 'daftar_matchat_safe_backup_v1';
+      let lastKnownCloudMatchCount = 0;
       const TARGET_TROPHIES = 25;
 
       // ---------- Custom Club Crests, Kits & Player Nicknames ----------
@@ -2454,8 +2442,17 @@
         }
       }
 
-      async function pushToCloud(showSuccessToast) {
+      async function pushToCloud(showSuccessToast, options) {
         if (!isAdmin()) return false;
+        const allowShrink = Boolean(options && options.allowShrink);
+        const localCount = Array.isArray(state.matches) ? state.matches.length : 0;
+        if (!allowShrink && lastKnownCloudMatchCount >= 10 && localCount < lastKnownCloudMatchCount - 5) {
+          const ok = window.confirm(`⚠️ تنبيه حماية البيانات!\nالنسخة اللي غادي ترفع فيها ${localCount} ماتش فقط، بينما السيرفر فيه ${lastKnownCloudMatchCount} ماتش.\nواش متأكد 100% بغيتي تبدّل بيانات السيرفر؟ (إلا ضغطتِ إلغاء غتبقى بيانات السيرفر محفوظة)`);
+          if (!ok) {
+            showToast('🛡️ تم إلغاء الرفع لحماية بيانات السيرفر!');
+            return false;
+          }
+        }
         isPushing = true;
         const syncLabel = document.getElementById('live-sync-label');
         if (syncLabel) syncLabel.textContent = 'جاري الرفع...';
@@ -2488,6 +2485,7 @@
             if (showSuccessToast) showToast(`تعذر الرفع للسيرفر (خطأ ${resp.status})`);
             return false;
           }
+          lastKnownCloudMatchCount = Array.isArray(state.matches) ? state.matches.length : 0;
           await fetch(`${FIREBASE_DB_URL}/live_session.json?auth=${encodeURIComponent(token)}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
@@ -2913,6 +2911,7 @@
             state.tournaments = Array.isArray(remote.tournaments) ? remote.tournaments : [];
             state.currentSeason = Math.max(1, parseInt(remote.currentSeason, 10) || 1);
             state.archivedSeasons = Array.isArray(remote.archivedSeasons) ? remote.archivedSeasons : [];
+            lastKnownCloudMatchCount = state.matches.length;
             if (liveRemote && typeof liveRemote === 'object') {
               handleActiveControllerUpdate(liveRemote.active_controller || null);
               state.isLiveMode = Boolean(liveRemote.isLiveMode);
@@ -2968,13 +2967,27 @@
       }
 
       // ---------- Storage ----------
-      function saveState(skipCloud) {
+      function saveState(skipCloud, cloudOptions) {
         if (!skipCloud) lastLocalMutationAt = Date.now();
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const serialized = JSON.stringify(state);
+          localStorage.setItem(STORAGE_KEY, serialized);
+          if (Array.isArray(state.matches) && state.matches.length > 0) {
+            let prevBackupCount = 0;
+            try {
+              const prevRaw = localStorage.getItem(SAFE_BACKUP_KEY);
+              if (prevRaw) {
+                const prevParsed = JSON.parse(prevRaw);
+                if (prevParsed && Array.isArray(prevParsed.matches)) prevBackupCount = prevParsed.matches.length;
+              }
+            } catch (_) {}
+            if (state.matches.length >= prevBackupCount) {
+              localStorage.setItem(SAFE_BACKUP_KEY, serialized);
+            }
+          }
         } catch (e) {}
         if (!skipCloud && isAdmin()) {
-          pushToCloud(false);
+          pushToCloud(false, cloudOptions);
         }
       }
 
@@ -7423,6 +7436,11 @@
               }
               const target = state.players.find(x => x.id === pid);
               if (!target) return;
+              if (!window.confirm(`⚠️ متأكد بغيتي تحذف اللاعب "${target.name}" نهائياً؟`)) {
+                pendingDeletePlayerId = null;
+                renderManagePlayersModal();
+                return;
+              }
               state.players = state.players.filter(x => x.id !== pid);
               pendingDeletePlayerId = null;
               if (ui.h2hP1 === pid && state.players[0]) ui.h2hP1 = state.players[0].id;
@@ -8145,16 +8163,8 @@
           });
 
           document.getElementById('btn-open-settings').addEventListener('click', () => {
-          document.getElementById('reset-confirm-box').classList.add('hidden');
           document.getElementById('textarea-paste-json').value = '';
           openModal('modal-settings');
-        });
-
-        document.getElementById('btn-load-demo').addEventListener('click', () => {
-          state = getNotebookInitialState();
-          saveState();
-          renderAll();
-          showToast('تم إرجاع بيانات الدفتر الأصلية بنجاح!');
         });
 
         document.querySelectorAll('[data-close-modal]').forEach(btn => {
@@ -8577,8 +8587,11 @@
           const delMatchBtn = e.target.closest('[data-delete-match]');
           if (delMatchBtn) {
             if (!isAdmin()) return;
-            const snap = captureUndoSnapshot();
             const id = delMatchBtn.dataset.deleteMatch;
+            const targetM = state.matches.find(m => m.id === id);
+            const matchLabel = targetM ? `${getPlayer(targetM.p1).name} ${targetM.s1}-${targetM.s2} ${getPlayer(targetM.p2).name}` : '';
+            if (!window.confirm(`متأكد بغيتي تحذف هاد الماتش${matchLabel ? ` (${matchLabel})` : ''}؟`)) return;
+            const snap = captureUndoSnapshot();
             state.matches = state.matches.filter(m => m.id !== id);
             state.tournaments.forEach(t => {
               if (Array.isArray(t.fixtures)) {
@@ -8628,9 +8641,10 @@
           const delTourneyBtn = e.target.closest('[data-delete-tourney]');
           if (delTourneyBtn) {
             if (!isAdmin()) return;
-            const snap = captureUndoSnapshot();
             const tid = delTourneyBtn.dataset.deleteTourney;
             const targetT = state.tournaments.find(t => t.id === tid);
+            if (!window.confirm(`⚠️ متأكد بغيتي تحذف البطولة "${targetT ? targetT.name : ''}" مع جميع الماتشات ديالها؟`)) return;
+            const snap = captureUndoSnapshot();
             const linkedMatchIds = new Set();
             if (targetT) {
               if (targetT.bracket) {
@@ -8658,6 +8672,7 @@
           const delManualBtn = e.target.closest('[data-delete-manual-trophy]');
           if (delManualBtn) {
             if (!isAdmin()) return;
+            if (!window.confirm('متأكد بغيتي تحذف هاد اللقب؟')) return;
             const snap = captureUndoSnapshot();
             const [pid, mtid] = delManualBtn.dataset.deleteManualTrophy.split('|');
             const p = state.players.find(x => x.id === pid);
@@ -8714,25 +8729,6 @@
           } catch (err) {
             showToast('صيغة البيانات غير صالحة، تأكد من نسخ الكود كامل', 'error');
           }
-        });
-
-        // Reset All
-        document.getElementById('btn-reset-all').addEventListener('click', () => {
-          document.getElementById('reset-confirm-box').classList.remove('hidden');
-        });
-        document.getElementById('btn-cancel-reset').addEventListener('click', () => {
-          document.getElementById('reset-confirm-box').classList.add('hidden');
-        });
-        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
-          state = {
-            players: JSON.parse(JSON.stringify(EMPTY_PLAYERS)),
-            matches: [],
-            tournaments: []
-          };
-          saveState();
-          closeModal('modal-settings');
-          renderAll();
-          showToast('تم تصفير الدفتر بالكامل');
         });
       }
 
@@ -9709,6 +9705,7 @@ Return ONLY valid JSON with this exact schema:
           if (!isAdmin()) return;
 
           const currentNum = state.currentSeason || 1;
+          if (!window.confirm(`⚠️ متأكد بغيتي تسالي الموسم ${currentNum} وتحفظو فالأرشيف وتبدا الموسم ${currentNum + 1} من الصفر؟`)) return;
           const champId = document.getElementById('select-season-champion').value;
           const title = document.getElementById('input-season-title').value.trim() || `الموسم ${currentNum}`;
           const allStats = sortStandings(computeStats('all'), 'trophies');
@@ -9740,7 +9737,7 @@ Return ONLY valid JSON with this exact schema:
             manualTrophies: []
           }));
 
-          saveState();
+          saveState(false, { allowShrink: true });
           closeModal('modal-end-season');
           async function downloadPesCardPng(pid) {
           const d = window.__lastPesCardData;
