@@ -470,42 +470,39 @@
       transform-origin: 50% 34%;
       will-change: transform;
     }
-    .kit-studio-card {
+    .kit-turntable-stack {
       position: relative;
       height: 100%;
       aspect-ratio: 3 / 4;
       max-width: 100%;
-      transform-style: preserve-3d;
-      will-change: transform;
-    }
-    .kit-studio-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
       mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
     }
-    .kit-studio-face img {
+    .kit-turntable-frame {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
       pointer-events: none;
       user-select: none;
-      display: block;
+      opacity: 0;
+      transition: opacity 0.13s ease-out;
+      will-change: opacity;
     }
-    .kit-studio-back {
-      transform: rotateY(180deg);
+    .kit-turntable-frame.active {
+      opacity: 1;
     }
-    .kit-studio-sheen {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      mix-blend-mode: soft-light;
+    .kit-angle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      transition: all 0.15s ease;
+    }
+    .kit-angle-dot.active {
+      width: 18px;
+      background: #5670ff;
     }
     .kit-cam-pill {
       background: rgba(23, 26, 33, 0.9);
@@ -1329,30 +1326,24 @@
       </div>
 
       <div class="p-3.5 sm:p-4 overflow-y-auto scrollbar-thin space-y-3 flex flex-col items-center bg-[#111318]">
-        <!-- Photorealistic Unified Footballer Interactive 3D Stage -->
+        <!-- Photorealistic Unified Footballer 360° Turntable Stage -->
         <div id="kit-3d-stage" class="kit-photo-stage">
           <div id="kit-studio-zoom-wrap" class="kit-studio-zoom-wrap">
-            <div id="kit-studio-card" class="kit-studio-card">
-              <div class="kit-studio-face kit-studio-front">
-                <img id="kit-model-front" src="kits-model/p_sabbar_front.webp" alt="Front Kit" draggable="false" />
-                <div class="kit-studio-sheen" id="kit-studio-sheen-front"></div>
-              </div>
-              <div class="kit-studio-face kit-studio-back">
-                <img id="kit-model-back" src="kits-model/p_sabbar_back.webp" alt="Back Kit" draggable="false" />
-                <div class="kit-studio-sheen" id="kit-studio-sheen-back"></div>
-              </div>
+            <div id="kit-turntable-stack" class="kit-turntable-stack">
+              <img src="kits-model/p_sabbar_0.webp" alt="Kit View" class="kit-turntable-frame active" draggable="false" />
             </div>
           </div>
 
-          <div id="kit-3d-angle-pill" class="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#111318]/80 border border-white/10 text-[10px] font-extrabold text-slate-200 tracking-wide backdrop-blur-sm" dir="ltr">FRONT</div>
+          <div id="kit-3d-angle-pill" class="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#111318]/80 border border-white/10 text-[10px] font-extrabold text-slate-200 tracking-wide backdrop-blur-sm" dir="ltr">360° • 0° FRONT</div>
           <div id="kit-3d-club-pill" class="pointer-events-none absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#111318]/80 border border-white/10 text-[10px] font-bold text-slate-200 backdrop-blur-sm" dir="ltr"></div>
 
           <div class="absolute bottom-3 left-3 flex items-center gap-1.5 z-10">
             <button id="btn-kit-3d-zoom-in" type="button" title="تقريب" class="kit-cam-pill w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black">+</button>
             <button id="btn-kit-3d-zoom-out" type="button" title="تبعيد" class="kit-cam-pill w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black">−</button>
           </div>
-          <div class="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-[#111318]/75 border border-white/10 text-[10px] font-semibold text-slate-300 backdrop-blur-sm">
-            ↔ اسحب لقلب التوني 3D
+          <div id="kit-3d-angle-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#111318]/80 border border-white/10 backdrop-blur-sm"></div>
+          <div id="kit-3d-drag-hint" class="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-[#111318]/75 border border-white/10 text-[10px] font-semibold text-slate-300 backdrop-blur-sm">
+            ↔ اسحب للدوران 360°
           </div>
         </div>
 
@@ -7599,44 +7590,74 @@
       }
 
       // =========================================================================
-      // PHOTOREALISTIC UNIFIED FOOTBALLER 3D KIT STUDIO ENGINE
+      // PHOTOREALISTIC UNIFIED FOOTBALLER 360° TURNTABLE STUDIO ENGINE
       // =========================================================================
       const KIT_3D_META = {
-        p_sabbar:    { front: 'kits-model/p_sabbar_front.webp',    back: 'kits-model/p_sabbar_back.webp',    num: '9',  backName: 'LGHORILA',  sponsor: 'ELECTRO NOUREDDINE', club: 'REAL LGHORILA' },
-        p_hicham:    { front: 'kits-model/p_hicham_front.webp',    back: 'kits-model/p_hicham_back.webp',    num: '10', backName: 'FRIMIJA',   sponsor: 'AFROUAL',            club: 'FAMILIA MUNICH' },
-        p_mouhssine: { front: 'kits-model/p_mouhssine_front.webp', back: 'kits-model/p_mouhssine_back.webp', num: '7',  backName: 'BULLDOZER', sponsor: 'FC LGRINTA',         club: 'FC LGRINTA' },
-        p_elbachir:  { front: 'kits-model/p_elbachir_front.webp',  back: 'kits-model/p_elbachir_back.webp',  num: '11', backName: 'LHALABLAB', sponsor: 'FC LGRINTA',         club: 'FC LGRINTA' },
-        p_youssef:   { front: 'kits-model/p_youssef_front.webp',   back: 'kits-model/p_youssef_back.webp',   num: '8',  backName: 'LBERNAN',   sponsor: 'ATELIER LBERNAN',    club: 'PSG LBERNAN' }
+        p_sabbar: {
+          frames: [
+            { src: 'kits-model/p_sabbar_0.webp', deg: 0,   label: 'FRONT • 0°' },
+            { src: 'kits-model/p_sabbar_1.webp', deg: 45,  label: '3/4 • 45°' },
+            { src: 'kits-model/p_sabbar_2.webp', deg: 90,  label: 'SIDE • 90°' },
+            { src: 'kits-model/p_sabbar_3.webp', deg: 135, label: '3/4 BACK • 135°' },
+            { src: 'kits-model/p_sabbar_4.webp', deg: 180, label: 'BACK • 180°' },
+            { src: 'kits-model/p_sabbar_5.webp', deg: 315, label: '3/4 • 315°' }
+          ],
+          backIdx: 4,
+          num: '9', backName: 'LGHORILA', sponsor: 'ELECTRO NOUREDDINE', club: 'REAL LGHORILA'
+        },
+        p_hicham: {
+          frames: [
+            { src: 'kits-model/p_hicham_front.webp', deg: 0,   label: 'FRONT • الواجهة' },
+            { src: 'kits-model/p_hicham_back.webp',  deg: 180, label: 'BACK • الرقم' }
+          ],
+          backIdx: 1,
+          num: '10', backName: 'FRIMIJA', sponsor: 'AFROUAL', club: 'FAMILIA MUNICH'
+        },
+        p_mouhssine: {
+          frames: [
+            { src: 'kits-model/p_mouhssine_front.webp', deg: 0,   label: 'FRONT • الواجهة' },
+            { src: 'kits-model/p_mouhssine_back.webp',  deg: 180, label: 'BACK • الرقم' }
+          ],
+          backIdx: 1,
+          num: '7', backName: 'BULLDOZER', sponsor: 'FC LGRINTA', club: 'FC LGRINTA'
+        },
+        p_elbachir: {
+          frames: [
+            { src: 'kits-model/p_elbachir_front.webp', deg: 0,   label: 'FRONT • الواجهة' },
+            { src: 'kits-model/p_elbachir_back.webp',  deg: 180, label: 'BACK • الرقم' }
+          ],
+          backIdx: 1,
+          num: '11', backName: 'LHALABLAB', sponsor: 'FC LGRINTA', club: 'FC LGRINTA'
+        },
+        p_youssef: {
+          frames: [
+            { src: 'kits-model/p_youssef_front.webp', deg: 0,   label: 'FRONT • الواجهة' },
+            { src: 'kits-model/p_youssef_back.webp',  deg: 180, label: 'BACK • الرقم' }
+          ],
+          backIdx: 1,
+          num: '8', backName: 'LBERNAN', sponsor: 'ATELIER LBERNAN', club: 'PSG LBERNAN'
+        }
       };
 
       const kit3DState = {
         pid: 'p_sabbar',
-        rotY: 0,
-        targetRotY: 0,
-        tiltX: 0,
-        tiltY: 0,
-        targetTiltX: 0,
-        targetTiltY: 0,
+        frameIdx: 0,
+        dragAccum: 0,
+        velocity: 0,
         zoom: 1,
         targetZoom: 1,
         closeUp: false,
         autoSpin: false,
-        autoFlipTimer: 0,
+        spinAccum: 0,
+        stepTargetIdx: null,
+        stepTimer: 0,
         dragging: false,
         lastX: 0,
-        rafId: null,
-        preloaded: false
+        rafId: null
       };
 
-      function preloadUnifiedKitModels() {
-        if (kit3DState.preloaded) return;
-        kit3DState.preloaded = true;
-        Object.values(KIT_3D_META).forEach((m, idx) => {
-          setTimeout(() => {
-            const i1 = new Image(); i1.src = m.front;
-            const i2 = new Image(); i2.src = m.back;
-          }, idx * 160);
-        });
+      function getCurrentKitMeta() {
+        return KIT_3D_META[kit3DState.pid] || KIT_3D_META.p_sabbar;
       }
 
       function stopKit3DLoop() {
@@ -7646,13 +7667,36 @@
         }
       }
 
-      function isKitShowingBack(deg) {
-        const norm = ((deg % 360) + 360) % 360;
-        return norm > 90 && norm < 270;
+      function applyKitActiveFrame(idx) {
+        const meta = getCurrentKitMeta();
+        const total = meta.frames.length;
+        const safeIdx = ((idx % total) + total) % total;
+        kit3DState.frameIdx = safeIdx;
+
+        const stack = document.getElementById('kit-turntable-stack');
+        if (stack) {
+          const imgs = stack.querySelectorAll('.kit-turntable-frame');
+          imgs.forEach((img, i) => img.classList.toggle('active', i === safeIdx));
+        }
+
+        const dotsWrap = document.getElementById('kit-3d-angle-dots');
+        if (dotsWrap) {
+          dotsWrap.querySelectorAll('.kit-angle-dot').forEach((d, i) => d.classList.toggle('active', i === safeIdx));
+        }
+
+        const anglePill = document.getElementById('kit-3d-angle-pill');
+        if (anglePill && meta.frames[safeIdx]) {
+          const prefix = total > 2 ? '360° • ' : '';
+          anglePill.textContent = prefix + meta.frames[safeIdx].label;
+        }
+        syncKitCamButtons();
       }
 
       function syncKitCamButtons() {
-        const back = isKitShowingBack(kit3DState.targetRotY);
+        const meta = getCurrentKitMeta();
+        const isFront = kit3DState.frameIdx === 0;
+        const isBack = kit3DState.frameIdx === meta.backIdx;
+
         const frontBtn = document.getElementById('btn-kit-3d-front');
         const flipBtn = document.getElementById('btn-kit-3d-flip');
         const fullBtn = document.getElementById('btn-kit-3d-full');
@@ -7660,24 +7704,33 @@
         const spinBtn = document.getElementById('btn-kit-3d-spin');
         const spinLabel = document.getElementById('kit-3d-spin-label');
 
-        if (frontBtn) frontBtn.classList.toggle('active', !back && !kit3DState.autoSpin);
-        if (flipBtn) flipBtn.classList.toggle('active', back && !kit3DState.autoSpin);
+        if (frontBtn) frontBtn.classList.toggle('active', isFront && !kit3DState.autoSpin);
+        if (flipBtn) flipBtn.classList.toggle('active', isBack && !kit3DState.autoSpin);
         if (fullLabel) fullLabel.textContent = kit3DState.closeUp ? 'كامل الجسم' : 'زوم التوني';
         if (fullBtn) fullBtn.classList.toggle('active', kit3DState.closeUp);
-        if (spinLabel) spinLabel.textContent = kit3DState.autoSpin ? 'إيقاف العرض' : 'عرض تلقائي';
+        if (spinLabel) spinLabel.textContent = kit3DState.autoSpin ? 'إيقاف 360°' : (meta.frames.length > 2 ? 'دوران 360°' : 'عرض تلقائي');
         if (spinBtn) spinBtn.classList.toggle('active', kit3DState.autoSpin);
+      }
+
+      function spinToKitFrame(targetIdx) {
+        const meta = getCurrentKitMeta();
+        const total = meta.frames.length;
+        const safeTarget = ((targetIdx % total) + total) % total;
+        kit3DState.autoSpin = false;
+        if (total <= 2 || safeTarget === kit3DState.frameIdx) {
+          kit3DState.stepTargetIdx = null;
+          applyKitActiveFrame(safeTarget);
+          return;
+        }
+        kit3DState.stepTargetIdx = safeTarget;
+        kit3DState.stepTimer = 0;
       }
 
       function startKit3DLoop() {
         stopKit3DLoop();
-        const cardEl = document.getElementById('kit-studio-card');
         const zoomWrap = document.getElementById('kit-studio-zoom-wrap');
-        const anglePill = document.getElementById('kit-3d-angle-pill');
-        const sheenF = document.getElementById('kit-studio-sheen-front');
-        const sheenB = document.getElementById('kit-studio-sheen-back');
-        if (!cardEl) return;
-
         let lastTs = performance.now();
+
         function tick(now) {
           const modal = document.getElementById('modal-kit-3d');
           if (!modal || modal.classList.contains('hidden')) {
@@ -7687,38 +7740,48 @@
           const dt = Math.min(0.05, (now - lastTs) / 1000);
           lastTs = now;
 
-          if (kit3DState.autoSpin && !kit3DState.dragging) {
-            kit3DState.autoFlipTimer += dt;
-            if (kit3DState.autoFlipTimer >= 3.2) {
-              kit3DState.autoFlipTimer = 0;
-              kit3DState.targetRotY = isKitShowingBack(kit3DState.targetRotY) ? 0 : 180;
-              syncKitCamButtons();
+          const meta = getCurrentKitMeta();
+          const total = meta.frames.length;
+
+          // Smooth step-by-step shortest-path rotation toward Front/Back preset
+          if (kit3DState.stepTargetIdx !== null && !kit3DState.dragging) {
+            kit3DState.stepTimer += dt;
+            if (kit3DState.stepTimer >= 0.095) {
+              kit3DState.stepTimer = 0;
+              const diff = (kit3DState.stepTargetIdx - kit3DState.frameIdx + total) % total;
+              if (diff === 0) {
+                kit3DState.stepTargetIdx = null;
+              } else {
+                const dir = diff <= total / 2 ? 1 : -1;
+                applyKitActiveFrame(kit3DState.frameIdx + dir);
+                if (kit3DState.frameIdx === kit3DState.stepTargetIdx) {
+                  kit3DState.stepTargetIdx = null;
+                }
+              }
+            }
+          } else if (kit3DState.autoSpin && !kit3DState.dragging) {
+            // Continuous 360° studio turntable loop
+            const interval = total > 2 ? 0.44 : 2.2;
+            kit3DState.spinAccum += dt;
+            if (kit3DState.spinAccum >= interval) {
+              kit3DState.spinAccum = 0;
+              applyKitActiveFrame(kit3DState.frameIdx + 1);
+            }
+          } else if (!kit3DState.dragging && Math.abs(kit3DState.velocity) > 0.25) {
+            // Subtle inertia after flicking with finger/mouse
+            kit3DState.dragAccum += kit3DState.velocity;
+            kit3DState.velocity *= 0.88;
+            const threshold = total > 2 ? 42 : 75;
+            if (Math.abs(kit3DState.dragAccum) >= threshold) {
+              const steps = Math.trunc(kit3DState.dragAccum / threshold);
+              kit3DState.dragAccum -= steps * threshold;
+              applyKitActiveFrame(kit3DState.frameIdx + steps);
             }
           }
 
-          kit3DState.rotY += (kit3DState.targetRotY - kit3DState.rotY) * 0.14;
-          kit3DState.tiltX += (kit3DState.targetTiltX - kit3DState.tiltX) * 0.12;
-          kit3DState.tiltY += (kit3DState.targetTiltY - kit3DState.tiltY) * 0.12;
           kit3DState.zoom += (kit3DState.targetZoom - kit3DState.zoom) * 0.14;
-
-          const idleSway = (kit3DState.autoSpin && !kit3DState.dragging) ? Math.sin(now * 0.0016) * 5.5 : 0;
-          const effRotY = kit3DState.rotY + kit3DState.tiltY + idleSway;
-          const effRotX = kit3DState.tiltX;
-
-          cardEl.style.transform = `rotateY(${effRotY.toFixed(2)}deg) rotateX(${effRotX.toFixed(2)}deg)`;
           if (zoomWrap) {
             zoomWrap.style.transform = `scale(${kit3DState.zoom.toFixed(3)})`;
-          }
-
-          const lightX = 50 + (kit3DState.tiltY + idleSway) * 2.4;
-          const lightY = 30 - kit3DState.tiltX * 2.5;
-          const sheenBg = `radial-gradient(circle at ${lightX.toFixed(1)}% ${lightY.toFixed(1)}%, rgba(255,255,255,0.11), transparent 55%)`;
-          if (sheenF) sheenF.style.background = sheenBg;
-          if (sheenB) sheenB.style.background = sheenBg;
-
-          if (anglePill) {
-            const back = isKitShowingBack(kit3DState.rotY);
-            anglePill.textContent = back ? 'BACK • الرقم والاسم' : 'FRONT • الواجهة';
           }
 
           kit3DState.rafId = requestAnimationFrame(tick);
@@ -7730,7 +7793,7 @@
         const pid = kit3DState.pid;
         const player = getPlayer(pid) || { id: pid, name: 'اللاعب', color: '#374df5' };
         const crestSrc = getPlayerCrestSrc(pid);
-        const meta = KIT_3D_META[pid] || KIT_3D_META.p_sabbar;
+        const meta = getCurrentKitMeta();
         const allStats = computeStats('all');
         const pStat = allStats.find(r => r.id === pid);
         const trophies = pStat ? pStat.trophies : 0;
@@ -7742,8 +7805,9 @@
         const rateEl = document.getElementById('kit-3d-rating-badge');
         const clubPill = document.getElementById('kit-3d-club-pill');
         const switcherEl = document.getElementById('kit-3d-switcher');
-        const frontImg = document.getElementById('kit-model-front');
-        const backImg = document.getElementById('kit-model-back');
+        const stackEl = document.getElementById('kit-turntable-stack');
+        const dotsEl = document.getElementById('kit-3d-angle-dots');
+        const hintEl = document.getElementById('kit-3d-drag-hint');
 
         if (titleEl) titleEl.innerHTML = `توني ${escapeHtml(player.name)} • <span dir="ltr" class="inline-block">#${escapeHtml(meta.num)} ${escapeHtml(meta.backName)}</span>`;
         if (subEl) subEl.innerHTML = `<span dir="ltr" class="inline-block">${escapeHtml(meta.club)}</span> • الراعي: <span dir="ltr" class="inline-block text-slate-300">${escapeHtml(meta.sponsor)}</span> • 🏆 ${trophies} بطولة`;
@@ -7757,17 +7821,27 @@
           rateEl.className = `sofa-rate-pill ${getSofaRateClass(rating.num)}`;
         }
         if (clubPill) clubPill.textContent = `${meta.club} • #${meta.num}`;
+        if (hintEl) hintEl.textContent = meta.frames.length > 2 ? '↔ اسحب للدوران 360°' : '↔ اسحب للتبديل أمام / خلف';
 
-        if (frontImg) {
-          frontImg.src = meta.front;
-          frontImg.alt = `${player.name} - Front Kit`;
-        }
-        if (backImg) {
-          backImg.src = meta.back;
-          backImg.alt = `${player.name} - Back Kit #${meta.num}`;
+        // Build stacked turntable frames (frame 0 immediate, remaining gently staggered)
+        kit3DState.frameIdx = 0;
+        kit3DState.stepTargetIdx = null;
+        kit3DState.dragAccum = 0;
+        kit3DState.velocity = 0;
+
+        if (stackEl) {
+          stackEl.innerHTML = meta.frames.map((fr, i) => `
+            <img src="${fr.src}" alt="${escapeHtml(player.name)} ${escapeHtml(fr.label)}" class="kit-turntable-frame ${i === 0 ? 'active' : ''}" draggable="false" />
+          `).join('');
         }
 
-        syncKitCamButtons();
+        if (dotsEl) {
+          dotsEl.innerHTML = meta.frames.map((fr, i) => `
+            <button type="button" data-kit-frame-idx="${i}" title="${escapeHtml(fr.label)}" class="kit-angle-dot ${i === 0 ? 'active' : ''}"></button>
+          `).join('');
+        }
+
+        applyKitActiveFrame(0);
 
         if (switcherEl) {
           const kitPlayers = ['p_sabbar', 'p_hicham', 'p_mouhssine', 'p_elbachir', 'p_youssef'];
@@ -7775,8 +7849,10 @@
             const p = getPlayer(id);
             const c = getPlayerCrestSrc(id);
             const active = id === pid;
+            const has360 = KIT_3D_META[id] && KIT_3D_META[id].frames.length > 2;
             return `
-              <button type="button" data-kit-switch="${id}" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border transition ${active ? 'bg-[#374df5]/20 border-[#5670ff] text-white' : 'bg-[#171a21] border-white/[0.07] text-slate-400 hover:border-white/20 hover:text-white'}">
+              <button type="button" data-kit-switch="${id}" class="relative flex flex-col items-center gap-1 p-1.5 rounded-xl border transition ${active ? 'bg-[#374df5]/20 border-[#5670ff] text-white' : 'bg-[#171a21] border-white/[0.07] text-slate-400 hover:border-white/20 hover:text-white'}">
+                ${has360 ? '<span class="absolute top-1 left-1 px-1 rounded bg-[#374df5] text-[7.5px] font-black text-white leading-tight" dir="ltr">360°</span>' : ''}
                 ${c ? `<img src="${c}" alt="${escapeHtml(p ? p.name : id)}" class="w-7 h-7 object-contain" />` : `<span class="text-xs font-black">${escapeHtml(p ? p.name.charAt(0) : '?')}</span>`}
                 <span class="text-[10px] font-bold truncate max-w-full">${escapeHtml(p ? p.name : id)}</span>
               </button>
@@ -7788,19 +7864,14 @@
       }
 
       function openKit3DModal(playerId = 'p_sabbar') {
-        preloadUnifiedKitModels();
         kit3DState.pid = KIT_3D_META[playerId] ? playerId : 'p_sabbar';
-        kit3DState.rotY = -12;
-        kit3DState.targetRotY = 0;
-        kit3DState.tiltX = 0;
-        kit3DState.tiltY = 0;
-        kit3DState.targetTiltX = 0;
-        kit3DState.targetTiltY = 0;
+        kit3DState.frameIdx = 0;
         kit3DState.closeUp = false;
         kit3DState.zoom = 1;
         kit3DState.targetZoom = 1;
-        kit3DState.autoSpin = false;
-        kit3DState.autoFlipTimer = 0;
+        kit3DState.autoSpin = KIT_3D_META[kit3DState.pid].frames.length > 2;
+        kit3DState.spinAccum = 0;
+        kit3DState.stepTargetIdx = null;
         openModal('modal-kit-3d', true);
         renderKit3DStage();
         requestAnimationFrame(() => startKit3DLoop());
@@ -7814,40 +7885,30 @@
             if (e.target.closest('button')) return;
             kit3DState.dragging = true;
             kit3DState.autoSpin = false;
+            kit3DState.stepTargetIdx = null;
+            kit3DState.dragAccum = 0;
+            kit3DState.velocity = 0;
             kit3DState.lastX = e.clientX;
             syncKitCamButtons();
             try { stage.setPointerCapture(e.pointerId); } catch (_) {}
           });
           stage.addEventListener('pointermove', (e) => {
-            const rect = stage.getBoundingClientRect();
-            const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-            const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-            if (kit3DState.dragging) {
-              const dx = e.clientX - kit3DState.lastX;
-              kit3DState.lastX = e.clientX;
-              kit3DState.targetRotY += dx * 0.62;
-              kit3DState.targetTiltX = Math.max(-7, Math.min(7, -ny * 5));
-            } else {
-              kit3DState.targetTiltY = Math.max(-7, Math.min(7, nx * 6.5));
-              kit3DState.targetTiltX = Math.max(-5, Math.min(5, -ny * 4.5));
+            if (!kit3DState.dragging) return;
+            const dx = e.clientX - kit3DState.lastX;
+            kit3DState.lastX = e.clientX;
+            kit3DState.velocity = dx * 0.45;
+            kit3DState.dragAccum += dx;
+            const total = getCurrentKitMeta().frames.length;
+            const threshold = total > 2 ? 38 : 65;
+            if (Math.abs(kit3DState.dragAccum) >= threshold) {
+              const steps = Math.trunc(kit3DState.dragAccum / threshold);
+              kit3DState.dragAccum -= steps * threshold;
+              applyKitActiveFrame(kit3DState.frameIdx + steps);
             }
           });
-          const endDrag = () => {
-            if (!kit3DState.dragging) return;
-            kit3DState.dragging = false;
-            const turns = Math.round(kit3DState.targetRotY / 180);
-            kit3DState.targetRotY = turns * 180;
-            kit3DState.targetTiltX = 0;
-            syncKitCamButtons();
-          };
+          const endDrag = () => { kit3DState.dragging = false; };
           stage.addEventListener('pointerup', endDrag);
           stage.addEventListener('pointercancel', endDrag);
-          stage.addEventListener('pointerleave', () => {
-            if (!kit3DState.dragging) {
-              kit3DState.targetTiltX = 0;
-              kit3DState.targetTiltY = 0;
-            }
-          });
           stage.addEventListener('wheel', (e) => {
             e.preventDefault();
             kit3DState.targetZoom = Math.max(1, Math.min(2.2, kit3DState.targetZoom - e.deltaY * 0.0012));
@@ -7856,36 +7917,36 @@
           }, { passive: false });
         }
 
+        const dotsWrap = document.getElementById('kit-3d-angle-dots');
+        if (dotsWrap && !dotsWrap.dataset.bound) {
+          dotsWrap.dataset.bound = '1';
+          dotsWrap.addEventListener('click', (e) => {
+            const dot = e.target.closest('[data-kit-frame-idx]');
+            if (dot) {
+              spinToKitFrame(Number(dot.dataset.kitFrameIdx) || 0);
+            }
+          });
+        }
+
         const spinBtn = document.getElementById('btn-kit-3d-spin');
         if (spinBtn && !spinBtn.dataset.bound) {
           spinBtn.dataset.bound = '1';
           spinBtn.addEventListener('click', () => {
             kit3DState.autoSpin = !kit3DState.autoSpin;
-            kit3DState.autoFlipTimer = 2.6;
+            kit3DState.stepTargetIdx = null;
+            kit3DState.spinAccum = 0;
             syncKitCamButtons();
           });
         }
         const frontBtn = document.getElementById('btn-kit-3d-front');
         if (frontBtn && !frontBtn.dataset.bound) {
           frontBtn.dataset.bound = '1';
-          frontBtn.addEventListener('click', () => {
-            kit3DState.autoSpin = false;
-            kit3DState.targetRotY = 0;
-            kit3DState.targetTiltX = 0;
-            kit3DState.targetTiltY = 0;
-            syncKitCamButtons();
-          });
+          frontBtn.addEventListener('click', () => spinToKitFrame(0));
         }
         const flipBtn = document.getElementById('btn-kit-3d-flip');
         if (flipBtn && !flipBtn.dataset.bound) {
           flipBtn.dataset.bound = '1';
-          flipBtn.addEventListener('click', () => {
-            kit3DState.autoSpin = false;
-            kit3DState.targetRotY = 180;
-            kit3DState.targetTiltX = 0;
-            kit3DState.targetTiltY = 0;
-            syncKitCamButtons();
-          });
+          flipBtn.addEventListener('click', () => spinToKitFrame(getCurrentKitMeta().backIdx));
         }
         const fullBtn = document.getElementById('btn-kit-3d-full');
         if (fullBtn && !fullBtn.dataset.bound) {
@@ -8516,8 +8577,8 @@
           const kitSwitchBtn = e.target.closest('[data-kit-switch]');
           if (kitSwitchBtn) {
             kit3DState.pid = kitSwitchBtn.dataset.kitSwitch;
-            kit3DState.targetTiltX = 0;
-            kit3DState.targetTiltY = 0;
+            kit3DState.autoSpin = KIT_3D_META[kit3DState.pid] && KIT_3D_META[kit3DState.pid].frames.length > 2;
+            kit3DState.spinAccum = 0;
             renderKit3DStage();
             return;
           }
